@@ -1,6 +1,6 @@
 ---
 title: Adversarial verification
-summary: "Red-team any work product: the claim ledger, a separate verifier that sees only the claims and their evidence, the evidence bar per kind, at most 3 rounds."
+summary: "Red-team any work product: the claim ledger, a separate verifier that sees the claims, their evidence and the work itself, the evidence bar, at most 3 rounds."
 tools: [system__describe_tool, system__list_agents, system__get_agent, workspaces__get_workspace, workspaces__write_workspace_file, workspaces__read_workspace_file, workspaces__create_workspace_session, workspaces__get_workspace_session, workspaces__message_session, workspaces__read_workspace_session_messages, system__create_document, system__put_document, system__get_document_content]
 related: [runbooks/conventions, runbooks/research-a-topic, sessions/start-a-session]
 runbook:

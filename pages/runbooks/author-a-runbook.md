@@ -1,7 +1,7 @@
 ---
 title: Author a runbook
 summary: Choose the kind, write the block and body per the conventions, check the tools, red-team the draft, and save it to the user's runbooks collection.
-tools: [system__wiki_read, system__describe_tool, system__ask_user, system__create_collection, system__put_document, system__get_document_content, workspaces__message_session, workspace_ext__watch_files]
+tools: [system__wiki_read, system__describe_tool, system__ask_user, system__list_collections, system__create_collection, system__put_document, system__get_document_content, workspaces__message_session, workspace_ext__watch_files]
 related: [purpose-map, runbooks/conventions, runbooks/adversarial-verification, knowledge/collections]
 runbook:
   kind: playbook
@@ -33,7 +33,7 @@ Outputs (the frontmatter's `outputs`, spelled out):
 
 ## Roles
 - the author: the session that writes the runbook. It sees the goal, the conventions, the draft, and the tool-check answers.
-- the verifier: a separate session, a different agent or model when one is available. It sees only the claim ledger and the evidence, never the author's reasoning (a verifier that shares the author's context verifies nothing).
+- the verifier: a separate session, a different agent or model when one is available. It sees the claim ledger, the evidence, and the work product itself (the draft, the saved document), never the author's reasoning or conversation (a verifier that shares the author's context verifies nothing).
 
 ## Phases
 1. **Choose the kind.** entry: the goal is stated. actions: apply the decision rule (below); when it is still ambiguous, `system__ask_user` ([reference](reference/tools/system/ask_user)). exit: the kind is named (`procedure` or `playbook`).
@@ -41,7 +41,7 @@ Outputs (the frontmatter's `outputs`, spelled out):
 3. **Check every cited tool.** entry: the draft cites scoped tool ids. actions: `system__describe_tool` ([reference](reference/tools/system/describe_tool)) per cited id: the tool resolves, the runner's role may call it, and the live gate is what the draft's step says. exit: every cited id resolves; an admin-only tool inside a user-run flow carries the "Admin only" line.
 4. **Dry-run a procedure's reads.** entry: the kind is `procedure`. actions: run the precondition checks and the Verification reads (reads only: no write before every precondition is verified) and record the actual answers. exit: every check answers as the draft's expected value says. A `playbook` draft skips this step and names its empirical check instead.
 5. **Red-team the draft.** entry: the checks are recorded. actions: invoke adversarial verification (delegated, below) with the claims "a runner with these inputs reaches these outputs" and the evidence the checks produced. exit: every claim verified, or the round limit is hit and the rest is reported unresolved.
-6. **Save it.** entry: the draft is verified. actions: the running user's `runbooks-<username>` collection, created when missing (ask public or private with `system__ask_user`, then `system__create_collection` ([reference](reference/tools/system/create_collection))), written with `system__put_document` ([reference](reference/tools/system/put_document)) (the document's path is the runbook's slug, and the document carries the same frontmatter as the page, so it reads the same way a wiki page does), read back with `system__get_document_content` ([reference](reference/tools/system/get_document_content)). exit: the read-back equals the draft.
+6. **Save it.** entry: the draft is verified. actions: the running user's `runbooks-<username>` collection - check it exists with `system__list_collections` ([reference](reference/tools/system/list_collections)) and create it with `system__create_collection` ([reference](reference/tools/system/create_collection)) only when it is missing, asking public or private with `system__ask_user` first (a create that answers `type=conflict` already exists) - written with `system__put_document` ([reference](reference/tools/system/put_document)) (the document's path is the runbook's slug, and the document carries the same frontmatter as the page, so it reads the same way a wiki page does), read back with `system__get_document_content` ([reference](reference/tools/system/get_document_content)). exit: the read-back equals the draft.
 7. **Hand the upstream text over (the human step).** entry: the runbook is meant for every install. actions: the wiki itself changes only through the primer-wiki repository (no runtime writes): a person opens the pull request with the document's text. This step is the human step of the flow: the repository's surface is no agent tool's, and the runbook states how to hand the text over (the document path and its text) ([not-agent-callable](not-agent-callable)). exit: the handoff is stated, and the user knows the runbook is install-local until the pull request lands.
 
 ## Decision rules

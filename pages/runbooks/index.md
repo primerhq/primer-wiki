@@ -27,7 +27,7 @@ The wiki index ([index](index)) carries a generated Runbooks block built from th
 | [runbooks/wire-a-trigger](runbooks/wire-a-trigger) | approve a source, bind delivery, prove the worker answer and deliberate cleanup |
 | [runbooks/configure-artifact-storage](runbooks/configure-artifact-storage) | probe a provider, select new writes and prove old/new bytes before cleanup |
 | [runbooks/author-a-runbook](runbooks/author-a-runbook) | write a new runbook: choose the kind, write the block and body per the conventions, check the tools, red-team the draft, save it to the user's runbooks collection |
-| [runbooks/adversarial-verification](runbooks/adversarial-verification) | red-team any work product: the claim ledger, a separate verifier that sees only the claims and evidence, the evidence bar, at most 3 rounds |
+| [runbooks/adversarial-verification](runbooks/adversarial-verification) | red-team any work product: the claim ledger, a separate verifier that sees the claims, their evidence and the work itself, the evidence bar, at most 3 rounds |
 | [runbooks/research-a-topic](runbooks/research-a-topic) | research a topic: frame the question, search and read the sources, verify the claims, write the report with the unresolved flagged |
 | [runbooks/skill-harvester](runbooks/skill-harvester) | find skills, or harvest one from a link: map it to primer's documents, Python toolsets, MCP toolsets and secrets, and verify the mapping |
 

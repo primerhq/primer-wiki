@@ -11,7 +11,6 @@ The wiki index ([index](index)) carries a generated Runbooks block built from th
 
 | runbook | the flow it dictates |
 |---|---|
-| [runbooks/new-functionality](runbooks/new-functionality) | "I want new functionality": web search first, user check, MCP integration, builder delegation last |
 | [runbooks/access-policy](runbooks/access-policy) | change the access policy on an entity (who it is shared with) |
 | [runbooks/approval-policy](runbooks/approval-policy) | change the approval policy on a tool (its gate, its approvers, its timeout) |
 | [runbooks/configure-provider](runbooks/configure-provider) | configure a provider (LLM provider row, model check, model profile, bind) |

@@ -93,4 +93,4 @@ Reference: [`workspaces__get_workspace_log`](reference/tools/workspaces/get_work
 - The log covers the `.state` repository only: the platform's commits of session state, not your project's own git history.
 
 ## Related
-[in-session file tools](workspaces/in-session-file-tools), [what a workspace is](workspaces/what-a-workspace-is).
+[in-session file tools](workspaces/in-session-file-tools), [what a workspace is](workspaces/what-a-workspace-is), [concurrent writes and command safety](workspaces/write-safety).

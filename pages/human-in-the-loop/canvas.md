@@ -1,12 +1,12 @@
 ---
 title: "Canvas"
-summary: "Show controls, media and HTML above a session's transcript, and get the user's clicks back."
+summary: "Show controls, media and HTML in the session's canvas tab, and get the user's clicks back."
 order: 4
 tools: [canvas__canvas_get, canvas__canvas_apply, canvas__canvas_wait]
 related: [start-here/calling-tools]
 ---
 ## What it is
-The canvas is a panel above the session's transcript. You draw on it with `canvas__canvas_apply` (buttons, choices, images, audio, links and your own HTML), read it back with `canvas__canvas_get` (the panel as an editable program, the values the user set, and the events since your last read), and wait for the user's next click or choice with `canvas__canvas_wait`. The canvas is the session's: anyone who may read the session may read its canvas, and what the user enters never leaves it.
+The canvas is its own tab in the user's console, opened beside the session's transcript. You draw on it with `canvas__canvas_apply` (buttons, choices, images, audio, links and your own HTML), read it back with `canvas__canvas_get` (the panel as an editable program, the values the user set, and the events since your last read), and wait for the user's next click or choice with `canvas__canvas_wait`. The canvas is the session's: anyone who may read the session may read its canvas, and what the user enters never leaves it.
 
 ## Concepts
 - `canvas__canvas_apply` takes one atomic batch of Canvas Lang statements (or JSON ops). One statement per line: `id = Type(args)` creates or replaces an element; `id.prop = value` sets one property; `id += [a, b]` appends children; `del a, b` removes elements; `clear` empties the panel. If any line is wrong nothing is applied and every error names its line and the expected signature.

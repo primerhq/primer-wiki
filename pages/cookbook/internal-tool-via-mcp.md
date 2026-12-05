@@ -28,7 +28,7 @@ Store the toolset with `system__create_toolset`:
 Response:
 
 ```json
-{"id": "internal-kb", "provider": "mcp", "config": {"transport": "http", "config": {"url": "https://kb.internal.example.com/mcp", "headers": {"Authorization": "**********"}, "oauth": null}}
+{"id": "internal-kb", "provider": "mcp", "config": {"transport": "http", "config": {"url": "https://kb.internal.example.com/mcp", "headers": {"Authorization": "**********"}, "oauth": null}}}
 ```
 
 The id is the toolset's name in every scoped id, so pick a short, stable one; the built-in names (`system`, `web`, `workspace` and the rest) are refused. The tool does not contact the server: unlike the console and `POST /v1/toolsets`, it runs no reachability check. Step 3 does.
@@ -44,7 +44,7 @@ Fetch the stored row with `system__get_toolset`:
 Response:
 
 ```json
-{"id": "internal-kb", "provider": "mcp", "config": {"transport": "http", "config": {"url": "https://kb.internal.example.com/mcp", "headers": {"Authorization": "**********"}, "oauth": null}}
+{"id": "internal-kb", "provider": "mcp", "config": {"transport": "http", "config": {"url": "https://kb.internal.example.com/mcp", "headers": {"Authorization": "**********"}, "oauth": null}}}
 ```
 
 The row is the connection, not the tools: it holds no tool list. A set `oauth` block means the server signs in with OAuth.
@@ -73,9 +73,9 @@ The answer tells you three things:
 
 Add the scoped id `internal-kb__search_kb` to the agent's `tools` list. `system__update_agent` replaces the whole agent: read it with `system__get_agent`, add the id, and send the full body back. The update ships an approval gate, seeded disabled (no tool is approval-gated by default), so it runs until the operator enables the row, and while the gate is on it parks until a person approves it ([create and edit agents](agents/create-and-edit), [tool grants](agents/tools-and-grants)). An agent that holds `system__call_tool` reaches the tool without a grant: name it `internal-kb__search_kb` as the `tool`.
 
-### 5. Publish built-in tools to outside MCP clients (a person)
+### 5. Publish built-in tools to outside MCP clients (admin)
 
-No agent tool does this, and the exposure surface publishes only this install's reserved built-in and generated tools: the tools of a toolset registered here are never exposable, and no allowlist entry can add one. An admin turns the MCP endpoint on and picks the exposure mode in the console's MCP server page - the RBAC floor publishes every authorized built-in tool to a caller who clears it, and allowlist narrowing limits discovery to the saved set (`PUT /v1/mcp_exposure` takes only a console sign-in, never a bearer token). An outside client then connects to `POST /v1/mcp` with a token that has the `mcp` scope; its `tools/list` response advertises exactly three meta-tools, and it discovers the catalogue with `list_tools` / `find_tools` and calls a discovered scoped id through `call_tool` ([not agent-callable](not-agent-callable)).
+No agent tool adds the built-ins to an outside client's discovery beyond the exposure surface: the exposure surface publishes only this install's reserved built-in and generated tools: the tools of a toolset registered here are never exposable, and no allowlist entry can add one. An admin turns the MCP endpoint on and picks the exposure mode with `mcp__update_exposure` ([reference](reference/tools/mcp/update_exposure), `PUT /v1/mcp_exposure`): the endpoint takes only a signed-in (cookie) session - a bearer token origin is a 403 (`mcp_exposure_cookie_only`) - and the console's MCP server page does the same write. The RBAC floor publishes every authorized built-in tool to a caller who clears it, and allowlist narrowing limits discovery to the saved set. An outside client then connects to `POST /v1/mcp` with a token that has the `mcp` scope; its `tools/list` response advertises exactly three meta-tools, and it discovers the catalogue with `list_tools` / `find_tools` and calls a discovered scoped id through `call_tool` ([not agent-callable](not-agent-callable)).
 
 ## Verify
 

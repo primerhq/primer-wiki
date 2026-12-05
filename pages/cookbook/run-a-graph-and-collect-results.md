@@ -11,7 +11,7 @@ Run a stored graph headlessly in a fresh workspace, wait until the run ends and 
 
 ## Prerequisites
 
-- Run it over MCP or from a session in the default workspace (prime). From a session in any other workspace, `workspaces__create_workspace` answers `type=forbidden`, and the workspace tools reach only that session's own workspace.
+- Run it over MCP or from a session in any workspace, the default (prime) included: the create call carries no workspace precondition (the template must exist and be readable by the run's person), and the workspace tools reach the new workspace with the access of the person behind the run, who is its owner.
 - A workspace template. If none is configured, create one first with `workspaces__create_workspace_template` (out of scope here).
 - A stored graph to run. Step 2 checks its input contract before you build `graph_input`.
 

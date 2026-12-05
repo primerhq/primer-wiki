@@ -2,8 +2,8 @@
 title: Change the search engine
 summary: Point the platform's semantic search at a different vector store; register the provider, re-point the collection, verify a search hits.
 audience: admin
-tools: [system__create_semantic_search_provider, system__list_semantic_search_providers, system__invalidate_semantic_search_provider]
-related: [purpose-map, knowledge, runbooks/conventions, not-agent-callable]
+tools: [system__create_semantic_search_provider, system__list_semantic_search_providers, system__invalidate_semantic_search_provider, collections_api__enable_collection_search]
+related: [purpose-map, knowledge, runbooks/conventions]
 runbook:
   kind: procedure
   does: "Point the platform's semantic search at a different vector store provider."
@@ -26,7 +26,8 @@ runbook:
 ## Roles and gates
 - runner: `admin`.
 - gated steps (a fresh install ships; the live gate is read with `system__describe_tool` at run time):
-  - no step in this flow ships a gate (the writes are admin-role configuration); a running install may have added gates.
+  - step 3 (`collections_api__enable_collection_search`): a fresh install seeds one required gate row per non-read generated route write, disabled, so the step runs until an operator enables the row; while it is on, the call parks until a person decides.
+  - the provider reads and writes of steps 1 and 2 are admin-role configuration and ship no gate row on a fresh install; a running install may have added one.
 
 ## Steps
 ### 1. Read the current provider
@@ -36,13 +37,19 @@ Call `system__list_semantic_search_providers` ([reference](reference/tools/syste
 Call `system__create_semantic_search_provider` ([reference](reference/tools/system/create_semantic_search_provider)) with the target backend:
 
 ```json
-{"tool": "system__create_semantic_search_provider", "arguments": {"id": "<new provider id>", "provider": "<pgvector|pgvectorscale|lance>", "config": {"<the backend's connection fields>"}}}
+{"tool": "system__create_semantic_search_provider", "arguments": {"entity": {"id": "<new provider id>", "provider": "<pgvector|pgvectorscale|lance>", "config": {"hostname": "<host>", "username": "<user>", "password": "<password>", "database": "<database>"}}}}
 ```
 
 Expected: the row. (The per-backend config shape is documented on the generated reference page for the tool and the [knowledge](knowledge) concept page.)
 
 ### 3. Point the collection's search at it
-The collection's search binding is a REST write of the collection (the collection's search config: which embedding provider and which semantic search provider back its search): `PUT /v1/collections/{id}/search`. No agent tool reaches this surface: it is the human step of the flow, named under [not-agent-callable](not-agent-callable) - the operator states the exact body (the provider ids and model names) and the admin applies it, or the flow stops here and says so.
+The collection's search binding is a write of the collection (which embedding provider and which semantic search provider back its search), and the route tool `collections_api__enable_collection_search` ([reference](reference/tools/collections_api/enable_collection_search)) makes it (`PUT /v1/collections/{id}/search`):
+
+```json
+{"tool": "collections_api__enable_collection_search", "arguments": {"collection_id": "<the collection id>", "body": {"embedder": {"provider_id": "<the embedding provider id>", "model": "<the embedding model>"}, "vector_store_provider_id": "<the new provider id>"}}}
+```
+
+Expected: the updated collection row, with its search block (`state` and `error` plus the providers it names). The backfill runs inline: the call returns when the state settles or fails, a failure leaves the partial index and the state in error, and re-issuing retries. The caller needs owner on the collection (`forbidden` otherwise); the role floor is `user`.
 
 ### 4. Watch the indexing state and verify a search
 After the re-point, the collection re-indexes its documents into the new store: watch the collection's indexing state until it settles, then run a search that must hit:

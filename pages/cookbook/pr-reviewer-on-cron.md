@@ -11,7 +11,7 @@ An hourly scheduled trigger starts a fresh agent session in a git workspace. The
 
 ## Prerequisites
 
-- Run the setup over MCP or from a session in the default workspace (prime). From a session in any other workspace, `workspaces__create_workspace` answers `type=forbidden`, and the calls that name the new workspace answer `type=not-found`.
+- Run the setup over MCP or from a session in any workspace, the default (prime) included: the create call carries no workspace precondition (the template must exist and be readable by the run's person), and the calls that name the new workspace run with the access of the person behind the run, who is its owner.
 - A GitHub MCP server configured and reachable. The agent's `tools` list names the server's pull request tools as scoped ids.
 - A workspace provider id. `workspaces__list_workspace_provider_choices` answers the ids and kinds you may use.
 - A ModelProfile for the agent's model, such as `anthropic-1--claude-sonnet-4-6` ([model profiles](providers/model-profiles)).

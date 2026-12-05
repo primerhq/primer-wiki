@@ -1,9 +1,18 @@
 ---
 title: Ingest a knowledge base
 summary: Create an owned collection, persist text and ZIP entries, verify bodies and explicitly prove semantic search.
-audience: admin
 tools: [system__create_collection, system__get_collection, system__list_collections, system__create_document, system__put_document, system__get_document_content, system__list_documents, system__describe_tool, collections_api__import_collection_zip, collections__collection_tree, collections__search]
 related: [knowledge/collections, knowledge/documents, knowledge/navigation, runbooks/enable-collection-search]
+runbook:
+  kind: procedure
+  does: "Ingest a text or ZIP knowledge base into a collection and verify the stored bodies and retrieval."
+  inputs:
+    - "a fresh collection id, or an existing one the person holds full on"
+    - "the UTF-8 text or ZIP to store"
+    - "for semantic search, the confirmed embedding and vector provider setup"
+  outputs:
+    - "the collection with its documents, the stored bodies read back, and retrieval proven (lexical, and semantic where set up)"
+  invokes: [runbooks/enable-collection-search]
 ---
 ## Goal
 

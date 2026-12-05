@@ -4,6 +4,14 @@ summary: Who an entity is shared with; owners, grants and public, applied in one
 audience: admin
 tools: [system__get_entity_access, system__set_entity_access, system__lookup_users]
 related: [purpose-map, start-here/roles-and-approvals, runbooks/conventions]
+runbook:
+  kind: procedure
+  does: "Change who an entity is shared with: its owners and grants, and whether it is public."
+  inputs:
+    - "the entity (its kind and id)"
+    - "the change in user words (owners, grants with the grantee user ids and levels, the public flag)"
+  outputs:
+    - "the entity's access as stated (owners, grants, public), proven by the re-read and the members diff"
 ---
 
 ## Goal

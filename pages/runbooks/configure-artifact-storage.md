@@ -4,6 +4,14 @@ summary: Register and probe a provider, select it for new bytes, prove old and n
 audience: admin
 tools: [system__create_artifact_storage_provider, system__test_artifact_storage_provider, system__set_active_artifact_store, system__get_active_artifact_store, system__list_artifact_storage_providers, system__get_artifact_storage_provider, system__delete_artifact_storage_provider, system__describe_tool]
 related: [providers/artifact-storage, runbooks/configure-provider, not-agent-callable]
+runbook:
+  kind: procedure
+  does: "Pick where artifact bytes are stored: register and probe a provider, then select it for new writes."
+  inputs:
+    - "the provider kind and its real connection details (bucket, prefix, endpoint and credentials, or the shared volume root path)"
+    - "confirmation of capacity, backups and access to the destination"
+  outputs:
+    - "the new provider active for new bytes, old artifacts still readable, the default DB provider intact, and the owned sample cleaned up"
 ---
 ## Goal
 

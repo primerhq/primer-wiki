@@ -1,9 +1,18 @@
 ---
 title: Manage a workspace
 summary: Create a workspace from a template, verify its files and a session, then deliberately destroy it with the consequences understood.
-audience: admin
 tools: [workspaces__list_workspace_templates, workspaces__get_workspace_template, workspaces__create_workspace, workspaces__get_workspace, workspaces__list_workspaces, workspaces__list_workspace_files, workspaces__read_workspace_file, workspaces__write_workspace_file, workspaces__get_workspace_log, workspaces__create_workspace_session, workspaces__get_workspace_session, workspaces__delete_workspace, system__get_agent, system__list_model_profile_choices, system__describe_tool]
 related: [purpose-map, workspaces/create-and-delete, workspaces/templates, workspaces/files-and-log, workspaces/prime, sessions/start-a-session, runbooks/workspace-status, runbooks/conventions]
+runbook:
+  kind: procedure
+  does: "Create a workspace from a template, use its files and start an agent session in it."
+  inputs:
+    - "a readable template"
+    - "an agent the caller may use, with a usable model profile"
+    - "a fresh workspace id"
+    - "for deletion, the user's agreement for that workspace and its consequence"
+  outputs:
+    - "a workspace with verified files and a running session, or deliberately destroyed with the consequences understood"
 ---
 
 ## Goal

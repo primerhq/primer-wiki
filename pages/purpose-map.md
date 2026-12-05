@@ -34,6 +34,15 @@ The platform is configured through Primer (an admin tells Primer to configure; P
 | build a wiki-driven agent (the prompt that teaches the wiki loop, the smallest grant, the characterization probe) | [agents/wiki-driven-agent](agents/wiki-driven-agent) |
 | understand what the access model allows (the roles, the grants, what "admin" means) | [start-here/roles-and-approvals](start-here/roles-and-approvals) |
 | find what an entity does before configuring it | [this-install/](this-install) (the live map of this install) + `system__describe_tool` |
+| what the approval system is (the policies, the gates, who decides, the card previews) | [approvals/](approvals) |
+| what channels are and how they connect (providers, rooms, bindings, replies) | [channels/](channels) |
+| a worked example to adapt (a recipe for a bot or an automation on this platform) | [cookbook/](cookbook) |
+| what graphs are, and how to create and run one | [graphs/](graphs) + [graphs/what-a-graph-is](graphs/what-a-graph-is) |
+| how to show the user something, or ask them a question mid-turn (the canvas, the open file, asking a person) | [human-in-the-loop/](human-in-the-loop) + [human-in-the-loop/ask-user](human-in-the-loop/ask-user) |
+| what collections are (the knowledge stores, their documents, searching them) | [knowledge/](knowledge) + [knowledge/collections](knowledge/collections) |
+| what triggers are, and how to fire one now | [triggers/](triggers) + [triggers/fire-now](triggers/fire-now) |
+| the utility tools a flow needs (sleeping and watching files, ids, hashes and math) | [utilities/](utilities) |
+| how to search the web and fetch a page (or download one) | [web/](web) + [web/search-and-fetch](web/search-and-fetch) |
 
 The pages under [providers/](providers) are concept pages (what each provider kind is); the rows above are the flows an agent walks. The generated pages under [reference/tools](reference/tools) carry the exact, validating call for every tool a page cites.
 
@@ -58,6 +67,10 @@ One row per runbook as it lands (the authoring rule and the citation rule: [runb
 | wire a trigger, prove the worker's answer and deliberately disable or remove it | [runbooks/wire-a-trigger](runbooks/wire-a-trigger) |
 | configure artifact storage and verify old and new reads | [runbooks/configure-artifact-storage](runbooks/configure-artifact-storage) |
 | the authoring rule for a new runbook (structure, citation, index row) | [runbooks/conventions](runbooks/conventions) |
+| write a new runbook (choose the kind, the block and the body, check the tools, red-team the draft, save it to the user's runbooks collection) | [runbooks/author-a-runbook](runbooks/author-a-runbook) |
+| verify work adversarially (red-team any work product: the claim ledger, the separate verifier, the evidence bar, the round limit) | [runbooks/adversarial-verification](runbooks/adversarial-verification) |
+| research a topic (frame it, search and read the sources, verify the claims, write the report with the unresolved flagged) | [runbooks/research-a-topic](runbooks/research-a-topic) |
+| find a skill, or harvest one from a link (map it to primer's documents, Python toolsets, MCP toolsets and secrets, verify the mapping) | [runbooks/skill-harvester](runbooks/skill-harvester) |
 
 ## Primer's own roles
 Primer (the seeded `primer` agent) carries these roles; the pages that document them:

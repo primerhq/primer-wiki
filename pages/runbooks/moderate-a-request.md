@@ -1,9 +1,17 @@
 ---
 title: Moderate a request
 summary: "A user's request that should live apart: plan it with the planner, create a separate workspace, and launch the agents and sessions the plan names in it."
-audience: admin
 tools: [system__invoke_agent, workspaces__list_workspace_templates, workspaces__create_workspace, workspaces__create_workspace_session, workspaces__get_workspace_session, system__create_agent, system__describe_tool]
 related: [purpose-map, runbooks/conventions, runbooks/workspace-status, workspaces/create-and-delete, sessions/start-a-session]
+runbook:
+  kind: procedure
+  does: "Run a user's request apart: plan it, create a separate workspace, launch the agents and sessions the plan names."
+  inputs:
+    - "the request, stated in one paragraph"
+    - "a workspace template to materialise from"
+    - "the plan's agents and sessions (named, with the agents it needs already existing or named for creation)"
+  outputs:
+    - "the separate workspace with the plan's sessions launched and running, verified by a session read"
 ---
 
 ## Goal

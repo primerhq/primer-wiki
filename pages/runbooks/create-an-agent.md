@@ -1,9 +1,17 @@
 ---
 title: Create or edit an agent
 summary: Choose a usable profile, approve the full agent write, reread the owned definition and prove it answers.
-audience: admin
 tools: [system__create_agent, system__update_agent, system__delete_agent, system__get_agent, system__find_agents, system__list_agents, system__invoke_agent, system__list_model_profile_choices, system__describe_tool, crud__create_agent, crud__update_agent]
 related: [agents/create-and-edit, agents/tools-and-grants, agents/invoke-an-agent, runbooks/create-and-run-a-graph]
+runbook:
+  kind: procedure
+  does: "Create or edit an agent: a usable model profile, explicit tool grants and bounded instructions - and prove it answers."
+  inputs:
+    - "a usable model profile choice"
+    - "the agent id, prompt and caps"
+    - "the exact scoped tool grants"
+  outputs:
+    - "the agent row read back with its stated definition, and an invocation proving it answers"
 ---
 ## Goal
 

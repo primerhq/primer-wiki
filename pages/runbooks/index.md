@@ -1,13 +1,13 @@
 ---
 title: Runbooks
-summary: Step-by-step flows an agent walks end to end; the exact scoped tool calls, the approval gates, and the verifiable end state.
-audience: admin
+summary: "The runbook spectrum: the platform procedures and the generic playbooks, with the exact scoped tool calls, the approval gates, and the verifiable end state."
 related: [purpose-map, runbooks/conventions, reference]
 ---
-A runbook is a dictated flow: it names the exact scoped tool calls and the approval gates on the writes, so an agent walks the documented path end to end instead of exploring the raw REST API or probing the database for the mechanism. The authoring rule a runbook follows - structure, the citation rule, the index-row rule: [runbooks/conventions](runbooks/conventions).
+A runbook is a workflow an agent reads and carries out to achieve a task. The set spans a spectrum, from specific platform procedures (the exact scoped tool calls, the approval gates on the writes, the verification read) to generic playbooks (roles, phases, decision rules) that can drive open-ended work. The convention every runbook follows - the `runbook:` block, the two body shapes, the admin-only line, where an agent-made runbook lives: [runbooks/conventions](runbooks/conventions).
+
+The wiki index ([index](index)) carries a generated Runbooks block built from the runbooks' `runbook:` blocks: one entry per runbook with its goal, kind, inputs, outputs, invoked runbooks and its parts as links. The list below is the same set in reading order; the goal-to-page rows for a runbook live in the [purpose map](purpose-map).
 
 ## The set
-One row per runbook as it lands; the purpose-mapped index ([purpose-map](purpose-map)) carries the goal-to-page rows and gets a row here in the same PR as each runbook.
 
 | runbook | the flow it dictates |
 |---|---|
@@ -27,8 +27,12 @@ One row per runbook as it lands; the purpose-mapped index ([purpose-map](purpose
 | [runbooks/onboard-a-channel](runbooks/onboard-a-channel) | approve its source, bind incoming work and replies, prove real message delivery |
 | [runbooks/wire-a-trigger](runbooks/wire-a-trigger) | approve a source, bind delivery, prove the worker answer and deliberate cleanup |
 | [runbooks/configure-artifact-storage](runbooks/configure-artifact-storage) | probe a provider, select new writes and prove old/new bytes before cleanup |
+| [runbooks/author-a-runbook](runbooks/author-a-runbook) | write a new runbook: choose the kind, write the block and body per the conventions, check the tools, red-team the draft, save it to the user's runbooks collection |
+| [runbooks/adversarial-verification](runbooks/adversarial-verification) | red-team any work product: the claim ledger, a separate verifier that sees only the claims and evidence, the evidence bar, at most 3 rounds |
+| [runbooks/research-a-topic](runbooks/research-a-topic) | research a topic: frame the question, search and read the sources, verify the claims, write the report with the unresolved flagged |
+| [runbooks/skill-harvester](runbooks/skill-harvester) | find skills, or harvest one from a link: map it to primer's documents, Python toolsets, MCP toolsets and secrets, and verify the mapping |
 
-The how-to set grows as documented flows land; every runbook listed here has a matching purpose-mapped index row.
+The set grows as documented workflows land; every runbook listed here carries the `runbook:` block the index renders, and a matching purpose-mapped row in the same PR.
 
 ## Related
 - [purpose-map](purpose-map): "I want to do X" -> the page that says how.

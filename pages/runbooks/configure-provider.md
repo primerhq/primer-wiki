@@ -4,6 +4,14 @@ summary: Register an LLM provider, confirm its models, and make the model profil
 audience: admin
 tools: [system__create_llm_provider, system__fetch_llm_provider_models, system__list_llm_providers, system__create_model_profile, system__list_model_profile_choices, system__update_agent]
 related: [purpose-map, providers/llm, runbooks/conventions, not-agent-callable]
+runbook:
+  kind: procedure
+  does: "Configure an LLM provider and a model profile an agent, graph or trigger can bind to."
+  inputs:
+    - "the provider type and endpoint (with the api key where the backend needs one)"
+    - "the model name and a rough context length"
+  outputs:
+    - "the provider registered with its models confirmed, the model profile existing as a bindable choice, and a bound agent answering"
 ---
 
 ## Goal

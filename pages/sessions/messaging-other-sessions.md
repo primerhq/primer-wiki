@@ -35,7 +35,7 @@ related: [sessions/control-a-session, sessions/find-sessions, triggers/waiting-f
   - `hop-limit`: your current turn was started by a peer message that is already 8 hops from a person. Answer without messaging.
   - `rate-limited`: your session sent 20 messages in the last 10 minutes. The text says how many seconds to wait.
   - `conflict`: `if_idle` and the target is busy; an ended target that cannot reopen, or one an operator cancelled; or the target's queue of waiting messages is full (retry later).
-- **Events.** Each delivery emits `session.messaged` (the envelope's `session_id` is the target; the payload has `message_id`, `from_session_id`, `from_workspace_id`, `from_agent_id`, `from_graph_id`, `to_session_id`, `to_workspace_id`, `hops`, `mode` and `delivery`, never the text), plus `session.steered` when the target had a turn open.
+- **Events.** Each delivery emits `session.messaged` (the envelope's `session_id` is the target; the payload has `message_id`, `from_session_id`, `from_workspace_id`, `from_agent_id`, `from_graph_id`, `to_session_id`, `to_workspace_id`, `hops`, `mode` and `delivery`, never the text), plus `session.steered` on every `message_session` delivery (woken and queued alike: the tool sets the every-delivery flag).
 
 ## How to
 1. List the sessions in your workspace and pick the target by `agent_id`, `title` and `state`. Skip the item with `self: true`.

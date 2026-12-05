@@ -13,7 +13,7 @@ An MCP toolset is a stored `Toolset` row with `provider: "mcp"` that makes the t
   - `http` (streamable HTTP) or `sse` (the older HTTP and SSE protocol): a `url`, optional `headers` and an optional `oauth` block.
   - `stdio`: a `command` (the argv list) and an optional `env`. Primer starts the command on the server host, as a fresh process for every listing and every call.
 - Three ways to authenticate. No auth. A header, such as `Authorization` or `X-Api-Key`. Or an `oauth` block: `grant` is `authorization_code` (a person approves access in a browser, the default) or `client_credentials` (the server trades `static_client`'s id and secret for a token, nobody present). The block also takes `scopes`, `resource_uri` (the server's URL or a parent of it on the same origin), `static_client` (skips dynamic client registration) and `token_endpoint` (client credentials only).
-- One sign-in per toolset, shared by every agent that uses it. Only an admin can connect it, from the console. You cannot start a sign-in: read the state and tell the user.
+- One sign-in per toolset: the shared (client-credentials) sign-in is the toolset's, shared by every agent that uses it, and it needs `full` on the toolset to connect; a browser sign-in is the caller's own, and use of the toolset suffices. You cannot start a sign-in: read the state and tell the user.
 - Header values, `env` values and the OAuth client secret are secrets. Every read serves them masked.
 - The tools are named `<toolset id>__<tool>` (`docs-mcp__search_docs`). Grant them in an agent's `tools` list, or call them through `system__call_tool` with the scoped id as `tool`. Every MCP tool runs at the `user` floor; to gate one, add an [approval policy](approvals/policies). A server tool that runs as an MCP task parks the turn until the task ends.
 - Who may write what:
@@ -27,7 +27,7 @@ An MCP toolset is a stored `Toolset` row with `provider: "mcp"` that makes the t
 ## How to
 1. Create the row with `system__create_toolset`.
 2. Check that the server answers: list its tools with `system__list_toolset_tools` (see [list and describe tools](toolsets/list-and-describe-tools)).
-3. For an OAuth toolset, read `system__get_toolset_auth_status`. On `needs_sign_in`, ask the user to have an admin open the toolset in the console and connect it, and wait.
+3. For an OAuth toolset, read `system__get_toolset_auth_status`. On `needs_sign_in`, ask the user to open the toolset in the console and connect it (the shared sign-in needs `full` on the toolset; a browser sign-in is the user's own), and wait.
 4. Grant the tools to an agent, or call them through `system__call_tool`.
 
 ## Tool calls

@@ -149,7 +149,7 @@ The session parks on the `deploy_prod` call and does not deploy until a person a
 - A parked session holds no worker slot while it waits for a decision. Rely on `timeout_seconds` to auto-reject stale calls and page on-call separately.
 - `deploy_prod` is irreversible. Test the gate-pause path in a development workspace before the policy guards production.
 - A workspace has one standing reply binding; setting it again replaces it. Point it at a dedicated channel so the forwarded approval prompts do not scroll away under traffic.
-- Approving or rejecting is a person's act (console Inbox or the channel buttons), not a tool call. No tool here approves.
+- Approving or rejecting is a person's act (console Inbox or the channel buttons); the decision can also be made by a tool call through the route tool `tool_approval_policies__post_session_tool_approval_respond` (role `user`, `full` on the session's workspace), which wraps the respond route. No tool in this recipe approves.
 
 ## Related
 

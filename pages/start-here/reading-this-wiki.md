@@ -42,7 +42,7 @@ Links in the wiki are wiki paths, never URLs: no leading slash, no `.md`, an opt
 The two kit tools divide the reading work:
 
 - You have a wiki path, a section name, or you want the table of contents: `system__wiki_read` reads it. An empty path reads the contents.
-- You only have words: `system__wiki_search` finds the pages, then you read one. It matches by meaning (its default) or by fulltext, and it says so in the result when it fell back.
+- You only have words: `system__wiki_search` finds the pages, then you read one. It matches by meaning (its default), by fulltext, or by exact substring (`literal`), and it says so in the result when it fell back.
 - You want to know what exists on this install (an agent id, a collection, a profile): read the live map under [this-install](this-install) - `system__wiki_read` with a path prefix, or `system__wiki_search` with `path_prefix: "this-install"`.
 - You want to know how to call a tool: the generated page under [reference/tools](reference/tools) is the tool's own schema, and `system__describe_tool` is the live answer.
 

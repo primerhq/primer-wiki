@@ -10,7 +10,7 @@ related: [providers/semantic-search, knowledge/collections]
 An `EmbeddingProvider` row is an embedder: it turns text into the vectors that semantic search runs on. Every tool on this page needs an admin.
 
 ## Concepts
-- `provider` is `huggingface`, `openai` or `gemini`. Hugging Face runs local sentence-transformers models, downloaded on first use; its `config` is an optional `token`, needed only for gated repositories. `openai` targets any OpenAI-compatible endpoint: `config` carries a required `url`, an optional `api_key` and a `flavor` (`openai`, `lmstudio` or `other`). `gemini` carries an optional `api_key`.
+- `provider` is `huggingface`, `openai` or `gemini`. Hugging Face runs local sentence-transformers models, downloaded on first use; its `config` is an optional `token`, needed only for gated repositories. `openai` targets any OpenAI-compatible endpoint: `config` carries a required `url`, an optional `api_key` and a `flavor` (`openai`, `lmstudio`, `vllm` or `other`). `gemini` carries an optional `api_key`.
 - The row lists its `models`, at least one, each a `name`. The vector dimension is not on the row: the indexing pipeline learns it from the first chunk it embeds.
 - A collection's search block names a provider and one of its models ([knowledge collections](knowledge/collections)); the block is validated against your configured providers at runtime.
 - The embedding size is fixed per collection: a collection with data that is pointed at a model of another size answers 422 `dimension-mismatch` at index time.

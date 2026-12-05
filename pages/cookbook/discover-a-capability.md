@@ -88,13 +88,13 @@ Before you build an agent, find one with `system__find_agents`. This matches a d
 {"tool": "system__find_agents", "arguments": {"predicate": {"kind": "predicate", "left": {"kind": "field", "name": "description"}, "op": "~=*", "right": {"kind": "value", "value": "%review%"}}, "limit": 10}}
 ```
 
-Response:
+Response (abridged):
 
 ```json
 {"kind": "offset", "items": [{"id": "code-reviewer", "description": "Reviews diffs", "model": {"profile_id": "anthropic-1--claude-sonnet-4-6"}}], "offset": 0, "length": 1, "total": 1}
 ```
 
-`~=*` is a case-insensitive pattern match, with `%` for any run of characters. Each item is the full agent row.
+`~=*` is a case-insensitive pattern match, with `%` for any run of characters. Each item is the full agent row (the block above shows a subset of one).
 
 ### 6. Look for a graph that does the job
 

@@ -4,6 +4,14 @@ summary: The approval gate on a tool; the gate type, the approvers and the timeo
 audience: admin
 tools: [system__describe_tool, system__create_tool_approval_policy, system__update_tool_approval_policy, system__delete_tool_approval_policy, system__get_tool_approval_policy]
 related: [purpose-map, start-here/roles-and-approvals, approvals/policies, runbooks/conventions]
+runbook:
+  kind: procedure
+  does: "Change a tool's approval gate: gate it, relax it, or retune who approves and the timeout."
+  inputs:
+    - "the tool's scoped id"
+    - "the desired gate: its type, its approvers, and the Rego source or LLM judge settings where relevant"
+  outputs:
+    - "the live approval gate exactly as applied, re-read after the change, and the policy row reading back"
 ---
 
 ## Goal

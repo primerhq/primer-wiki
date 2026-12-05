@@ -1,9 +1,15 @@
 ---
 title: Workspace status
 summary: "The status of every workspace and session your user may read: which are running, which are parked, and what a park waits on, from live state."
-audience: admin
 tools: [workspaces__list_workspaces, workspaces__find_sessions, workspaces__list_workspace_sessions, workspaces__get_workspace_session]
 related: [purpose-map, runbooks/moderate-a-request, runbooks/conventions, sessions/observe-a-session]
+runbook:
+  kind: procedure
+  does: "Read the status of every visible workspace and session: which run, which are parked and why."
+  inputs:
+    - "nothing to provide: the reads are scoped to the person behind the run"
+  outputs:
+    - "the answer built only from live rows: which workspaces and sessions exist, which run, which are parked and what each park waits on"
 ---
 
 ## Goal

@@ -4,6 +4,16 @@ summary: Approve a fire source, bind its delivery, prove an actual worker answer
 audience: user
 tools: [trigger__create, trigger__update, trigger__delete, trigger__get, trigger__list, trigger__fire_now, trigger__create_subscription, trigger__get_subscription, trigger__list_subscriptions, trigger__update_subscription, trigger__delete_subscription, system__describe_tool, system__get_agent, workspaces__get_workspace, workspaces__list_workspace_sessions, workspaces__get_workspace_session]
 related: [triggers/triggers, triggers/subscriptions, triggers/fire-now, runbooks/manage-a-workspace, runbooks/create-an-agent, runbooks/onboard-a-channel]
+runbook:
+  kind: procedure
+  does: "Wire a trigger to a responder in a separate workspace and prove the actual answer it produces."
+  inputs:
+    - "a non-default workspace the person can write"
+    - "a responder the person may use"
+    - "the trigger source config and its subscription targets"
+  outputs:
+    - "the trigger wired with its subscription, a real fire answered in a session, and the intended enabled state (or the owned test rows removed)"
+  invokes: [runbooks/manage-a-workspace, runbooks/create-an-agent]
 ---
 ## Goal
 

@@ -4,6 +4,15 @@ summary: "Turn on semantic search over the platform's own document corpus: choos
 audience: admin
 tools: [internal_collections__get_config, internal_collections__put_config, internal_collections__delete_config, internal_collections__bootstrap, internal_collections__bootstrap_status, collections__search, system__get_embedding_provider, system__check_huggingface_models, system__test_embedding_provider, system__create_embedding_provider, system__get_semantic_search_provider, system__ask_user]
 related: [purpose-map, providers/embedding, providers/embedding-model-options, providers/semantic-search, runbooks/conventions]
+runbook:
+  kind: procedure
+  does: "Turn on semantic search over the platform's own wiki corpus (the internal collections subsystem)."
+  inputs:
+    - "the embedding provider and model"
+    - "the semantic search provider to hold the vectors"
+  outputs:
+    - "the subsystem configured and bootstrapped: state ready, documents indexed, and a search hitting a known page"
+  invokes: [runbooks/change-search-engine]
 ---
 
 ## Goal

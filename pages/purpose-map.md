@@ -17,9 +17,9 @@ The platform is configured through Primer (an admin tells Primer to configure; P
 | enable the internal collections subsystem (the platform's own wiki store: embedding provider, config, bootstrap) | [runbooks/configure-internal-collections](runbooks/configure-internal-collections) |
 | change the access policy on an entity (who an agent, graph, toolset, collection, profile or provider is shared with) | [runbooks/access-policy](runbooks/access-policy) |
 | change the approval policy on a tool (the gate a tool ships with, live: required or policy, who approves) | [runbooks/approval-policy](runbooks/approval-policy) |
-| add a new capability (a free open-source API or MCP server, or built python code) | [runbooks/new-functionality](runbooks/new-functionality) |
-| register an MCP server as a toolset and grant its tools | [runbooks/new-functionality](runbooks/new-functionality) (branch A) + [toolsets/mcp-toolsets](toolsets/mcp-toolsets) |
-| write python code as a toolset and register it | [runbooks/new-functionality](runbooks/new-functionality) (branch B) + [toolsets/python-toolsets](toolsets/python-toolsets) |
+| add a new capability (a free open-source API or MCP server, or built python code) | [runbooks/skill-harvester](runbooks/skill-harvester#harvest-a-skill) (the missing-capability flow inside "Harvest a skill") |
+| register an MCP server as a toolset and grant its tools | [runbooks/skill-harvester](runbooks/skill-harvester#harvest-a-skill) + [toolsets/mcp-toolsets](toolsets/mcp-toolsets) |
+| write python code as a toolset and register it | [runbooks/skill-harvester](runbooks/skill-harvester#harvest-a-skill) + [toolsets/python-toolsets](toolsets/python-toolsets) |
 | work with workspaces, sessions and agents (create, files, start a session, manage) | [workspaces/](workspaces) + [sessions/](sessions) + [agents/](agents) |
 | create or manage a workspace (from a template; its files; starting a session; what deletion destroys) | [runbooks/manage-a-workspace](runbooks/manage-a-workspace) |
 | create or edit an agent (profile, tool grants as scoped ids, prompt, caps; prove it runs) | [runbooks/create-an-agent](runbooks/create-an-agent) |
@@ -34,6 +34,15 @@ The platform is configured through Primer (an admin tells Primer to configure; P
 | build a wiki-driven agent (the prompt that teaches the wiki loop, the smallest grant, the characterization probe) | [agents/wiki-driven-agent](agents/wiki-driven-agent) |
 | understand what the access model allows (the roles, the grants, what "admin" means) | [start-here/roles-and-approvals](start-here/roles-and-approvals) |
 | find what an entity does before configuring it | [this-install/](this-install) (the live map of this install) + `system__describe_tool` |
+| what the approval system is (the policies, the gates, who decides, the card previews) | [approvals/](approvals) |
+| what channels are and how they connect (providers, rooms, bindings, replies) | [channels/](channels) |
+| a worked example to adapt (a recipe for a bot or an automation on this platform) | [cookbook/](cookbook) |
+| what graphs are, and how to create and run one | [graphs/](graphs) + [graphs/what-a-graph-is](graphs/what-a-graph-is) |
+| how to show the user something, or ask them a question mid-turn (the canvas, the open file, asking a person) | [human-in-the-loop/](human-in-the-loop) + [human-in-the-loop/ask-user](human-in-the-loop/ask-user) |
+| what collections are (the knowledge stores, their documents, searching them) | [knowledge/](knowledge) + [knowledge/collections](knowledge/collections) |
+| what triggers are, and how to fire one now | [triggers/](triggers) + [triggers/fire-now](triggers/fire-now) |
+| the utility tools a flow needs (sleeping and watching files, ids, hashes and math) | [utilities/](utilities) |
+| how to search the web and fetch a page (or download one) | [web/](web) + [web/search-and-fetch](web/search-and-fetch) |
 
 The pages under [providers/](providers) are concept pages (what each provider kind is); the rows above are the flows an agent walks. The generated pages under [reference/tools](reference/tools) carry the exact, validating call for every tool a page cites.
 
@@ -42,7 +51,6 @@ One row per runbook as it lands (the authoring rule and the citation rule: [runb
 
 | goal | runbook |
 |---|---|
-| I want new functionality (web search first; MCP integration; builder delegation last) | [runbooks/new-functionality](runbooks/new-functionality) |
 | change the access policy on an entity | [runbooks/access-policy](runbooks/access-policy) |
 | change the approval policy on a tool | [runbooks/approval-policy](runbooks/approval-policy) |
 | configure a provider (LLM provider + model profile) | [runbooks/configure-provider](runbooks/configure-provider) |
@@ -58,6 +66,10 @@ One row per runbook as it lands (the authoring rule and the citation rule: [runb
 | wire a trigger, prove the worker's answer and deliberately disable or remove it | [runbooks/wire-a-trigger](runbooks/wire-a-trigger) |
 | configure artifact storage and verify old and new reads | [runbooks/configure-artifact-storage](runbooks/configure-artifact-storage) |
 | the authoring rule for a new runbook (structure, citation, index row) | [runbooks/conventions](runbooks/conventions) |
+| write a new runbook (choose the kind, the block and the body, check the tools, red-team the draft, save it to the user's runbooks collection) | [runbooks/author-a-runbook](runbooks/author-a-runbook) |
+| verify work adversarially (red-team any work product: the claim ledger, the separate verifier, the evidence bar, the round limit) | [runbooks/adversarial-verification](runbooks/adversarial-verification) |
+| research a topic (frame it, search and read the sources, verify the claims, write the report with the unresolved flagged) | [runbooks/research-a-topic](runbooks/research-a-topic) |
+| find a skill, or harvest one from a link (map it to primer's documents, Python toolsets, MCP toolsets and secrets, verify the mapping) | [runbooks/skill-harvester](runbooks/skill-harvester) |
 
 ## Primer's own roles
 Primer (the seeded `primer` agent) carries these roles; the pages that document them:

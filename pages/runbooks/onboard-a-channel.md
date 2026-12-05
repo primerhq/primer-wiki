@@ -1,9 +1,19 @@
 ---
 title: Onboard a channel
 summary: Establish an owned room, approve its channel trigger, bind inbound work and replies, then prove a real message and answer.
-audience: admin
 tools: [system__list_channel_providers, system__create_channel_provider, system__get_channel_provider, workspaces__get_workspace, system__get_agent, system__describe_tool, system__create_channel, system__get_channel, trigger__create, trigger__get, trigger__list, trigger__fire_now, system__create_channel_binding, system__list_channel_bindings, system__set_reply_binding, workspaces__list_workspace_sessions, workspaces__get_workspace_session, system__delete_channel_binding, system__clear_reply_binding, trigger__delete]
 related: [channels, channels/bindings, triggers/triggers, runbooks/create-an-agent, runbooks/manage-a-workspace]
+runbook:
+  kind: procedure
+  does: "Connect a messaging room to an agent and prove a real inbound message and outbound answer."
+  inputs:
+    - "a configured channel provider the run's person may use"
+    - "the real room id"
+    - "a workspace with full access"
+    - "a responder agent"
+  outputs:
+    - "the channel approved with inbound work and replies bound, and a real message answered by the responder"
+  invokes: [runbooks/manage-a-workspace, runbooks/create-an-agent]
 ---
 ## Goal
 

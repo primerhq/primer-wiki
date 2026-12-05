@@ -4,6 +4,14 @@ summary: Point the platform's semantic search at a different vector store; regis
 audience: admin
 tools: [system__create_semantic_search_provider, system__list_semantic_search_providers, system__invalidate_semantic_search_provider]
 related: [purpose-map, knowledge, runbooks/conventions, not-agent-callable]
+runbook:
+  kind: procedure
+  does: "Point the platform's semantic search at a different vector store provider."
+  inputs:
+    - "the target vector store backend this install supports and its connection fields"
+    - "the collection to re-point at it"
+  outputs:
+    - "the new provider registered, the collection pointed at it, and a search hitting a known document"
 ---
 
 ## Goal

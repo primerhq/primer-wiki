@@ -1,9 +1,18 @@
 ---
 title: Enable collection search
 summary: Check provider use, approve the inline backfill, prove semantic hits and deliberately disable the index.
-audience: admin
 tools: [system__get_collection, system__list_embedding_providers, system__list_semantic_search_providers, system__describe_tool, collections_api__enable_collection_search, collections_api__get_collection_search_status, collections_api__disable_collection_search, collections__search]
 related: [knowledge/search, knowledge/collections, runbooks/ingest-a-knowledge-base, runbooks/change-search-engine]
+runbook:
+  kind: procedure
+  does: "Enable semantic search on an existing collection and prove a real indexed hit."
+  inputs:
+    - "a collection the run's person owns, with stored nonempty text"
+    - "the usable embedding provider and model (an admin confirms them)"
+    - "the vector search provider"
+  outputs:
+    - "the collection's semantic search enabled with an indexed hit, or deliberately disabled with the documents retained"
+  invokes: [runbooks/ingest-a-knowledge-base]
 ---
 ## Goal
 

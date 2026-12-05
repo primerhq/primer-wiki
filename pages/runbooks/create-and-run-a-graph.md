@@ -1,9 +1,19 @@
 ---
 title: Create and run a graph
 summary: Approve a runnable graph definition, execute it in a workspace and verify the end output before cleanup.
-audience: admin
 tools: [system__create_graph, system__update_graph, system__delete_graph, system__get_graph, system__find_graphs, system__list_graphs, system__create_graph_thread, system__get_graph_thread, system__get_agent, system__describe_tool, crud__create_graph, crud__update_graph, workspace_ext__invoke_graph, workspaces__get_workspace, workspaces__create_workspace_session, workspaces__get_workspace_session, workspaces__read_workspace_session_messages]
 related: [graphs/create-and-edit, graphs/run-a-graph, graphs/threads, runbooks/create-an-agent, runbooks/manage-a-workspace]
+runbook:
+  kind: procedure
+  does: "Create a runnable graph, run its nodes in a workspace and read the end node's actual output."
+  inputs:
+    - "a usable node agent"
+    - "a workspace the run's person holds full on"
+    - "the graph definition (its nodes and edges)"
+    - "a fresh graph id"
+  outputs:
+    - "the graph run with its end output collected from the session, and the disposable definition cleaned up"
+  invokes: [runbooks/create-an-agent, runbooks/manage-a-workspace]
 ---
 ## Goal
 

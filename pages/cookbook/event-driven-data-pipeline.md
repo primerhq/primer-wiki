@@ -11,7 +11,7 @@ A scheduled trigger fires every five minutes. Each fire starts a fresh agent ses
 
 ## Prerequisites
 
-- Run the setup over MCP or from a session in the default workspace (prime). From a session in any other workspace, `workspaces__create_workspace` answers `type=forbidden`, and the calls that name the new workspace answer `type=not-found`.
+- Run the setup over MCP or from a session in any workspace, the default (prime) included: the create call carries no workspace precondition (the template must exist and be readable by the run's person), and the calls that name the new workspace run with the access of the person behind the run, who is its owner.
 - An embedding provider id and a semantic search provider id (`vector_store_provider_id`), for the collection.
 - A workspace template and provider to materialise a workspace from. The inbox directory lives in the workspace.
 - An upstream that writes event files into the workspace's `inbox/` directory: a gateway, a log shipper or a cron pull. A scheduled fire carries no request body, so the fire context holds no upstream payload: the agent drains the inbox.
@@ -157,7 +157,7 @@ The fired session ends `ended_reason: completed`, the inbox is drained into `inb
 - A burst of upstream events floods the workers when `parallelism` is `queue` and the trigger fires faster than sessions complete. Use `skip`, or scale the worker pool to the expected rate.
 - Derive the document path from a stable id in the payload. Without it, a missed tick and the catch-up fire that follows do the work twice: the repeat write replaces the document, but the normalisation runs again.
 - A scheduled fire carries no request: a `payload_template` that names `webhook_body` or `webhook_headers` fails that delivery (`payload_template_failed`).
-- A payload that is too large for the workspace needs the template's `resources` sized up: Docker and Kubernetes take `disk_bytes`, local takes no size.
+- A payload that is too large for the workspace needs more disk: the template's `resources.disk_bytes` is ignored by every backend (a pre-revamp field kept for old rows); Kubernetes takes its disk from the template's `backend.pvc_size`, or a per-workspace `overrides.resources.disk_bytes` (Docker refuses a `disk_bytes` override, and local takes no size at all).
 - Deleting the workspace destroys the inbox: the events that were not drained are gone. Keep the workspace alive while the schedule runs.
 
 ## Related

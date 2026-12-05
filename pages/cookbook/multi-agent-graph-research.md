@@ -13,7 +13,7 @@ Why `verdict` is its own step: a `json_path` router reads only a node's `parsed`
 
 ## Prerequisites
 
-- Run it from a session in the default workspace (prime). From a session in any other workspace, `workspaces__create_workspace` answers `forbidden`.
+- Run it from a session in any workspace, the default (prime) included: the create call carries no workspace precondition (the template must exist and be readable by the run's person).
 - Agent and graph creates ship an approval gate, seeded disabled (no tool is approval-gated by default): while the operator has enabled it, each `system__create_agent` and `system__create_graph` call in a session parks until a person approves it. Over MCP, where nothing can park, a call whose gate is on is refused until the gate is turned off ([roles and approvals](start-here/roles-and-approvals)).
 - A model profile for the agents. The calls use `anthropic-1--claude-sonnet-4-6`; `system__list_model_profile_choices` lists the ones you may pick, and `system__create_agent` refuses a profile that does not exist.
 - A web search engine for the researcher. An admin picks it at [web search and fetch settings](providers/web-search-and-fetch).

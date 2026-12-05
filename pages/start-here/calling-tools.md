@@ -6,11 +6,11 @@ tools: [system__call_tool, system__describe_tool, system__list_toolset_tools, sy
 related: [start-here/roles-and-approvals, start-here/errors, toolsets/list-and-describe-tools]
 ---
 ## What it is
-`system__call_tool` ([reference](reference/tools/system/call_tool)) is the door to the tools of every toolset you can reach: the built-in toolsets, and the MCP and Python toolsets stored on the platform. It is one tool with three arguments, and you get the inner tool's own result. The session file tools and `client__open_file` are not behind the door; they are called directly by their scoped id.
+`system__call_tool` ([reference](reference/tools/system/call_tool)) is the door to the tools of every toolset you can reach: the built-in toolsets, and the MCP and Python toolsets stored on the platform. It is one tool with two arguments, and you get the inner tool's own result. The session file tools and `client__open_file` are not behind the door; they are called directly by their scoped id.
 
 ## Concepts
-- The three arguments: a `toolset_id`, a `tool_name` (the wire id inside its toolset, as `system__list_toolset_tools` ([reference](reference/tools/system/list_toolset_tools)) shows it) and an `arguments` object. The ids are scoped only on the wire: the toolset's own id and the bare wire id, never the combined `<toolset>__<tool>` spelling.
-- Scoped ids: a direct tool is named `<toolset>__<tool>` (`system__call_tool`, `workspace__read`); a call through the door names the toolset and the tool separately.
+- The two arguments: a `tool` (the scoped id the tool is listed under: `<toolset_id>__<tool>`, as `system__list_toolset_tools` ([reference](reference/tools/system/list_toolset_tools)) and `system__describe_tool` give it) and an `arguments` object, the inner tool's own. A legacy call that still spells `toolset_id` and `tool_name` and no `tool` is normalised to the same scoped id (the shape is not advertised in the schema); both shapes at once with conflicting values is a refusal (`bad-request`).
+- Scoped ids: a direct tool is named `<toolset>__<tool>` (`system__call_tool`, `workspace__read`); a call through the door names the tool by the same scoped id in its `tool` argument.
 - The result passes through unchanged: the dispatched tool's own output and error flag come back as the `call_tool` result, wrapped in nothing.
 - A pausing tool (one that parks the turn, like `system__ask_user`) parks the turn under the `call_tool` call's id, and the answer arrives as the `call_tool` result when the turn resumes: the outer turn does not continue until it does.
 - Reachable through the door: the built-in toolsets (the ten curated toolsets and the per-resource toolsets the app compiles at startup), and the stored MCP and Python toolsets. Name a stored toolset by its id. The `workspace` and `client` scopes are direct-only.
@@ -18,7 +18,7 @@ related: [start-here/roles-and-approvals, start-here/errors, toolsets/list-and-d
 
 ## How to
 1. Discover before you call: `system__describe_tool` shows a tool's schema and its live approval gate, and `system__list_toolset_tools` lists a toolset's tools. Both are reached through the door (they are not in the core kit).
-2. Call the tool through the door: the door takes the toolset id, the tool's wire id and the tool's own arguments, and passes the inner result through unchanged. To show the door itself, the direct form wraps the inner call.
+2. Call the tool through the door: the door takes the tool's scoped id and the tool's own arguments, and passes the inner result through unchanged. To show the door itself, the direct form wraps the inner call.
 3. Call the direct tools by their scoped id. The session file tools and `client__open_file` are not behind the door:
 
 ```json

@@ -14,7 +14,7 @@ An inbound binding routes messages from a room to work: it starts an agent or a 
   2. A message in a conversation already mapped to a session goes to that session as a new message. A session in a turn gets it after the turn; an ended one reopens.
   3. Anything else fires every enabled `channel` trigger of the provider whose `channel_id` is unset or names this channel. Each enabled binding of those triggers tests its `event_matcher`, and each match runs its action. In a room with `chats.enabled: false`, session-starting bindings are left out.
 - **The channel event.** `type`, `surface` (`dm`, `channel` or `thread`), `text`, `command` (`name` and `args`), `sender` (`external_id`, `display_name`, `roles`, `is_bot`), `mentions_bot`, `room_external_id` (the platform's room id) and `thread_anchor`. What each platform sends today:
-  - Slack: `message.posted`, surface `channel` or `thread` (a Slack DM is `channel`). Slack slash commands are not received.
+  - Slack: `message.posted`, surface `dm`, `channel` or `thread`. Slack slash commands are not received.
   - Discord: `message.posted`, surface `channel`, `thread` or `dm`. Discord slash commands are not received.
   - Telegram: `message.posted`, and `command.invoked` for a message that starts with `/name` (`command.name` is `name`, `command.args` the rest). Surface `dm` or `channel`.
   - All three platforms fill `mentions_bot`. Slack sets it when the text names the bot user (`<@bot user id>`). Discord sets it when the message mentions the bot user directly (`@everyone`, `@here` and role mentions do not count). Telegram sets it when the message carries a mention of the bot username (case-insensitive) or a text mention of the bot user. A Telegram command (`/name@bot`) is not a mention.
@@ -28,7 +28,7 @@ An inbound binding routes messages from a room to work: it starts an agent or a 
   - `session_append` (`session_id`) sends the message into an existing session.
   - `parked_session` belongs to `workspace_ext__subscribe_to_channel_event` ([waiting for events](triggers/waiting-for-events)). Never send it.
 - **`payload_template`** is the Jinja template of the session's message. A channel fire adds `event` (the channel event) to the fire context, so `{{ event.text }}` sends the text alone. With no template, the message is the whole fire context as JSON. See [subscriptions](triggers/subscriptions) for `parallelism`: a fresh-session binding never skips a channel event.
-- **Conversations.** The first session a fire starts or feeds is mapped to the message's conversation: its platform thread (Slack, Discord) or, for a DM, its sender (Telegram, Discord). Later messages there go to that session (step 2), and its questions and answers come back there. A message outside a thread or a DM (a room post, any Slack DM) maps nothing: each one fires again, and its session answers through its workspace's [reply binding](channels/reply-binding), if it has one.
+- **Conversations.** The first session a fire starts or feeds is mapped to the message's conversation: its platform thread (Slack, Discord) or, for a DM, its sender (Slack, Discord and Telegram; the conversation key is `dm:<sender external id>`). Later messages there go to that session (step 2), and its questions and answers come back there. A message outside a thread or a DM (a room post) maps nothing: each one fires again, and its session answers through its workspace's [reply binding](channels/reply-binding), if it has one.
 - **How much a conversation hears** is the trigger's `interactive` flag (default `true`): each turn's answer is posted back. With `interactive: false` only the session's questions and approvals are.
 - **Sessions a binding starts are autonomous.** Each ends when its turn finishes cleanly. A later message in its conversation reopens it.
 - **`reply_target`** says where the session a binding starts or feeds posts its questions, approval requests, updates and answers:
@@ -100,7 +100,7 @@ Reference: [`system__list_channel_bindings`](reference/tools/system/list_channel
 Reference: [`system__delete_channel_binding`](reference/tools/system/delete_channel_binding)
 
 ## Gotchas
-- An unknown trigger answers `trigger_not_found`. The tool does not check the trigger's kind: on a trigger that is not `channel`, a binding with a matcher never matches, and one without acts on every fire.
+- An unknown trigger answers `trigger_not_found`. A trigger that is not `channel` is refused before anything is stored: `trigger_id: a channel binding needs a channel trigger, not a <kind> trigger` (`type=validation-error`).
 - `trigger__fire_now` on a channel trigger carries no event: every binding with a matcher skips (`skipped_no_match`). Test with a real message.
 - The trigger's `channel_id` is the channel's id (`ch-...`). `room_external_ids` holds the platform's ids.
 - A template that reads a missing value fails the delivery (`payload_template_failed`): a plain message has no `event.command`. Match `command.invoked` before you read `command`.

@@ -11,7 +11,7 @@ Use a throwaway workspace as a reproducible build environment: write the build r
 
 ## Prerequisites
 
-- Run it over MCP or from a session in the default workspace (prime). From a session in any other workspace, `workspaces__create_workspace` answers `type=forbidden`, and the workspace tools reach only that session's own workspace.
+- Run it over MCP or from a session in any workspace, the default (prime) included: the create call carries no workspace precondition (the template must exist and be readable by the run's person), and the workspace tools reach the new workspace with the access of the person behind the run, who is its owner.
 - A container workspace provider. `workspaces__list_workspace_provider_choices` lists the provider ids and kinds you may use.
 - A build image that contains the primer workspace runtime: build it FROM `primer/workspace-runtime:1.1` with the toolchain, as step 1 shows.
 - A model profile for the agent. The `profile_id` is in [model profiles](providers/model-profiles).
@@ -144,7 +144,7 @@ Response:
 {"deleted": true, "id": "ws-4c81"}
 ```
 
-While the delete runs the workspace reads `phase: terminating`. A teardown that fails part way (`type=backend-error`) leaves it `phase: failed` with a `failure_reason` that says the delete did not finish: delete it again to finish. Deleting a workspace ends every open session in it, and it is refused (`type=forbidden`) while one of them runs at a higher rank than you: end the session first.
+While the delete runs the workspace reads `phase: terminating`. A teardown that fails part way (`type=backend-error`) leaves it `phase: failed` with a `failure_reason` that says the delete did not finish: delete it again to finish. Deleting a workspace ends every open session in it. The call needs `owner` on the workspace: a level below owner answers `type=forbidden`, a workspace the run's person holds no access to answers `type=not-found`, and the default workspace (prime) is never deleted (`type=forbidden`).
 
 ## Verify
 

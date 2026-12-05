@@ -11,7 +11,7 @@ Run an existing agent headlessly in a fresh workspace, wait until it ends and re
 
 ## Prerequisites
 
-- Run it over MCP or from a session in the default workspace (prime). From a session in any other workspace, `workspaces__create_workspace` answers `type=forbidden`, and the workspace tools reach only that session's own workspace.
+- Run it over MCP or from a session in any workspace, the default (prime) included: the create call carries no workspace precondition (the template must exist and be readable by the run's person), and the workspace tools reach the new workspace with the access of the person behind the run, who is its owner.
 - An agent to run. Its id is in the live map [this-install/agents](this-install/agents).
 - A workspace template. If none is configured, create one first with `workspaces__create_workspace_template` (out of scope here).
 
@@ -120,7 +120,7 @@ Response:
 
 - `waiting` where you expected `ended` means the turn ended without finishing the work (the assistant ended on a question, a `max_tokens` stop or a content filter, or the model call failed on a transport error): the session rests, and a new message or a steer starts the next turn. A session parked on a question, an approval or a timer keeps `status: running`, and the last `yielded` record of the transcript names what it waits on. Follow [cookbook/monitor-and-resume-a-parked-session](cookbook/monitor-and-resume-a-parked-session).
 - Stopping is not cancelling. `workspaces__interrupt_workspace_session` stops the turn that is running and keeps the session alive; `workspaces__cancel_workspace_session` ends it (`ended_reason: cancelled`).
-- Deleting the workspace ends every open session in it, and it is refused (`type=forbidden`) while one of them runs at a higher rank than you: end the session first.
+- Deleting the workspace ends every open session in it. The call needs `owner` on the workspace: a level below owner answers `type=forbidden`, a workspace the run's person holds no access to answers `type=not-found`, and the default workspace (prime) is never deleted (`type=forbidden`).
 - `workspaces__create_workspace` answers `type=backend-error` when the live instance does not answer within 30 seconds: the image must run the primer workspace runtime. Nothing is left behind.
 
 ## Related

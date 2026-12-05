@@ -15,7 +15,7 @@ The tree of the wiki:
 - sections - every folder holds its own page in its `index.md`; [start-here](start-here) is this one, and the table below maps each section to the task it covers.
 - [reference/tools](reference/tools) - one generated page per tool, rendered from the tool's own descriptor: the validating call, the argument schema, the role, the gate. It cannot drift from the code.
 - [this-install](this-install) - the live map of this install: the agents, graphs, collections, workspaces and providers that exist here, written at boot (and updated on every agent, graph or collection change).
-- the legacy part - the shipped agent docs under the `docs/` prefix and the `how-to/` guides, read alongside until the feature pages replace them.
+- the system collection itself - the hand-written pages at the root, one generated reference page per tool, and the live `this-install/` map: that is the whole of what `system__wiki_search` and `system__wiki_read` see.
 
 The sections, and the task each one covers:
 

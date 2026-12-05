@@ -14,7 +14,7 @@ A `SemanticSearchProvider` row is a vector store: where a collection's embedding
 - The `id` is optional on create: the server assigns `semantic-search-provider-<hex>`, and it is immutable after creation.
 - The `password` is write-only: it comes back masked on every read, and a mask sent back unchanged keeps the stored secret, only when the origin (scheme, host, port) is unchanged.
 - Each process keeps one live backend per row, cached. An update or a delete through these tools drops the cached adapter in the process that ran it at once; the next request rebuilds it from the row's current config.
-- The id `lance` is reserved: bootstrap seeds the local LanceDB row under it. A create with that id is a 409, and its delete is a 403.
+- The ids `lance` and `pgvector` are reserved: a create with either is a 409, and a delete of either is a 403. Bootstrap seeds the local LanceDB row under `lance`; under `pgvector` it creates the install's own Postgres row when the app runs against Postgres (its config derived from the app's connection at run time, not a static spec).
 
 ## How to
 1. Register the store: a reachable Postgres for the Postgres backends, a writable directory for `lance`.

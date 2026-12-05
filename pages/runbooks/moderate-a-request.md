@@ -36,7 +36,7 @@ Run a user's request - one that should live apart from Primer's own session - in
 - gated steps (the live gate at run time is read with `system__describe_tool`; the table is what a fresh install ships):
   - step 3 (create the workspace): `workspaces__create_workspace` - shipped gate: none; approver: n/a unless the operator has installed one via [runbooks/approval-policy](runbooks/approval-policy); card shows: the template id and the overrides.
   - step 4 (launch a session): `workspaces__create_workspace_session` - shipped gate: none (as above).
-  - step 5, only if the plan names an agent that does not exist yet (create it before step 4): `system__create_agent` - shipped gate: required; approver: per the approval policy (a fresh install sets no admin-only restriction on it); card shows: the agent's id, model, temperature, `max_tool_turns`, `max_output_tokens`, tools, `compaction_tool_access`, `allow_external_tools`, `use_workspace_instructions` and `tts_voice` (prompt and description are withheld).
+  - step 5, only if the plan names an agent that does not exist yet (create it before step 4): `system__create_agent` - shipped gate: required; approver: per the approval policy (a fresh install sets no admin-only restriction on it); card shows: the agent's id, model, temperature, `max_tool_turns`, `max_output_tokens`, tools, `compaction_tool_access`, `allow_external_tools`, `use_workspace_instructions` and `tts_voice` (the prompts, description and response_format are withheld).
 
 ## Steps
 ### 1. Plan the request

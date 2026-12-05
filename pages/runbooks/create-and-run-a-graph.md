@@ -180,7 +180,7 @@ For nested invocation, verify the actual `output` tool result and the parent ses
 | not-found or forbidden | absent/unreadable reference, access level, role or profile/toolset use; check the named precondition with its owner |
 | validation-error | invalid shape, topology, Begin input or a draft that is not runnable; correct the named contract before a new intentional write/run |
 | conflict | duplicate id or `in_use_by` graph/session/subscription references; remove intended references, never bypass the guard |
-| template_error or begin_input_invalid | the input/template contract disagrees; use `initial_input`, exact keys and the stored schema |
+| template_error, or a validation-error on the Begin input | the input/template contract disagrees; send the input as `graph_input` with the exact keys of the stored Begin input schema |
 | max_iterations_exceeded, tool_turn_cap or failed | the run did not complete; inspect session error/ended detail and report the cause |
 | bad-request | nested invocation has no workspace-session context, a missing graph or excessive invocation depth; use the supported execution mode |
 | an invoked error result | rejection, timeout, cancellation or a failed child graph; do not turn it into a successful empty output |

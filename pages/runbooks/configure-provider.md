@@ -43,6 +43,10 @@ Expected: the row. `limits.max_concurrency` 1 is the right setting for a single-
 ### 2. Confirm what models it serves
 Call `system__fetch_llm_provider_models` ([reference](reference/tools/system/fetch_llm_provider_models)) on the provider -> expected: the model names the endpoint actually publishes. The model name the profile will use (step 3) must be in this list; a name the endpoint does not publish fails at call time, not at create time.
 
+```json
+{"tool": "system__fetch_llm_provider_models", "arguments": {"provider_id": "<the provider id>"}}
+```
+
 ### 3. Make the model profile
 Call `system__create_model_profile` ([reference](reference/tools/system/create_model_profile)):
 
@@ -50,10 +54,14 @@ Call `system__create_model_profile` ([reference](reference/tools/system/create_m
 {"tool": "system__create_model_profile", "arguments": {"entity": {"id": "<profile id>", "description": "<what the model is for>", "provider_id": "<the provider id>", "model_name": "<the model name from step 2>", "context_length": "<the context length, in tokens>"}}}
 ```
 
-Expected: the profile row. A profile is the unit an agent, graph or trigger binds to (its `model.profile_id`).
+Expected: the profile row. A profile is the unit a model binding points at: an agent's `model.profile_id`, and the node-level `profile_id` of a graph's agent node. A trigger carries no profile field: it names an agent or a graph and rides their bindings.
 
 ### 4. Bind the profile where it is needed
-For the agent that should run on the model, call `system__update_agent` ([reference](reference/tools/system/update_agent)) setting `model` to `{"profile_id": "<the profile id>"}` (the agent row's other fields ride: read the row first, send the whole row with the model changed).
+For the agent that should run on the model, call `system__update_agent` ([reference](reference/tools/system/update_agent)) setting `model` to `{"profile_id": "<the profile id>"}` (the agent row's other fields ride: read the row first, send the whole row with the model changed; the example below shows the changed field only):
+
+```json
+{"tool": "system__update_agent", "arguments": {"id": "<the agent id>", "entity": {"model": {"profile_id": "<the profile id>"}}}}
+```
 
 ## Verification
 - `system__list_llm_providers` lists the provider; `system__list_model_profile_choices` lists the new profile as a choice an agent can bind.

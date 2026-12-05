@@ -57,7 +57,7 @@ Reference: [`canvas__canvas_wait`](reference/tools/canvas/canvas_wait)
 - Nothing is applied if a line fails: the batch is all or nothing, so fix the named lines and resend.
 - The canvas is the session's, not yours: it is read by anyone who may read the session, and what the user enters never leaves it.
 - `canvas__canvas_wait` on an element that never sends such an event, or on an empty canvas, is refused.
-- An operator's batch or a user's click is refused with a rank error if you rank below the session's creator; a token acts as its owner.
+- An operator's batch or a user's click needs `full` on the session's workspace (a read needs `read`); the refusal answers with the session's missing-row text, as an unknown session id does, and a token acts as its owner.
 
 ## Related
 [calling tools](start-here/calling-tools), [ask the user](human-in-the-loop/ask-user), [inform the user](human-in-the-loop/inform-user).

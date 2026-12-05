@@ -51,7 +51,7 @@ All cited tools require the user role. The trigger's access and each target's ac
 
 A required worker call parks once. Wait for the stamped approver's decision; do not retry it or switch to a twin. Rejection has no requested effect. Approval retains the original caller and cannot grant access the caller lacks. Native MCP may answer tool_unavailable for a required gate or role/exposure refusal. Read-only sharing does not permit writing a subscription or firing a trigger. An inaccessible trigger/target is answered as missing.
 
-The approval card shows the exact create config or the named row and update/delete arguments, plus the unique gate occurrence. The person eligible under the live policy decides that occurrence; inspect both policy and arguments before deciding, rather than assuming any approval grants a permanent capability.
+The approval card shows the named create config fields (the kind, the cron, the time zone, catchup, the provider and channel ids, `interactive`, `fire_at` and the wait timeout - the webhook token, `hmac_secret` and the description are withheld) or the named row and update/delete arguments, plus the unique gate occurrence. The person eligible under the live policy decides that occurrence; inspect both policy and arguments before deciding, rather than assuming any approval grants a permanent capability.
 
 ## Steps
 

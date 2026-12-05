@@ -48,7 +48,7 @@ Reference: [`system__clear_reply_binding`](reference/tools/system/clear_reply_bi
 ## Gotchas
 - An unknown workspace or channel answers `not-found`. Nothing else is checked: a room whose provider token is wrong stays silent.
 - A failed post is only logged. The session stays parked on its question, and the room never sees it: answer it in the console.
-- A reply that comes after the question timed out, or after someone answered it in the console, does nothing.
+- A reply that comes after the question timed out, or after someone answered it in the console, is not discarded: only the answer gate is cleared, the thread stays mapped to its session, and the reply goes to the session as a new message.
 - On Telegram, a plain message in a DM that is mapped to the session is a new message, not the answer. It waits until the question is answered. Reply to the question's message instead.
 - A Telegram approval button stops working after a restart, and says so: decide that request in the console.
 - The binding covers every session in the workspace, graph and background sessions too. Bind a room that expects that traffic.

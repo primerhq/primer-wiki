@@ -15,7 +15,7 @@ A Python toolset is a stored `Toolset` row with `provider: "python"`: one module
   - a docstring with a summary line, a `Use when ...` line (or a `When:` section) and an `Args:` entry for every argument;
   - a type annotation on every argument: `str`, `int`, `float`, `bool`, `list[...]`, `dict`, or a union with `None`. No `*args` or `**kwargs`.
 - The signature is the schema. An argument with a default is optional, and an argument the signature does not name fails the call. An optional `Examples:` section holds one JSON object of arguments per line, and each must match the schema.
-- A parameter named `ctx` is not an argument: it receives the call's context as plain data (`tool_call_id`, `session_id`, `workspace_id`, `parked_at`). There is no `inform`.
+- A parameter named `ctx` is not an argument: it receives the call's context as plain data (`tool_call_id`, `session_id`, `workspace_id`, `chat_id`, `parked_at`). There is no `inform`.
 - The return value must be JSON-serialisable. A string comes back as it is, anything else as JSON text. An exception comes back as an error result with its type and message.
 - A yielding tool pauses the turn. It calls `ask_user(question)`, `sleep_for(seconds)` or `watch_files(paths)`, each with an optional `meta`, and has a `@resumes(<tool>)` companion that receives `payload` and `meta` when the answer arrives:
 
@@ -51,7 +51,7 @@ def _answer(payload: dict, meta: dict) -> str:
 
 ## How to
 1. Write the module: one decorated function per tool, each with its docstring and annotations.
-2. Create the toolset with `crud__create_python_toolset`. Expect the call to park until it is approved.
+2. Create the toolset with `crud__create_python_toolset`. A run below admin is refused `forbidden`; with the write's approval gate enabled (a fresh install ships it disabled), the call parks until it is approved.
 3. Read the answer: `ok: true` lists the tools; `ok: false` carries the `error`, the `field` and the `lineno` to fix.
 4. Grant `invoice-tools__vat_total` in an agent's `tools`, or call it through `system__call_tool` with `invoice-tools__vat_total` as the `tool`.
 5. Change the code with `crud__update_python_toolset_source`. The next call runs the new source.
@@ -86,7 +86,7 @@ Reference: [`crud__list_python_tools`](reference/tools/crud/list_python_tools)
 
 ## Gotchas
 - A source that fails registration is not an error result. The call succeeds with `{"ok": false, ...}` and nothing is stored, and an unknown id answers `{"ok": false, "error": "not-found"}`. Read `ok`.
-- A run below admin is refused by the two write tools before any approval (`forbidden` through `system__call_tool`), so no approval helps. Ask an admin.
+- A run below admin is refused by the two write tools (`forbidden` through `system__call_tool`): on the default gate-off install the refusal is immediate, and with the gate on the call parks first and the refusal comes at run time. No approval helps. Ask an admin.
 - `crud__list_python_tools` ships ungated. To see the tools, call `system__list_toolset_tools` with the toolset id.
 - An update that changes the source bumps `source_version`. The same source keeps the version, so a parked call still resumes. A source change means the answer is not applied to the parked call. A call parked in one of the toolset's yielding tools does not resume on new code: it ends with an error naming both versions, and the answer is not applied.
 - Nothing survives in memory across a park: the two halves of a yielding tool are separate processes. Put what the companion needs in `meta`. A yield helper called outside a session, or at module level, is an error.

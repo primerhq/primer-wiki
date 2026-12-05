@@ -28,7 +28,7 @@ An agent runtime is an LLM provider that runs on a locally installed CLI instead
 5. Register a model profile per model you will use, and point agents at the profiles: [create and edit an agent](agents/create-and-edit).
 
 ## Set up on a runtime at first run
-The setup wizard can seed the install on a runtime. Step 1 offers "LLM provider" and "Agent runtime"; the runtime asks only for the CLI path (and `codex_home` for Codex). The connect step is the live host check: closed until the CLI on that host is installed, meets the minimum and is logged in, saying what is missing (for example "not logged in (run `claude` on that host once)"). The check is the model discovery: step 2 lists the models and the finish step creates the default profile. A runtime seeded at first run is a one-person install, so the profile is published like any seed profile.
+The setup wizard can seed the install on a runtime. Step 1 offers "LLM provider" and "Agent runtime"; the runtime asks for the CLI path, an optional `codex_home` for Codex and an optional `pass_env`. The connect step is the live host check: closed until the CLI on that host is installed, meets the minimum and is logged in, saying what is missing (for example "not logged in (run `claude` on that host once)"). The check is the model discovery: step 2 lists the models and the finish step creates the default profile. A runtime seeded at first run is a one-person install, so the profile is published like any seed profile.
 
 ## Tool calls
 ### Check the host

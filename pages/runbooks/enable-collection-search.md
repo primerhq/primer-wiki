@@ -62,7 +62,7 @@ Runner: `user` with owner access; provider setup is an admin precondition. An ap
 | [`collections_api__enable_collection_search`](reference/tools/collections_api/enable_collection_search) | required | the stamped live approver or an admin; verify collection id and the provider/model/chunking configuration on the card |
 | [`collections_api__disable_collection_search`](reference/tools/collections_api/disable_collection_search) | required | the stamped live approver or an admin; verify the collection id before dropping vectors |
 
-The read [`collections_api__get_collection_search_status`](reference/tools/collections_api/get_collection_search_status) and [`collections__search`](reference/tools/collections/search) are ungated. Inside a worker turn a required write parks until a person decides; do not retry it while parked. An unapproved call performs no write. The native MCP v2 boundary can deliberately report only `tool_unavailable`; read the live gate first instead of treating an opaque refusal as permission. Rejection leaves that requested effect unapplied. Approval still cannot authorize a full-access non-owner to change search.
+The read [`collections_api__get_collection_search_status`](reference/tools/collections_api/get_collection_search_status) and [`collections__search`](reference/tools/collections/search) are ungated. Inside a worker turn a required write parks until a person decides; do not retry it while parked. An unapproved call performs no write. The native MCP v1 boundary can deliberately report only `tool_unavailable`; read the live gate first instead of treating an opaque refusal as permission. Rejection leaves that requested effect unapplied. Approval still cannot authorize a full-access non-owner to change search.
 
 ## Steps
 

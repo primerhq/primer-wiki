@@ -1,7 +1,6 @@
 ---
 title: Purpose-mapped index
 summary: What I want to do, mapped to the page that says how; the runbook set, the admin configuration flows, and Primer's own roles.
-audience: admin
 order: 1
 related: [start-here/reading-this-wiki, runbooks, not-agent-callable]
 ---

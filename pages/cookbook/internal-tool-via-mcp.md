@@ -75,6 +75,8 @@ Add the scoped id `internal-kb__search_kb` to the agent's `tools` list. `system_
 
 ### 5. Publish built-in tools to outside MCP clients (admin)
 
+Admin only: a run below admin gets `forbidden` on these calls; ask an admin.
+
 No agent tool adds the built-ins to an outside client's discovery beyond the exposure surface: the exposure surface publishes only this install's reserved built-in and generated tools: the tools of a toolset registered here are never exposable, and no allowlist entry can add one. An admin turns the MCP endpoint on and picks the exposure mode with `mcp__update_exposure` ([reference](reference/tools/mcp/update_exposure), `PUT /v1/mcp_exposure`): the endpoint takes only a signed-in (cookie) session - a bearer token origin is a 403 (`mcp_exposure_cookie_only`) - and the console's MCP server page does the same write. The RBAC floor publishes every authorized built-in tool to a caller who clears it, and allowlist narrowing limits discovery to the saved set. An outside client then connects to `POST /v1/mcp` with a token that has the `mcp` scope; its `tools/list` response advertises exactly three meta-tools, and it discovers the catalogue with `list_tools` / `find_tools` and calls a discovered scoped id through `call_tool` ([not agent-callable](not-agent-callable)).
 
 ## Verify

@@ -1,6 +1,7 @@
 ---
 title: "Python toolsets"
 summary: "Turn a Python module into a toolset: how functions become tools, and how to create and update one."
+audience: admin
 order: 3
 tools: [crud__create_python_toolset, crud__update_python_toolset_source, crud__list_python_tools]
 related: [toolsets/mcp-toolsets, approvals/policies]

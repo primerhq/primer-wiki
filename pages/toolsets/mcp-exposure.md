@@ -191,6 +191,8 @@ invent one. Yielding targets stay unavailable for the same reason.
 
 ## Operator workflow
 
+Admin only: a run below admin gets `forbidden` on these calls; ask an admin.
+
 1. Open System > MCP server.
 2. Choose RBAC floor or Allowlist narrowing.
 3. If using an allowlist, select the saved target set and press Save.

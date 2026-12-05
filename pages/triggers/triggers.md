@@ -155,4 +155,4 @@ for approval. Each accepted call is a separate delivery; retries can fire twice.
 - An accepted edit makes you the owner its runs act as, so it moves its runs to your rank (sharing is unchanged). When a save changes who a webhook trigger runs as, the server mints a new token and the old URL stops working.
 
 ## Related
-[subscriptions](triggers/subscriptions), [fire a trigger now](triggers/fire-now), [waiting for events](triggers/waiting-for-events), [channel bindings](channels/bindings), [roles and approvals](start-here/roles-and-approvals).
+[subscriptions](triggers/subscriptions), [fire a trigger now](triggers/fire-now), [waiting for events](triggers/waiting-for-events), [event waits, canvas input and experimental tool batches](triggers/event-security), [channel bindings](channels/bindings), [roles and approvals](start-here/roles-and-approvals).

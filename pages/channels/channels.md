@@ -1,5 +1,5 @@
 ---
-title: "Channels"
+title: "Channel rooms"
 summary: "A channel is one room on a provider. Create and change channels, and let a room start sessions."
 order: 2
 tools: [system__list_channels, system__get_channel, system__create_channel, system__update_channel, system__delete_channel, system__find_channels]

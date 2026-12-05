@@ -15,7 +15,7 @@ A Python toolset is a stored `Toolset` row with `provider: "python"`: one module
   - a docstring with a summary line, a `Use when ...` line (or a `When:` section) and an `Args:` entry for every argument;
   - a type annotation on every argument: `str`, `int`, `float`, `bool`, `list[...]`, `dict`, or a union with `None`. No `*args` or `**kwargs`.
 - The signature is the schema. An argument with a default is optional, and an argument the signature does not name fails the call. An optional `Examples:` section holds one JSON object of arguments per line, and each must match the schema.
-- A parameter named `ctx` is not an argument: it receives the call's context as plain data (`tool_call_id`, `session_id`, `workspace_id`, `chat_id`, `parked_at`). There is no `inform`.
+- A parameter named `ctx` is not an argument: it receives the call's context as plain data (`tool_call_id`, `session_id`, `workspace_id`, `parked_at`). There is no `inform`.
 - The return value must be JSON-serialisable. A string comes back as it is, anything else as JSON text. An exception comes back as an error result with its type and message.
 - A yielding tool pauses the turn. It calls `ask_user(question)`, `sleep_for(seconds)` or `watch_files(paths)`, each with an optional `meta`, and has a `@resumes(<tool>)` companion that receives `payload` and `meta` when the answer arrives:
 

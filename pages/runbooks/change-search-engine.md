@@ -37,10 +37,10 @@ Call `system__list_semantic_search_providers` ([reference](reference/tools/syste
 Call `system__create_semantic_search_provider` ([reference](reference/tools/system/create_semantic_search_provider)) with the target backend:
 
 ```json
-{"tool": "system__create_semantic_search_provider", "arguments": {"entity": {"id": "<new provider id>", "provider": "<pgvector|pgvectorscale|lance>", "config": {"hostname": "<host>", "username": "<user>", "password": "<password>", "database": "<database>"}}}}
+{"tool": "system__create_semantic_search_provider", "arguments": {"entity": {"id": "pgv-2", "provider": "pgvector", "config": {"hostname": "<host>", "username": "<user>", "password": "<password>", "database": "<database>"}}}}
 ```
 
-Expected: the row. (The per-backend config shape is documented on the generated reference page for the tool and the [knowledge](knowledge) concept page.)
+Expected: the row. `pgvectorscale` takes the same fields; `lance` takes a single `path`. (The per-backend config shape is documented on the generated reference page for the tool and the [knowledge](knowledge) concept page.)
 
 ### 3. Point the collection's search at it
 The collection's search binding is a write of the collection (which embedding provider and which semantic search provider back its search), and the route tool `collections_api__enable_collection_search` ([reference](reference/tools/collections_api/enable_collection_search)) makes it (`PUT /v1/collections/{id}/search`):

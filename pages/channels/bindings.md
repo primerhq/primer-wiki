@@ -10,7 +10,7 @@ An inbound binding routes messages from a room to work: it starts an agent or a 
 
 ## Concepts
 - **The route of one message.** The bot hears a message in a room that has a [channel](channels/channels) and turns it into a channel event. Then:
-  1. A reply to an open question answers it ([reply binding](channels/reply-binding)). A reply to an open approval is a new message, not a decision: the approval is answered only by its buttons.
+  1. A reply to an open question answers it ([reply binding](channels/reply-binding)). A reply to an open approval is a new message.
   2. A message in a conversation already mapped to a session goes to that session as a new message. A session in a turn gets it after the turn; an ended one reopens.
   3. Anything else fires every enabled `channel` trigger of the provider whose `channel_id` is unset or names this channel. Each enabled binding of those triggers tests its `event_matcher`, and each match runs its action. In a room with `chats.enabled: false`, session-starting bindings are left out.
 - **The channel event.** `type`, `surface` (`dm`, `channel` or `thread`), `text`, `command` (`name` and `args`), `sender` (`external_id`, `display_name`, `roles`, `is_bot`), `mentions_bot`, `room_external_id` (the platform's room id) and `thread_anchor`. What each platform sends today:

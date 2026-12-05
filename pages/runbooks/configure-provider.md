@@ -35,8 +35,10 @@ Call `system__describe_tool` ([reference](reference/tools/system/describe_tool))
 Call `system__create_llm_provider` ([reference](reference/tools/system/create_llm_provider)). The provider type and its config fields are documented on [providers/llm](providers/llm); the body:
 
 ```json
-{"tool": "system__create_llm_provider", "arguments": {"entity": {"id": "<provider id>", "provider": "<the backend type>", "config": {"<the backend's connection fields, e.g. url and api_key where the type carries them>": "<value>"}, "limits": {"max_concurrency": 1}}}}
+{"tool": "system__create_llm_provider", "arguments": {"entity": {"id": "lmstudio-1", "provider": "openresponses", "config": {"url": "http://127.0.0.1:1234/v1", "flavor": "lmstudio"}, "limits": {"max_concurrency": 1}}}}
 ```
+
+The example is the local OpenAI-compatible wire; every backend names its own config fields (the CLI runtimes take a `binary_path`, the key-less ones no credential): read [providers/llm](providers/llm) for the type you register, and send its fields in `config` with the id you picked.
 
 Expected: the row. `limits.max_concurrency` 1 is the right setting for a single-request backend (a local model server); raise it for a gateway that takes load.
 
@@ -51,8 +53,10 @@ Call `system__fetch_llm_provider_models` ([reference](reference/tools/system/fet
 Call `system__create_model_profile` ([reference](reference/tools/system/create_model_profile)):
 
 ```json
-{"tool": "system__create_model_profile", "arguments": {"entity": {"id": "<profile id>", "description": "<what the model is for>", "provider_id": "<the provider id>", "model_name": "<the model name from step 2>", "context_length": "<the context length, in tokens>"}}}
+{"tool": "system__create_model_profile", "arguments": {"entity": {"id": "lmstudio-1-profile", "description": "the run's model", "provider_id": "lmstudio-1", "model_name": "qwen2.5-coder-7b-instruct", "context_length": 8192}}}
 ```
+
+`model_name` must be a name step 2 listed, `context_length` the rough figure the preconditions named, and the id a new one.
 
 Expected: the profile row. A profile is the unit a model binding points at: an agent's `model.profile_id`, and the node-level `profile_id` of a graph's agent node. A trigger carries no profile field: it names an agent or a graph and rides their bindings.
 
@@ -60,8 +64,10 @@ Expected: the profile row. A profile is the unit a model binding points at: an a
 For the agent that should run on the model, call `system__update_agent` ([reference](reference/tools/system/update_agent)) setting `model` to `{"profile_id": "<the profile id>"}` (the agent row's other fields ride: read the row first, send the whole row with the model changed; the example below shows the changed field only):
 
 ```json
-{"tool": "system__update_agent", "arguments": {"id": "<the agent id>", "entity": {"model": {"profile_id": "<the profile id>"}}}}
+{"tool": "system__update_agent", "arguments": {"id": "deployer", "entity": {"description": "deploys the app", "model": {"profile_id": "lmstudio-1-profile"}}}}
 ```
+
+The example shows the model it changes and the `description` every agent row requires; the row's remaining fields ride, as the text says.
 
 ## Verification
 - `system__list_llm_providers` lists the provider; `system__list_model_profile_choices` lists the new profile as a choice an agent can bind.

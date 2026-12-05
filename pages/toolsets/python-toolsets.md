@@ -86,7 +86,7 @@ Reference: [`crud__list_python_tools`](reference/tools/crud/list_python_tools)
 
 ## Gotchas
 - A source that fails registration is not an error result. The call succeeds with `{"ok": false, ...}` and nothing is stored, and an unknown id answers `{"ok": false, "error": "not-found"}`. Read `ok`.
-- A run below admin is refused by the two write tools (`forbidden` through `system__call_tool`): on the default gate-off install the refusal is immediate, and with the gate on the call parks first and the refusal comes at run time. No approval helps. Ask an admin.
+- A run below admin is refused by the two write tools (`forbidden` through `system__call_tool`) before any approval - the role check runs before the gate, so the refusal is immediate whether the gate is on or off and no approval card is drawn. No approval helps. Ask an admin.
 - `crud__list_python_tools` ships ungated. To see the tools, call `system__list_toolset_tools` with the toolset id.
 - An update that changes the source bumps `source_version`. The same source keeps the version, so a parked call still resumes. A source change means the answer is not applied to the parked call. A call parked in one of the toolset's yielding tools does not resume on new code: it ends with an error naming both versions, and the answer is not applied.
 - Nothing survives in memory across a park: the two halves of a yielding tool are separate processes. Put what the companion needs in `meta`. A yield helper called outside a session, or at module level, is an error.

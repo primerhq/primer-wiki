@@ -4,7 +4,7 @@ summary: "Connect Slack, Telegram and Discord: providers, channels, inbound bind
 order: 80
 ---
 
-Channels connect primer to Slack, Telegram and Discord. These pages cover registering a provider (admin), adding channels, routing inbound messages to agents with bindings, and sending a workspace's questions and approvals to a channel. Start with [Channels](channels/channels).
+Channels connect primer to Slack, Telegram and Discord. These pages cover registering a provider (admin), adding channels, routing inbound messages to agents with bindings, and sending a workspace's questions and approvals to a channel. Start with [Channel rooms](channels/channels).
 
 ## Additional operation reference
 

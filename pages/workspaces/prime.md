@@ -30,6 +30,8 @@ Prime is the install's first default workspace: the first admin's own default, a
 4. If prime's instructions were edited into a broken state, ask the user first, then reset them (needs an admin).
 
 ## Tool calls
+Admin only: a run below admin gets `forbidden` on these calls; ask an admin.
+
 ### Reset prime's instructions
 Overwrites `agents.md` in prime with the platform's shipped copy. Needs an admin.
 

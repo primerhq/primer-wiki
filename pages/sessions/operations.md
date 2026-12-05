@@ -35,7 +35,7 @@ The operation references below carry the live role floor and default approval fa
 
 ## Additional operation reference
 
-The following operations belong to this feature family. The role shown is the minimum role, not a grant of entity access or an approval exemption. Read the linked live argument, result and default-policy facts before a call; owner checks, cookie-only routes and human decision rules still apply. Generated writes can require approval even when an older curated read or operation does not.
+The following operations belong to this feature family. The role shown is the minimum role, not a grant of entity access or an approval exemption. Read the linked live argument, result and default-policy facts before a call; owner checks, cookie-only routes and human decision rules still apply. Generated writes can require approval even when an older curated read or operation does not. Admin only: a run below admin gets `forbidden` on these calls; ask an admin.
 
 | Operation | Use for | Role floor |
 |---|---|---|

@@ -1,5 +1,5 @@
 ---
-title: "Triggers"
+title: "Create and manage triggers"
 summary: "Create, read, change, enable and delete triggers: delayed, scheduled, webhook and channel."
 order: 1
 tools: [crud__create_trigger, crud__update_trigger, trigger__list, trigger__get, trigger__create, trigger__update, trigger__delete]

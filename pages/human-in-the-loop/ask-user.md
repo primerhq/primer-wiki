@@ -14,7 +14,7 @@ related: [human-in-the-loop/inform-user, channels/reply-binding, sessions/contro
 - `response_schema` is an optional JSON Schema the answer must satisfy. The server checks the answer against it at POST time; a violation is shown to the operator inline and the turn stays parked. Omit it for a free-text answer. It is mutually exclusive with `choices`: a call carrying both is refused before it parks.
 - `timeout_seconds` is an optional per-call limit. Omitted, the park falls back to the global yield cap, 60 minutes by default.
 - `files` are workspace-relative paths sent as media alongside the prompt.
-- The result is `{response: ...}` on a reply, `{timed_out: true, elapsed_seconds: ...}` when the limit passes, or `{cancelled: true, reason: ...}` when the park ends without an answer.
+- The result is `{response: ...}` on a reply, `{timed_out: true, elapsed_seconds: ...}` when the limit passes, or `{cancelled: true, cancel_reason: ...}` when the park ends without an answer.
 - The question shows in the console - with the options as radios (or checkboxes when `multiple`) and a write-your-own box when `allow_other` - and goes to the workspace's bound channel: [reply binding](channels/reply-binding). On a channel the options are listed numbered, so the operator answers with the number (or comma-separated numbers when `multiple`), or with their own text when `allow_other`.
 - Only a person answers: a peer message is never the answer, and an agent cannot answer for the user.
 - It is a core-kit tool, called directly by its scoped id. Reached through `system__call_tool`, the answer arrives as the `call_tool` result.

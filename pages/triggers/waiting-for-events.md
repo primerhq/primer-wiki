@@ -52,13 +52,20 @@ A pausing tool parks your turn until something happens. Use one instead of polli
 
 ## Tool calls
 ### Wait for a session to end
-`system__wait_for_event` on `session.ended`, matched on the session's id. Only an autonomous session ends by itself ([start a session](sessions/start-a-session)).
+`system__wait_for_event` on `session.ended`, matched on the session's id. Only an autonomous session ends by itself ([start a session](sessions/start-a-session)); on an interactive session the call is refused, and the refusal names the wait to use instead.
 
 ```json
 {"tool": "system__wait_for_event", "arguments": {"event_types": ["session.ended"], "fields": [{"path": "session_id", "op": "eq", "value": "sess-3f9a1c8d2b7e"}], "timeout_seconds": 1800}}
 ```
 
 Reference: [`system__wait_for_event`](reference/tools/system/wait_for_event)
+
+### Wait for a session's reply
+`session.replied` fires once per reply the session makes. Matched on the session's id, it is the wait for an interactive session's next reply: such a session never ends by itself, so a wait on its `session.ended` is refused and this is the event it actually fires.
+
+```json
+{"tool": "system__wait_for_event", "arguments": {"event_types": ["session.replied"], "fields": [{"path": "session_id", "op": "eq", "value": "sess-3f9a1c8d2b7e"}], "timeout_seconds": 1800}}
+```
 
 ### Wait for a trigger to fire
 `trigger.fired` names the trigger in `entity_id`, and the answer is the event itself.
@@ -94,7 +101,7 @@ Reference: [`workspace_ext__subscribe_to_channel_event`](reference/tools/workspa
 
 ## Gotchas
 - After a subscribe tool times out or is cancelled, its one-shot subscription stays on the trigger until a fire reaches it, which deletes it and wakes nothing: the trigger's next fire, or for `workspace_ext__subscribe_to_channel_event` the next event its matcher matches. A disabled trigger keeps it until the trigger is deleted.
-- A wait for `session.ended` on an interactive session runs to its timeout: such a session rests between turns and never ends by itself.
+- A wait for `session.ended` on an interactive session is refused before it parks: such a session rests between turns and never ends by itself. Wait on its `session.replied` instead; on an autonomous session the `session.ended` wait parks as usual.
 - An event that happened before your call does not wake you. Check the current state first, then wait.
 - A wait on `session.*` with no matcher wakes on the first event of any session. Always add an `eq` matcher.
 - Deleting a trigger also deletes the waits on it. The waiting session stays parked until its cap.

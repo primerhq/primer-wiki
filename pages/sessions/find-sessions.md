@@ -41,10 +41,10 @@ The sessions of `ws-docs` that have a turn in flight now.
 Reference: [`workspaces__find_sessions`](reference/tools/workspaces/find_sessions)
 
 ### Find the latest sessions of one agent
-The five newest sessions of the `builder` agent, in every workspace you may read.
+The five newest sessions of the `primer` agent, in every workspace you may read.
 
 ```json
-{"tool": "workspaces__find_sessions", "arguments": {"agent_id": "builder", "limit": 5}}
+{"tool": "workspaces__find_sessions", "arguments": {"agent_id": "primer", "limit": 5}}
 ```
 
 ### Find the sessions that wait on something

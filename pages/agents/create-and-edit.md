@@ -48,7 +48,7 @@ A create refusing one of the checks answers a `validation-error` that names the 
 
 ### The seeded roster
 
-Five agents seed an install, each with the [core kit](start-here/the-core-kit): `primer` (the front door of the install: it answers, delegates and conducts, and alone of the five also holds the discovery tools `system__search_tools` and `system__describe_tool`, the workspaces messaging and file tools, and the web tools `web__web_search` and `web__web_fetch`), `builder` (builds and edits platform objects), `planner` (turns a task into a stepwise plan), `explorer` (finds what exists on the platform for a topic) and `tool-runner` (finds and runs the right tool for one self-contained request). `POST /v1/setup/reset_agents` re-applies the default prompt, grants, description and soft compaction of exactly those rows, preserving the `model.profile_id` each row runs under (the soft compaction rides only where the row's hard trigger is above the shipped 0.8: a row at or below it keeps its stored value, and one INFO line names the agent and both values).
+One agent seeds an install, with the [core kit](start-here/the-core-kit): `primer` (the front door of the install. It answers, delegates and conducts, and holds the kit plus the discovery tools `system__search_tools` and `system__describe_tool`, the workspaces messaging and file tools, and the web tools `web__web_search` and `web__web_fetch`). It does the specialist work in sessions of itself seeded with a system runbook: `base_runbook` on the session's create names the runbook's path, and the server stores the page's text as the session's immutable `base_prompt`. The four runbooks it seeds are [runbooks/build-platform-objects](runbooks/build-platform-objects), [runbooks/plan-a-large-task](runbooks/plan-a-large-task), [runbooks/find-what-exists](runbooks/find-what-exists) and [runbooks/run-a-tool-for-a-request](runbooks/run-a-tool-for-a-request). `POST /v1/setup/reset_agents` re-applies the default prompt, grants, description and soft compaction of exactly that row, preserving the `model.profile_id` it runs under (the soft compaction rides only where the row's hard trigger is above the shipped 0.8: a row at or below it keeps its stored value, and one INFO line names the agent and both values).
 
 ### Choosing a model profile
 
@@ -140,7 +140,7 @@ Reference: [`system__find_agents`](reference/tools/system/find_agents).
 - A tool id with no `__` is checked as a toolset name but matches no tool, so it never provides one. Always write `<toolset_id>__<tool_name>`.
 - A tool id naming the `canvas` toolset resolves while the canvas setting `agent_tools_enabled` is on, which it is by default now that the canvas panel ships; switched off, a `canvas` grant is refused like a toolset that does not exist.
 - Deleting an agent that a graph agent node, an open session or a trigger subscription still targets is refused with `type=conflict` and the `in_use_by` list. Detach them first.
-- Deleting the seeded `primer` or `builder` marks the install as not set up: admins see the Finish setup screen from their next page load and every other user waits on a setup screen until the agent is back. `POST /v1/setup/seed` (or the next boot) re-seeds.
+- Deleting the seeded `primer` marks the install as not set up: admins see the Finish setup screen from their next page load and every other user waits on a setup screen until the agent is back. `POST /v1/setup/seed` (or the next boot) re-seeds.
 
 ## Related
 

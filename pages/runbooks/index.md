@@ -7,6 +7,8 @@ A runbook is a workflow an agent reads and carries out to achieve a task. The se
 
 The wiki index ([index](index)) carries a generated Runbooks block built from the runbooks' `runbook:` blocks: one entry per runbook with its goal, kind, inputs, outputs, invoked runbooks and its parts as links. The list below is the same set in reading order; the goal-to-page rows for a runbook live in the [purpose map](purpose-map).
 
+Four of the set are standing instructions for a session primer starts with them. Primer names the runbook's path in `base_runbook` on the session's create (`workspaces__create_workspace_session`); the server stores the page's text as the session's immutable `base_prompt`, and the session runs at the rank of the person behind it.
+
 ## The set
 
 | runbook | the flow it dictates |
@@ -16,8 +18,12 @@ The wiki index ([index](index)) carries a generated Runbooks block built from th
 | [runbooks/configure-provider](runbooks/configure-provider) | configure a provider (LLM provider row, model check, model profile, bind) |
 | [runbooks/configure-internal-collections](runbooks/configure-internal-collections) | enable the internal collections subsystem (the platform's own wiki store: model choice, config write, bootstrap, verify) |
 | [runbooks/change-search-engine](runbooks/change-search-engine) | change the semantic search engine (the vector store provider) |
-| [runbooks/moderate-a-request](runbooks/moderate-a-request) | Primer's moderator flow: plan with the planner, create a separate workspace, launch the agents and sessions in it |
+| [runbooks/moderate-a-request](runbooks/moderate-a-request) | Primer's moderator flow: create a separate workspace and launch the agents and sessions in it, planning the request in a primer session seeded with runbooks/plan-a-large-task |
 | [runbooks/workspace-status](runbooks/workspace-status) | Primer's bookkeeper flow: status across all visible workspaces and sessions, with the park reasons |
+| [runbooks/build-platform-objects](runbooks/build-platform-objects) | standing instructions for a seeded build session: construct or edit agents, graphs, triggers and python toolsets, and return what was built, by id |
+| [runbooks/plan-a-large-task](runbooks/plan-a-large-task) | standing instructions for a seeded planning session: turn a task into a numbered plan whose steps name the agent or runbook and its input; never execute |
+| [runbooks/find-what-exists](runbooks/find-what-exists) | standing instructions for a seeded exploration session: report what already exists for a topic, as a short digest of ids |
+| [runbooks/run-a-tool-for-a-request](runbooks/run-a-tool-for-a-request) | standing instructions for a seeded tool session: run the right tool for one self-contained request, and return its result plainly |
 | [runbooks/manage-a-workspace](runbooks/manage-a-workspace) | create from a template, verify files and a session, then deliberately destroy the workspace |
 | [runbooks/create-an-agent](runbooks/create-an-agent) | select a usable profile, approve a full agent definition and verify invocation |
 | [runbooks/create-and-run-a-graph](runbooks/create-and-run-a-graph) | approve a graph definition, run its nodes and verify the session output |

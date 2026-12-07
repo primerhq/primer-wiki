@@ -52,10 +52,10 @@ An id is lowercase letters, digits and hyphens. The workspace is usable at once,
 
 ### 3. Start the session that does the work
 
-Start a builder on a brief that stands alone with `workspaces__create_workspace_session`:
+Start a build session on a brief that stands alone. The session is primer seeded with the build runbook (`base_runbook` `runbooks/build-platform-objects`), started with `workspaces__create_workspace_session`:
 
 ```json
-{"tool": "workspaces__create_workspace_session", "arguments": {"workspace_id": "invoice-parser", "binding": {"kind": "agent", "agent_id": "builder"}, "initial_instructions": "Goal: turn the PDF invoices in inbox/ into invoices.csv. Write the script as parse.py. Done means parse.py runs clean and invoices.csv has one row per PDF.", "autonomous": true, "parent_session_id": "sess-0p3r8a"}}
+{"tool": "workspaces__create_workspace_session", "arguments": {"workspace_id": "invoice-parser", "binding": {"kind": "agent", "agent_id": "primer"}, "initial_instructions": "Goal: turn the PDF invoices in inbox/ into invoices.csv. Write the script as parse.py. Done means parse.py runs clean and invoices.csv has one row per PDF.", "autonomous": true, "parent_session_id": "sess-0p3r8a"}}
 ```
 
 Response:
@@ -71,7 +71,7 @@ The brief is all the session sees besides the workspace: the goal, the inputs, w
 Record the task in prime with `workspace__write`, before you answer the user:
 
 ```json
-{"name": "workspace__write", "arguments": {"path": "tasks/invoice-parser.md", "content": "# Invoice parser\ngoal: Turn the PDF invoices in inbox/ into invoices.csv, one row per PDF.\nworkspace: invoice-parser\nstatus: running\nsessions:\n- sess-8b2f4e | builder | writes parse.py and invoices.csv\n## Log\n- 2026-10-24 10:05 created the workspace and started the builder\n"}}
+{"name": "workspace__write", "arguments": {"path": "tasks/invoice-parser.md", "content": "# Invoice parser\ngoal: Turn the PDF invoices in inbox/ into invoices.csv, one row per PDF.\nworkspace: invoice-parser\nstatus: running\nsessions:\n- sess-8b2f4e | primer (build-platform-objects) | writes parse.py and invoices.csv\n## Log\n- 2026-10-24 10:05 created the workspace and started the build session\n"}}
 ```
 
 One file per task, under `tasks/` in prime. Keep it current with `workspace__edit`: the status, the sessions and a log line per event. Then tell the user what you started.
@@ -109,7 +109,7 @@ Response:
 ], "total": 58, "offset": 0, "limit": 20}
 ```
 
-A `yielded` record is a park, and its `event_key` names what the session waits on. Answer the user in a few lines: what is done, what is running, what is blocked and why. Here the builder waits on a question for the user: tell them which session asks and what. Only a person answers it, in the console. Add a log line to the ledger.
+A `yielded` record is a park, and its `event_key` names what the session waits on. Answer the user in a few lines: what is done, what is running, what is blocked and why. Here the build session waits on a question for the user: tell them which session asks and what. Only a person answers it, in the console. Add a log line to the ledger.
 
 ### 7. Steer the session
 

@@ -1,7 +1,7 @@
 ---
 title: Moderate a request
-summary: "A user's request that should live apart: plan it with the planner, create a separate workspace, and launch the agents and sessions the plan names in it."
-tools: [system__invoke_agent, workspaces__list_workspace_templates, workspaces__create_workspace, workspaces__create_workspace_session, workspaces__get_workspace_session, system__create_agent, system__describe_tool]
+summary: "A user's request that should live apart: plan it in a plan-seeded session, create a separate workspace, launch the agents and sessions the plan names."
+tools: [workspaces__create_workspace_session, workspaces__list_workspace_templates, workspaces__create_workspace, workspaces__get_workspace_session, workspaces__read_workspace_session_messages, system__wait_for_event, system__create_agent, system__describe_tool]
 related: [purpose-map, runbooks/conventions, runbooks/workspace-status, workspaces/create-and-delete, sessions/start-a-session]
 runbook:
   kind: procedure
@@ -9,7 +9,7 @@ runbook:
   inputs:
     - "the request, stated in one paragraph"
     - "a workspace template to materialise from"
-    - "the plan's agents and sessions (named, with the agents it needs already existing or named for creation)"
+    - "the plan's sessions (each named with its agent or runbook seed, with the agents the plan needs already existing or named for creation)"
   outputs:
     - "the separate workspace with the plan's sessions launched and running, verified by a session read"
 ---
@@ -40,13 +40,25 @@ Run a user's request - one that should live apart from Primer's own session - in
 
 ## Steps
 ### 1. Plan the request
-Call `system__invoke_agent` ([reference](reference/tools/system/invoke_agent)) with `agent_id` `planner`, passing the task and a one-paragraph context digest:
+Start a planning session in your own workspace with `workspaces__create_workspace_session` ([reference](reference/tools/workspaces/create_workspace_session)). The create seeds the session with the plan runbook: the agent binding is `primer`, the `base_runbook` argument is `runbooks/plan-a-large-task`, and the request plus a one-paragraph context digest is `initial_instructions`. The arguments are:
 
 ```json
-{"tool": "system__invoke_agent", "arguments": {"agent_id": "planner", "prompt": "<the request> Context: <one paragraph>. Plan the work: which workspace template fits, which agent runs what, and the starting instructions for each session."}}
+{"tool": "workspaces__create_workspace_session", "arguments": {"workspace_id": "<your workspace id>", "binding": {"kind": "agent", "agent_id": "primer"}, "initial_instructions": "<the request> Context: <one paragraph>. Plan the work: which workspace template fits, which agent or runbook-seeded session runs what, and the starting instructions for each session.", "autonomous": true}}
 ```
 
-Expected: a numbered plan naming the template, the agents, and the per-session instructions. The planner never executes; it returns the plan.
+Wait for its end without polling with `system__wait_for_event` ([reference](reference/tools/system/wait_for_event)):
+
+```json
+{"tool": "system__wait_for_event", "arguments": {"event_types": ["session.ended"], "fields": [{"path": "session_id", "op": "eq", "value": "<the planning session id>"}], "timeout_seconds": 3600}}
+```
+
+Read its final answer with `workspaces__read_workspace_session_messages` ([reference](reference/tools/workspaces/read_workspace_session_messages)):
+
+```json
+{"tool": "workspaces__read_workspace_session_messages", "arguments": {"workspace_id": "<your workspace id>", "session_id": "<the planning session id>", "tail": true, "limit": 20}}
+```
+
+Expected: a numbered plan naming the template, the agents or runbook-seeded sessions, and the per-session instructions. The planning session never executes; it returns the plan.
 
 ### 2. Pick the template
 Call `workspaces__list_workspace_templates` and take the row whose config the plan names:
@@ -67,10 +79,10 @@ Call `workspaces__create_workspace` ([reference](reference/tools/workspaces/crea
 Expected: the new `Workspace` row (`id`, `phase`). The caller is stamped owner of the workspace - full control of it - which is what lets Primer launch sessions in it next. If the precondition read found a live gate, the turn parks here until a person approves; do not retry the gated call.
 
 ### 4. Launch the sessions the plan names
-One `workspaces__create_workspace_session` ([reference](reference/tools/workspaces/create_workspace_session)) per session in the plan, in the new workspace:
+One `workspaces__create_workspace_session` ([reference](reference/tools/workspaces/create_workspace_session)) per session in the plan, in the new workspace. A session the plan seeds with a runbook takes the agent binding `primer` and `base_runbook` with the runbook's path (the example below shows a build session); a session the plan runs on an existing agent takes that agent's binding:
 
 ```json
-{"tool": "workspaces__create_workspace_session", "arguments": {"workspace_id": "<the workspace id from step 3>", "binding": {"kind": "agent", "agent_id": "<the agent the plan names for this session>"}, "initial_instructions": "<the plan's starting instructions for it>", "autonomous": true, "auto_start": true}}
+{"tool": "workspaces__create_workspace_session", "arguments": {"workspace_id": "<the workspace id from step 3>", "binding": {"kind": "agent", "agent_id": "primer"}, "initial_instructions": "<the plan's starting instructions for it>", "autonomous": true, "auto_start": true}}
 ```
 
 Expected: the session row. A session that should run a graph instead takes the graph binding: `{"kind": "graph", "graph_id": "<graph id>"}` with `graph_input` in place of the agent binding's role.
@@ -85,7 +97,7 @@ If the plan names an agent that does not exist yet, create it with `system__crea
   {"tool": "workspaces__get_workspace_session", "arguments": {"workspace_id": "<the workspace id>", "session_id": "<the session id>"}}
   ```
 
-  expected: `{info, status}` with the lifecycle `running` (or `waiting` right after a clean turn) and `info.binding.agent_id` equal to the agent the plan named for that session.
+  expected: `{info, status}` with the lifecycle `running` (or `waiting` right after a clean turn) and `info.binding.agent_id` equal to the agent the plan named for that session, and, when the plan seeded it with a runbook, the session's `base_runbook` field naming that runbook.
 - `system__describe_tool` on `workspaces__create_workspace` again: report the observed live gate. The Roles and gates table records shipped defaults; an operator's policy can differ, so follow the live answer rather than assuming a park or an ungated call.
 - the bookkeeper flow reaches the new workspace: `workspaces__list_workspaces` lists it, and `workspaces__find_sessions` on it returns the launched sessions ([runbooks/workspace-status](runbooks/workspace-status)).
 

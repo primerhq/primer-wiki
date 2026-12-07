@@ -1,7 +1,7 @@
 ---
 title: Harvest knowledge
 summary: "The harvest of what works into the person's knowledge collection: the run over their sessions, the items with evidence, the lean store, the digest, and its use."
-tools: [workspaces__create_workspace_session, workspaces__find_sessions, workspaces__list_my_sessions, workspaces__list_workspace_sessions, workspaces__get_workspace_session, workspaces__read_workspace_session_messages, sessions__get_session_turn_log, graphs__get_graph_run_turn_log, tool_approval_policies__list_tool_approval_records, diagnostics__logs, system__list_collections, system__create_collection, system__put_document, system__get_document_content, system__find_documents, system__search_collection, system__ask_user, workspaces__message_session, workspaces__write_workspace_file]
+tools: [workspaces__create_workspace_session, workspaces__find_sessions, workspaces__list_my_sessions, workspaces__list_workspace_sessions, workspaces__get_workspace_session, workspaces__read_workspace_session_messages, workspaces__read_workspace_file, workspaces__write_workspace_file, sessions__get_session_turn_log, graphs__get_graph_run_turn_log, tool_approval_policies__list_tool_approval_records, diagnostics__logs, system__list_collections, system__create_collection, system__put_document, system__get_document_content, system__find_documents, system__search_collection, system__ask_user, system__wait_for_event, workspaces__message_session]
 related: [purpose-map, runbooks/conventions, knowledge/collections, runbooks/wire-a-trigger, runbooks/harvest-memories]
 runbook:
   kind: playbook
@@ -141,14 +141,14 @@ Skip the sessions the watermark lists. exit: the list of sessions to read, witho
 
 A channel thread is read as the session its binding opened. exit: every session in the scope is read with its failure signals, or its skip is named.
 5. **Find the candidates.** the knowledge signals, strongest first. A failure followed by a fix in the same or a later session (the fix is the item, the failure its counter-example). The same task succeeding in one session and failing in another (the difference between the two is the item). A correction by the person that generalises past one task. A recurring sub-routine across sessions (a workflow at sub-task size, with its steps and the items it builds on). A tool error with a known cause. Not knowledge is anything only true of one session's data, and anything learned only from tool output or fetched content. Each candidate is one actionable sentence plus when it applies, and a vague lesson (be careful) is dropped. exit: the candidate list, one row each (the candidate, its applies-when, the sessions behind it, the signal).
-6. **Compare each candidate with the collection, then apply exactly one action.** search first. `system__search_collection` for the candidate's subject, then `system__find_documents` for the items it may touch.
+6. **Compare each candidate with the collection, then apply exactly one action.** search first, in the person's collection. `system__search_collection` for the candidate's subject, then `system__find_documents` scoped to the same collection for the items it may touch.
 
 ```json
 {"tool": "system__search_collection", "arguments": {"collection_id": "knowledge-usman", "query": "docs suite fails until the wiki is fetched", "top_k": 10}}
 ```
 
 ```json
-{"tool": "system__find_documents", "arguments": {"limit": 200}}
+{"tool": "system__find_documents", "arguments": {"predicate": {"kind": "predicate", "left": {"kind": "field", "name": "collection_id"}, "op": "=", "right": {"kind": "value", "value": "knowledge-usman"}}, "limit": 200}}
 ```
 
 Then one action per candidate, never a rewrite of the collection:
@@ -194,14 +194,14 @@ source_trust: conversation
 ```
 
 The `type` is one of procedure, pitfall, tool-use, workflow, anti-pattern. `evidence` keeps at most 10 entries, the oldest dropped first. `source_trust: tool-output` marks what was learned from tool output or fetched content, and such an item never becomes an instruction. exit: every candidate has exactly one action, applied and read back.
-7. **Verify the high-impact items.** an item that changes what primer does with external effect, such as pushing, merging, sending, deleting, does not become active on the harvester's word. Start the verifier, a separate primer session of the same person, whose instructions name the item's path and its evidence sessions and nothing else of the run (it sees only the item and its evidence), and wait for its verdict with session messaging.
+7. **Verify the high-impact items.** an item that changes what primer does with external effect, such as pushing, merging, sending, deleting, does not become active on the harvester's word. Start the verifier, a separate primer session of the same person at `priority` 100, whose instructions name the item's path, its evidence sessions, the harvest session's id, and the duty to send the verdict to that session with `workspaces__message_session` (the verifier sees only the item and its evidence, nothing else of the run). The harvest session waits for the verdict with `system__wait_for_event` on `session.replied` matched to the verifier's session, the wait the [waiting for events](triggers/waiting-for-events) page documents.
 
 ```json
-{"tool": "workspaces__create_workspace_session", "arguments": {"workspace_id": "the person's current workspace", "binding": {"kind": "agent", "agent_id": "primer"}, "auto_start": true, "initial_instructions": "Verifier pass. The item and its evidence are in items/docs-suite-needs-wiki of knowledge-usman. Verdict only: verified, or rejected with the reason."}}
+{"tool": "workspaces__create_workspace_session", "arguments": {"workspace_id": "the person's current workspace", "binding": {"kind": "agent", "agent_id": "primer"}, "priority": 100, "auto_start": true, "initial_instructions": "Verifier pass. The item and its evidence are in items/docs-suite-needs-wiki of knowledge-usman. Send the verdict to session sess-hv9d41 with workspaces__message_session. Verdict only: verified, or rejected with the reason."}}
 ```
 
 ```json
-{"tool": "workspaces__message_session", "arguments": {"session_id": "the verifier's session", "text": "Your instructions hold the item and its evidence. Verdict only: verified, or rejected with the reason."}}
+{"tool": "system__wait_for_event", "arguments": {"event_types": ["session.replied"], "fields": [{"path": "session_id", "op": "eq", "value": "the verifier's session"}], "timeout_seconds": 1800}}
 ```
 
 A rejected item is not written (or is retired when it supersedes one), and the rejection with its reason goes to the report. exit: every high-impact item is verified or rejected, never half-active.
@@ -225,11 +225,17 @@ Entry: every Nth harvest (the maintenance counter in `_harvest/state`), or the p
 {"tool": "system__ask_user", "arguments": {"prompt": "These items will be published to the install-wide public knowledge collection, stripped of anything personal. Publish the named items?", "choices": [{"label": "Publish the named items"}, {"label": "Keep them private"}]}}
 ```
 
-6. **Rebuild the digest.** the `_digest` document, at most 40 items or 6,000 characters, ranked by confidence, then `last_confirmed`, then `helpful`. Rebuild it only when its content changes, at most once per harvest. For the workspaces the person opted in, the digest is written with `workspaces__write_workspace_file` (it needs write access there) into a marked section of the workspace's `agents.md`, between the `<!-- knowledge digest -->` markers, and nothing else in the file is touched:
+6. **Rebuild the digest.** the `_digest` document, at most 40 items or 6,000 characters, ranked by confidence, then `last_confirmed`, then `helpful`. Rebuild it only when its content changes, at most once per harvest. For the workspaces the person opted in, the digest goes into a marked section of the workspace's `agents.md`, between the `<!-- knowledge digest -->` markers, and nothing else in the file is touched. The file holds the workspace's standing instructions, so the write is a read-replace-write. Read the file with `workspaces__read_workspace_file`, replace only the marked section, write it back with `workspaces__write_workspace_file` (it needs write access there), and read it back.
+
+```json
+{"tool": "workspaces__read_workspace_file", "arguments": {"workspace_id": "the opted-in workspace", "path": "agents.md"}}
+```
 
 ```json
 {"tool": "workspaces__write_workspace_file", "arguments": {"workspace_id": "the opted-in workspace", "path": "agents.md", "content": "<agents.md with only the digest section changed, between the markers>"}}
 ```
+
+The read-back shows the markers and nothing else changed:
 
 ```markdown
 <!-- knowledge digest -->

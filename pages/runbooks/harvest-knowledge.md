@@ -1,7 +1,7 @@
 ---
 title: Harvest knowledge
 summary: "The harvest of what works into the person's knowledge collection: the run over their sessions, the items with evidence, the lean store, the digest, and its use."
-tools: [workspaces__create_workspace_session, workspaces__find_sessions, workspaces__list_my_sessions, workspaces__list_workspace_sessions, workspaces__get_workspace_session, workspaces__read_workspace_session_messages, workspaces__read_workspace_file, workspaces__write_workspace_file, sessions__get_session_turn_log, graphs__get_graph_run_turn_log, tool_approval_policies__list_tool_approval_records, diagnostics__logs, system__list_collections, system__create_collection, system__put_document, system__get_document_content, system__find_documents, system__search_collection, system__ask_user, system__wait_for_event, workspaces__message_session]
+tools: [workspaces__create_workspace_session, workspaces__find_sessions, trigger__create_subscription, workspaces__get_workspace_session, workspaces__read_workspace_session_messages, workspaces__read_workspace_file, workspaces__write_workspace_file, sessions__get_session_turn_log, graphs__get_graph_run_turn_log, tool_approval_policies__list_tool_approval_records, diagnostics__logs, system__list_collections, system__create_collection, system__put_document, system__get_document_content, system__find_documents, system__search_collection, system__ask_user, system__wait_for_event, workspaces__message_session]
 related: [purpose-map, runbooks/conventions, knowledge/collections, runbooks/wire-a-trigger, runbooks/harvest-memories]
 runbook:
   kind: playbook
@@ -61,7 +61,11 @@ Entry: the person asks for a harvest, now or on a schedule.
 ```
 
 exit: the harvest session is running, this runbook in its base prompt, at `priority` 100.
-3. **On a schedule.** [runbooks/wire-a-trigger](runbooks/wire-a-trigger) is where the trigger's fresh session learns to carry a runbook and a priority. Until that lands, a schedule is this part started on a fixed day the person picks, and the schedule's instruction names the scope the same way.
+3. **On a schedule.** the trigger's fresh session carries this runbook and its priority: a subscription of kind `agent_fresh_session` with `base_runbook` this page and `priority` 100, and the fired session opens with the runbook in its base prompt and runs behind the person's work. The trigger's shape and its proof are [runbooks/wire-a-trigger](runbooks/wire-a-trigger); the schedule's payload names the scope the same way.
+
+```json
+{"tool": "trigger__create_subscription", "arguments": {"trigger_id": "tr-hv01", "config": {"kind": "agent_fresh_session", "workspace_id": "the trigger's workspace", "agent_id": "primer", "base_runbook": "runbooks/harvest-knowledge", "priority": 100}, "payload_template": "Harvest knowledge from my ended sessions into knowledge-ada.", "parallelism": "queue", "enabled": false}}
+```
 
 ### Run a harvest
 Entry: the seeded session starts, this runbook in its base prompt.
@@ -70,7 +74,7 @@ The sources, with their tools and what each gives. A harvest reads only what its
 
 | Source | Tool | Gives |
 |---|---|---|
-| The sessions since the watermark | `workspaces__find_sessions` ([reference](reference/tools/workspaces/find_sessions)), `workspaces__list_my_sessions` ([reference](reference/tools/workspaces/list_my_sessions)), `workspaces__list_workspace_sessions` ([reference](reference/tools/workspaces/list_workspace_sessions)) | which conversations to read |
+| The sessions since the watermark | `workspaces__find_sessions` ([reference](reference/tools/workspaces/find_sessions)) | which conversations to read |
 | A session's state | `workspaces__get_workspace_session` ([reference](reference/tools/workspaces/get_workspace_session)) | `status`, `ended_reason` and `last_turn_error`, the failure signals |
 | The transcript | `workspaces__read_workspace_session_messages` ([reference](reference/tools/workspaces/read_workspace_session_messages)) | the messages, the tool calls and their results, the errors, the final answers, the `ask_user` answers, the steers |
 | The turn outcomes | `sessions__get_session_turn_log` ([reference](reference/tools/sessions/get_session_turn_log)), `graphs__get_graph_run_turn_log` ([reference](reference/tools/graphs/get_graph_run_turn_log)) | the completed, failed and cancelled turns, the retries, the resumes |
@@ -98,18 +102,14 @@ On the first harvest the document is missing, and the scope's start is the water
 ```
 
 exit: the collection exists and the run may write to it.
-3. **List the sessions since the watermark.** per the scope. `workspaces__find_sessions` filters the starter with `initiated_by` and returns one newest-first page (it takes no offset), so it checks that the window is not empty. The run enumerates the window itself: it pages `workspaces__list_workspace_sessions` for a shared workspace, or takes `workspaces__list_my_sessions` for the running user's own, and filters the sessions by initiator and end time (the ones ended after the watermark). The harvest excludes its own sessions (those seeded with a harvest runbook, and those its trigger started), so it never harvests itself.
+3. **List the sessions in the window.** per the scope. The window is fixed once, from the watermark (step 1) to the moment the run started: `workspaces__find_sessions` with `ended_after` the watermark and `ended_before` the run's start returns the ended sessions in it, ordered by end time then id (a stable order, so two sessions that ended at the same instant are neither skipped nor repeated across pages), and pages with `offset` at `limit` 200 until a page is not full, so it reaches every session in the window, past the first 200. Each session is attributed by its `initiated_by` (the id of the person the session is about); a session it cannot attribute to a person is a row in the report, never filed under the running person. The harvest excludes its own sessions (those seeded with a harvest runbook, which the row's `base_runbook` names, and those its trigger started), so it never harvests itself.
 
 ```json
-{"tool": "workspaces__find_sessions", "arguments": {"state": "ended", "initiated_by": "ada", "limit": 50}}
+{"tool": "workspaces__find_sessions", "arguments": {"ended_after": "2026-12-01T00:00:00Z", "ended_before": "2026-12-07T09:00:00Z", "limit": 200, "offset": 0}}
 ```
 
 ```json
-{"tool": "workspaces__list_workspace_sessions", "arguments": {"workspace_id": "the scope's workspace", "limit": 100, "offset": 0}}
-```
-
-```json
-{"tool": "workspaces__list_my_sessions", "arguments": {"state": "ended", "limit": 100}}
+{"tool": "workspaces__find_sessions", "arguments": {"ended_after": "2026-12-01T00:00:00Z", "ended_before": "2026-12-07T09:00:00Z", "limit": 200, "offset": 200}}
 ```
 
 Skip the sessions the watermark lists. exit: the list of sessions to read, without the run's own sessions.

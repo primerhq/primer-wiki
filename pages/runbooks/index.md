@@ -24,6 +24,8 @@ Four of the set are standing instructions for a session primer starts with them.
 | [runbooks/plan-a-large-task](runbooks/plan-a-large-task) | standing instructions for a seeded planning session: turn a task into a numbered plan whose steps name the agent or runbook and its input; never execute |
 | [runbooks/find-what-exists](runbooks/find-what-exists) | standing instructions for a seeded exploration session: report what already exists for a topic, as a short digest of ids |
 | [runbooks/run-a-tool-for-a-request](runbooks/run-a-tool-for-a-request) | standing instructions for a seeded tool session: run the right tool for one self-contained request, and return its result plainly |
+| [runbooks/harvest-knowledge](runbooks/harvest-knowledge) | harvest what works from the person's past sessions into `knowledge-<username>`: the items with their evidence, the store kept lean, the digest, and its use |
+| [runbooks/harvest-memories](runbooks/harvest-memories) | harvest what primer has learned about a person from their sessions into `memories-<username>`: the items with their evidence, the store kept lean, and its use before acting |
 | [runbooks/manage-a-workspace](runbooks/manage-a-workspace) | create from a template, verify files and a session, then deliberately destroy the workspace |
 | [runbooks/create-an-agent](runbooks/create-an-agent) | select a usable profile, approve a full agent definition and verify invocation |
 | [runbooks/create-and-run-a-graph](runbooks/create-and-run-a-graph) | approve a graph definition, run its nodes and verify the session output |

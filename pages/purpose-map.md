@@ -74,6 +74,8 @@ One row per runbook as it lands (the authoring rule and the citation rule: [runb
 | plan a large task as a numbered, executable plan, without executing it | [runbooks/plan-a-large-task](runbooks/plan-a-large-task) |
 | find out what already exists on the platform for a topic (agents, graphs, tools, collections, guides) | [runbooks/find-what-exists](runbooks/find-what-exists) |
 | run the right tool for one self-contained request | [runbooks/run-a-tool-for-a-request](runbooks/run-a-tool-for-a-request) |
+| harvest what works from the person's past sessions (procedures, pitfalls and their fixes; the items with their evidence, kept lean, the digest) | [runbooks/harvest-knowledge](runbooks/harvest-knowledge) |
+| have primer keep what it has learned about a person (preferences, limits, context; the private collection, kept lean, consulted before acting) | [runbooks/harvest-memories](runbooks/harvest-memories) |
 
 ## Primer's own roles
 Primer (the seeded `primer` agent) carries these roles; the pages that document them:

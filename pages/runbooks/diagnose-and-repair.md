@@ -147,7 +147,7 @@ In that session, call `workspace__exec` ([reference](reference/tools/workspace/e
 
 - a source install clones the local checkout instead (the package root from step 1 is the running code itself).
 
-Expected: the repository at the working directory of the session.
+Expected: the repository in `primer/`, a subdirectory of the working directory of the session.
 
 ### 6. Overlay the installed code
 Call `diagnostics__copy_installation` (its entry is on the [toolset page](toolsets/diagnostics)):
@@ -162,7 +162,7 @@ It copies the installed package into the clone, over the clone's package directo
 Install the test dependencies and write the failing test or the reproduction that shows the error (the test file with `workspace__write`, the commands with `workspace__exec`):
 
 ```json
-{"name": "workspace__exec", "arguments": {"command": "uv sync --all-extras --dev", "description": "install the test dependencies"}}
+{"name": "workspace__exec", "arguments": {"command": "cd primer && uv sync --all-extras --dev", "description": "install the test dependencies"}}
 ```
 
 Run the failing test. Expected: it fails with the observed error. A reproduction that cannot fail is not a reproduction.
@@ -170,7 +170,7 @@ Run the failing test. Expected: it fails with the observed error. A reproduction
 Make the fix with the file tools, then run that test plus the tests of the touched modules:
 
 ```json
-{"name": "workspace__exec", "arguments": {"command": "uv run pytest <the test paths> -n0 -q", "description": "run the failing test and the tests of the touched modules"}}
+{"name": "workspace__exec", "arguments": {"command": "cd primer && uv run pytest <the test paths> -n0 -q", "description": "run the failing test and the tests of the touched modules"}}
 ```
 
 Expected: the failing test passes and the touched modules' tests stay green. A fix that breaks another test is not a fix; iterate until both hold.
@@ -179,7 +179,7 @@ Expected: the failing test passes and the touched modules' tests stay green. A f
 Export the fix as a unified diff of the package files, paths relative to the package root:
 
 ```json
-{"name": "workspace__exec", "arguments": {"command": "git diff", "description": "export the fix as a unified diff"}}
+{"name": "workspace__exec", "arguments": {"command": "cd primer && git diff", "description": "export the fix as a unified diff"}}
 ```
 
 Expected: the unified diff (the paths the apply step will resolve inside the package root).

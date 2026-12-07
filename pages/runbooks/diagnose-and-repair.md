@@ -33,7 +33,7 @@ Diagnose an unexpected platform error and repair it when the repair can be verif
 
 | scoped write | shipped gate | who approves / card |
 |---|---|---|
-| `diagnostics__copy_installation` | none | admin role floor only, no shipped approval card |
+| `diagnostics__copy_installation` | required | admin only; the workspace id and the clone path |
 | `diagnostics__apply_patch` | required | admin only; the diff, its verification record and the changed files |
 | `diagnostics__revert_patch` | required | admin only; the patch id and the files it restores |
 | `diagnostics__restart` | required | admin only; the reason |
@@ -87,7 +87,7 @@ Expected: the version and the ref to clone for it (the release tag when the vers
 Call `diagnostics__logs` with the filters around the failure (the minimum level, the logger prefix, a text contains, the session id, the trace id, since and limit; when a `log_file` is set, older lines from it come through the same filters):
 
 ```json
-{"tool": "diagnostics__logs", "arguments": {"level": "warning", "since": "<a time around the failure>", "limit": 200}}
+{"tool": "diagnostics__logs", "arguments": {"min_level": "WARNING", "since": "<a time around the failure>", "limit": 200}}
 ```
 
 Expected: the structured records (time, level, logger, message, exception text, and the trace id, span id and session id when set), every string already redacted. A failing record carries the trace id that leads to its trace.
@@ -199,7 +199,7 @@ Call `diagnostics__apply_patch` (its entry is on the [toolset page](toolsets/dia
 {"tool": "diagnostics__apply_patch", "arguments": {"diff": "<the exported diff>", "verification": {"workspace_id": "<the workspace id>", "command": "<the test command>", "result": "<the passing result line>"}}}
 ```
 
-Gated step: the turn parks here until a person approves; do not retry the gated call. Expected: the patch id and the changed files. The diff must apply cleanly to the installed package (every path inside the package root, every hunk applied), or nothing is written, and the originals are stored in the patch's directory of the data directory before the write.
+Gated step: when the operator has turned its approval gate on (the rows ship disabled on a fresh install), the turn parks here until a person approves; do not retry the gated call. Expected: the patch id and the changed files. The diff must apply cleanly to the installed package (every path inside the package root, every hunk applied), or nothing is written, and the originals are stored in the patch's directory of the data directory before the write.
 
 ### 10. Restart
 Call `diagnostics__restart` with the reason:
@@ -208,7 +208,7 @@ Call `diagnostics__restart` with the reason:
 {"tool": "diagnostics__restart", "arguments": {"reason": "<the patch id and the failure it fixes>"}}
 ```
 
-Gated step: the turn parks here until a person approves. The process stops taking new work, lets the in-flight tool calls finish up to a bound, and re-executes the same process (the same interpreter, arguments and environment), so the PID and the container stay and the sessions resume through their leases. The call answers before the re-exec.
+Gated step: when the operator has turned its approval gate on (the rows ship disabled on a fresh install), the turn parks here until a person approves. The process stops taking new work, lets the in-flight tool calls finish up to a bound, and re-executes the same process (the same interpreter, arguments and environment), so the PID and the container stay and the sessions resume through their leases. The call answers before the re-exec.
 
 ### 11. Health and rerun
 Call `health__health` ([reference](reference/tools/health/health)):

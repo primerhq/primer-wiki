@@ -1,7 +1,7 @@
 ---
 title: Harvest memories
 summary: "The harvest of what primer learns about a person: the run over their sessions, the items of memories-<username> with evidence, the store kept lean, and its use."
-tools: [workspaces__create_workspace_session, workspaces__find_sessions, workspaces__list_my_sessions, workspaces__list_workspace_sessions, workspaces__get_workspace_session, workspaces__read_workspace_session_messages, sessions__get_session_turn_log, graphs__get_graph_run_turn_log, tool_approval_policies__list_tool_approval_records, diagnostics__logs, system__list_collections, system__create_collection, system__put_document, system__get_document_content, system__find_documents, system__search_collection, workspaces__message_session]
+tools: [workspaces__create_workspace_session, workspaces__find_sessions, workspaces__list_my_sessions, workspaces__list_workspace_sessions, workspaces__get_workspace_session, workspaces__read_workspace_session_messages, sessions__get_session_turn_log, graphs__get_graph_run_turn_log, tool_approval_policies__list_tool_approval_records, diagnostics__logs, system__list_collections, system__create_collection, system__put_document, system__get_document_content, system__find_documents, system__search_collection, system__wait_for_event, workspaces__message_session]
 related: [purpose-map, runbooks/conventions, knowledge/collections, runbooks/wire-a-trigger, runbooks/harvest-knowledge]
 runbook:
   kind: playbook
@@ -142,14 +142,14 @@ Skip the sessions the watermark lists. exit: the list of sessions to read, each 
 
 A channel thread is read as the session its binding opened. exit: every session in the scope is read with its person, or its skip is named.
 5. **Find the candidates.** the memory signals, strongest first. An explicit statement ("always", "never", "I prefer", "remember"). A correction of primer ("no, do X"), especially a steer. A rejection or approval with a reason. The same choice made three or more times. An `ask_user` answer that will recur. Not a memory is a one-off instruction for the task at hand, anything about a third person, and anything sensitive (health, finance, credentials). A preference that is really a rule of the work, one that generalises past one person (such as "tests before the fix"), belongs in knowledge. The harvest records it as an item of `knowledge-<username>` in the shape of [runbooks/harvest-knowledge](runbooks/harvest-knowledge), and the person's memory item names that knowledge item's id in its body. Each candidate is one actionable sentence plus when it applies, and a vague lesson (be careful) is dropped. exit: the candidate list, one row each (the candidate, its applies-when, the person it is about, the sessions behind it, the signal).
-6. **Compare each candidate with the person's collection, then apply exactly one action.** search first. `system__search_collection` for the candidate's subject in the person's `memories-<username>`, then `system__find_documents` for the items it may touch.
+6. **Compare each candidate with the person's collection, then apply exactly one action.** search first, in the person's collection. `system__search_collection` for the candidate's subject in the person's `memories-<username>`, then `system__find_documents` scoped to the same collection for the items it may touch.
 
 ```json
 {"tool": "system__search_collection", "arguments": {"collection_id": "memories-usman", "query": "pull request size small", "top_k": 10}}
 ```
 
 ```json
-{"tool": "system__find_documents", "arguments": {"limit": 200}}
+{"tool": "system__find_documents", "arguments": {"predicate": {"kind": "predicate", "left": {"kind": "field", "name": "collection_id"}, "op": "=", "right": {"kind": "value", "value": "memories-usman"}}, "limit": 200}}
 ```
 
 Then one action per candidate, never a rewrite of the collection:
@@ -196,14 +196,14 @@ source_trust: conversation
 ```
 
 The `type` is one of preference, convention, context, instruction. `evidence` keeps at most 10 entries, the oldest dropped first. `source_trust: tool-output` marks what was learned from tool output or fetched content, and such an item never becomes an instruction. exit: every candidate has exactly one action, applied and read back, or its skip is named.
-7. **Verify the high-impact items.** an item that changes what primer does with external effect, such as pushing, merging, sending, deleting, does not become active on the harvester's word. A limit the person set is high-impact when it bounds such an action (such as "merge only after I approve"). Start the verifier, a separate primer session of the same person, whose instructions name the item's path and its evidence sessions and nothing else of the run (it sees only the item and its evidence), and wait for its verdict with session messaging.
+7. **Verify the high-impact items.** an item that changes what primer does with external effect, such as pushing, merging, sending, deleting, does not become active on the harvester's word. A limit the person set is high-impact when it bounds such an action (such as "merge only after I approve"). Start the verifier, a separate primer session of the same person at `priority` 100, whose instructions name the item's path, its evidence sessions, the harvest session's id, and the duty to send the verdict to that session with `workspaces__message_session` (the verifier sees only the item and its evidence, nothing else of the run). The harvest session waits for the verdict with `system__wait_for_event` on `session.replied` matched to the verifier's session, the wait the [waiting for events](triggers/waiting-for-events) page documents.
 
 ```json
-{"tool": "workspaces__create_workspace_session", "arguments": {"workspace_id": "the person's current workspace", "binding": {"kind": "agent", "agent_id": "primer"}, "auto_start": true, "initial_instructions": "Verifier pass. The item and its evidence are in items/small-prs of memories-usman. Verdict only: verified, or rejected with the reason."}}
+{"tool": "workspaces__create_workspace_session", "arguments": {"workspace_id": "the person's current workspace", "binding": {"kind": "agent", "agent_id": "primer"}, "priority": 100, "auto_start": true, "initial_instructions": "Verifier pass. The item and its evidence are in items/small-prs of memories-usman. Send the verdict to session sess-hv9d41 with workspaces__message_session. Verdict only: verified, or rejected with the reason."}}
 ```
 
 ```json
-{"tool": "workspaces__message_session", "arguments": {"session_id": "the verifier's session", "text": "Your instructions hold the item and its evidence. Verdict only: verified, or rejected with the reason."}}
+{"tool": "system__wait_for_event", "arguments": {"event_types": ["session.replied"], "fields": [{"path": "session_id", "op": "eq", "value": "the verifier's session"}], "timeout_seconds": 1800}}
 ```
 
 A rejected item is not written (or is retired when it supersedes one), and the rejection with its reason goes to the report. exit: every high-impact item is verified or rejected, never half-active.

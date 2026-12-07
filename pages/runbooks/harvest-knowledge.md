@@ -57,7 +57,7 @@ Entry: the person asks for a harvest, now or on a schedule.
 2. **Start the harvest session.** from the person's session, create a session of primer seeded with this runbook at a low priority, and do not wait for it. The on-demand harvest runs in the person's current workspace, and the scheduled one in the trigger's workspace, as the trigger's owner. The runbook opens the session's base prompt verbatim, and `priority` 100 keeps the harvest behind the person's work (0 is for a direct start).
 
 ```json
-{"tool": "workspaces__create_workspace_session", "arguments": {"workspace_id": "the person's current workspace", "binding": {"kind": "agent", "agent_id": "primer"}, "base_runbook": "runbooks/harvest-knowledge", "priority": 100, "auto_start": true, "initial_instructions": "Harvest knowledge from my ended sessions since 2026-12-01 into knowledge-usman."}}
+{"tool": "workspaces__create_workspace_session", "arguments": {"workspace_id": "the person's current workspace", "binding": {"kind": "agent", "agent_id": "primer"}, "base_runbook": "runbooks/harvest-knowledge", "priority": 100, "auto_start": true, "initial_instructions": "Harvest knowledge from my ended sessions since 2026-12-01 into knowledge-ada."}}
 ```
 
 exit: the harvest session is running, this runbook in its base prompt, at `priority` 100.
@@ -83,7 +83,7 @@ The sources, with their tools and what each gives. A harvest reads only what its
 1. **Read the watermark.** the collection's `_harvest/state` document holds the newest session end time already harvested, the session ids at that time, and the maintenance counter.
 
 ```json
-{"tool": "system__get_document_content", "arguments": {"collection_id": "knowledge-usman", "path": "_harvest/state"}}
+{"tool": "system__get_document_content", "arguments": {"collection_id": "knowledge-ada", "path": "_harvest/state"}}
 ```
 
 On the first harvest the document is missing, and the scope's start is the watermark (the since-date, or the oldest session the run may read). exit: the watermark is read.
@@ -94,14 +94,14 @@ On the first harvest the document is missing, and the scope's start is the water
 ```
 
 ```json
-{"tool": "system__create_collection", "arguments": {"entity": {"id": "knowledge-usman", "description": "What works on usman's work, harvested from their sessions", "access": {}}}}
+{"tool": "system__create_collection", "arguments": {"entity": {"id": "knowledge-ada", "description": "What works on ada's work, harvested from their sessions", "access": {}}}}
 ```
 
 exit: the collection exists and the run may write to it.
 3. **List the sessions since the watermark.** per the scope. `workspaces__find_sessions` filters the starter with `initiated_by` and returns one newest-first page (it takes no offset), so it checks that the window is not empty. The run enumerates the window itself: it pages `workspaces__list_workspace_sessions` for a shared workspace, or takes `workspaces__list_my_sessions` for the running user's own, and filters the sessions by initiator and end time (the ones ended after the watermark). The harvest excludes its own sessions (those seeded with a harvest runbook, and those its trigger started), so it never harvests itself.
 
 ```json
-{"tool": "workspaces__find_sessions", "arguments": {"state": "ended", "initiated_by": "usman", "limit": 50}}
+{"tool": "workspaces__find_sessions", "arguments": {"state": "ended", "initiated_by": "ada", "limit": 50}}
 ```
 
 ```json
@@ -144,11 +144,11 @@ A channel thread is read as the session its binding opened. exit: every session 
 6. **Compare each candidate with the collection, then apply exactly one action.** search first, in the person's collection. `system__search_collection` for the candidate's subject, then `system__find_documents` scoped to the same collection for the items it may touch.
 
 ```json
-{"tool": "system__search_collection", "arguments": {"collection_id": "knowledge-usman", "query": "docs suite fails until the wiki is fetched", "top_k": 10}}
+{"tool": "system__search_collection", "arguments": {"collection_id": "knowledge-ada", "query": "docs suite fails until the wiki is fetched", "top_k": 10}}
 ```
 
 ```json
-{"tool": "system__find_documents", "arguments": {"predicate": {"kind": "predicate", "left": {"kind": "field", "name": "collection_id"}, "op": "=", "right": {"kind": "value", "value": "knowledge-usman"}}, "limit": 200}}
+{"tool": "system__find_documents", "arguments": {"predicate": {"kind": "predicate", "left": {"kind": "field", "name": "collection_id"}, "op": "=", "right": {"kind": "value", "value": "knowledge-ada"}}, "limit": 200}}
 ```
 
 Then one action per candidate, never a rewrite of the collection:
@@ -165,11 +165,11 @@ Then one action per candidate, never a rewrite of the collection:
 Confidence is derived. high when `helpful` is at least 3 and `harmful` is 0, low when `harmful` is at least `helpful`, medium otherwise. Write the item with `system__put_document` (one document per item, path `items/<slug>`, the frontmatter below, the body the item in full. a workflow's steps, the reason, the counter-example) and read it back with `system__get_document_content`.
 
 ```json
-{"tool": "system__put_document", "arguments": {"collection_id": "knowledge-usman", "path": "items/docs-suite-needs-wiki", "content": "<the item document: the frontmatter below, then the body>"}}
+{"tool": "system__put_document", "arguments": {"collection_id": "knowledge-ada", "path": "items/docs-suite-needs-wiki", "content": "<the item document: the frontmatter below, then the body>"}}
 ```
 
 ```json
-{"tool": "system__get_document_content", "arguments": {"collection_id": "knowledge-usman", "path": "items/docs-suite-needs-wiki"}}
+{"tool": "system__get_document_content", "arguments": {"collection_id": "knowledge-ada", "path": "items/docs-suite-needs-wiki"}}
 ```
 
 The item document's frontmatter (the body follows it in the same document):
@@ -197,7 +197,7 @@ The `type` is one of procedure, pitfall, tool-use, workflow, anti-pattern. `evid
 7. **Verify the high-impact items.** an item that changes what primer does with external effect, such as pushing, merging, sending, deleting, does not become active on the harvester's word. Start the verifier, a separate primer session of the same person at `priority` 100, whose instructions name the item's path, its evidence sessions, the harvest session's id, and the duty to send the verdict to that session with `workspaces__message_session` (the verifier sees only the item and its evidence, nothing else of the run). The harvest session waits for the verdict with `system__wait_for_event` on `session.replied` matched to the verifier's session, the wait the [waiting for events](triggers/waiting-for-events) page documents.
 
 ```json
-{"tool": "workspaces__create_workspace_session", "arguments": {"workspace_id": "the person's current workspace", "binding": {"kind": "agent", "agent_id": "primer"}, "priority": 100, "auto_start": true, "initial_instructions": "Verifier pass. The item and its evidence are in items/docs-suite-needs-wiki of knowledge-usman. Send the verdict to session sess-hv9d41 with workspaces__message_session. Verdict only: verified, or rejected with the reason."}}
+{"tool": "workspaces__create_workspace_session", "arguments": {"workspace_id": "the person's current workspace", "binding": {"kind": "agent", "agent_id": "primer"}, "priority": 100, "auto_start": true, "initial_instructions": "Verifier pass. The item and its evidence are in items/docs-suite-needs-wiki of knowledge-ada. Send the verdict to session sess-hv9d41 with workspaces__message_session. Verdict only: verified, or rejected with the reason."}}
 ```
 
 ```json
@@ -208,7 +208,7 @@ A rejected item is not written (or is retired when it supersedes one), and the r
 8. **Close the harvest.** update the watermark in `_harvest/state` (the newest session end time harvested, the ids at that time, the maintenance counter) and write the report to `_harvest/reports/<date>`. The report names the sessions read, the items added, confirmed, edited, superseded and retired, and the items skipped with their reason.
 
 ```json
-{"tool": "system__put_document", "arguments": {"collection_id": "knowledge-usman", "path": "_harvest/reports/2026-12-07", "content": "<the report: the sessions read, the items and their actions, the skips with their reasons>"}}
+{"tool": "system__put_document", "arguments": {"collection_id": "knowledge-ada", "path": "_harvest/reports/2026-12-07", "content": "<the report: the sessions read, the items and their actions, the skips with their reasons>"}}
 ```
 
 exit: the watermark is past every session read, and the report is written and read back.

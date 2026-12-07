@@ -193,7 +193,7 @@ Export the fix as a unified diff of the package files, paths relative to the pac
 Expected: a diff whose paths start with `a/` and `b/` relative to the package directory (for example `a/agent/x.py`), holding only the fix, new files included and tests excluded.
 
 ### 9. Apply the patch
-Call `diagnostics__apply_patch` (its entry is on the [toolset page](toolsets/diagnostics)) with the diff and the verification record. The verification is required and records what proved the fix (the workspace id, the test command and its result line); the tool refuses an empty one:
+Call `diagnostics__apply_patch` (its entry is on the [toolset page](toolsets/diagnostics)) with the diff and the verification record. The verification is required and records what proved the fix (the workspace id, the test command and its result line); the tool refuses an empty one. Keep the verification record and the step 10 restart reason free of secrets, because both are stored verbatim (the patch's manifest and the restart journal) and re-served to admins, and the outgoing redaction masks only shaped credentials:
 
 ```json
 {"tool": "diagnostics__apply_patch", "arguments": {"diff": "<the exported diff>", "verification": {"workspace_id": "<the workspace id>", "command": "<the test command>", "result": "<the passing result line>"}}}

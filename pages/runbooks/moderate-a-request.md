@@ -43,7 +43,7 @@ Run a user's request - one that should live apart from Primer's own session - in
 Start a planning session in your own workspace with `workspaces__create_workspace_session` ([reference](reference/tools/workspaces/create_workspace_session)). The create seeds the session with the plan runbook: the agent binding is `primer`, the `base_runbook` argument is `runbooks/plan-a-large-task`, and the request plus a one-paragraph context digest is `initial_instructions`. The arguments are:
 
 ```json
-{"tool": "workspaces__create_workspace_session", "arguments": {"workspace_id": "<your workspace id>", "binding": {"kind": "agent", "agent_id": "primer"}, "initial_instructions": "<the request> Context: <one paragraph>. Plan the work: which workspace template fits, which agent or runbook-seeded session runs what, and the starting instructions for each session.", "autonomous": true}}
+{"tool": "workspaces__create_workspace_session", "arguments": {"workspace_id": "<your workspace id>", "binding": {"kind": "agent", "agent_id": "primer"}, "base_runbook": "runbooks/plan-a-large-task", "initial_instructions": "<the request> Context: <one paragraph>. Plan the work: which workspace template fits, which agent or runbook-seeded session runs what, and the starting instructions for each session.", "autonomous": true}}
 ```
 
 Wait for its end without polling with `system__wait_for_event` ([reference](reference/tools/system/wait_for_event)):
@@ -82,7 +82,7 @@ Expected: the new `Workspace` row (`id`, `phase`). The caller is stamped owner o
 One `workspaces__create_workspace_session` ([reference](reference/tools/workspaces/create_workspace_session)) per session in the plan, in the new workspace. A session the plan seeds with a runbook takes the agent binding `primer` and `base_runbook` with the runbook's path (the example below shows a build session); a session the plan runs on an existing agent takes that agent's binding:
 
 ```json
-{"tool": "workspaces__create_workspace_session", "arguments": {"workspace_id": "<the workspace id from step 3>", "binding": {"kind": "agent", "agent_id": "primer"}, "initial_instructions": "<the plan's starting instructions for it>", "autonomous": true, "auto_start": true}}
+{"tool": "workspaces__create_workspace_session", "arguments": {"workspace_id": "<the workspace id from step 3>", "binding": {"kind": "agent", "agent_id": "primer"}, "base_runbook": "runbooks/build-platform-objects", "initial_instructions": "<the plan's starting instructions for it>", "autonomous": true, "auto_start": true}}
 ```
 
 Expected: the session row. A session that should run a graph instead takes the graph binding: `{"kind": "graph", "graph_id": "<graph id>"}` with `graph_input` in place of the agent binding's role.

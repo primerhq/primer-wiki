@@ -17,7 +17,7 @@ Besides the file-based coordinator pattern, the platform composes four more coor
 ## How to
 1. For a one-off follow-up to another session, message it and wait for the reply with the event wait.
 2. For work that must start on an event or a schedule, create the subscription behind the trigger and test it with `fire_now`.
-3. For a self-contained subtask inside your own turn, invoke the specialist agent; for a multi-step workflow, invoke the graph.
+3. For a self-contained subtask, start a session of the primer agent seeded with the runbook that covers the job (`base_runbook` on the session's create, [runbooks](runbooks)); an agent you created for the job runs inline with `system__invoke_agent`; for a multi-step workflow, invoke the graph.
 4. For shared reference material, point every participant at the same wiki page or collection document instead of copying it into each session.
 
 ## Tool calls
@@ -58,7 +58,7 @@ Tests the binding without waiting for the schedule or webhook:
 Reference: [`trigger__fire_now`](reference/tools/trigger/fire_now)
 
 ### Invoke a sub-agent
-Runs the specialist inline inside your turn and takes its text back:
+Runs an agent you created inline inside your turn and takes its text back:
 
 ```json
 {"tool": "system__invoke_agent", "arguments": {"agent_id": "agent-researcher", "prompt": "Summarise the RFC."}}

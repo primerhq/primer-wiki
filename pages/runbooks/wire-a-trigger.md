@@ -91,6 +91,12 @@ Channel sources require the actual provider/room, event matcher and listener act
 {"tool": "trigger__create_subscription", "arguments": {"trigger_id": "tr-42", "config": {"kind": "agent_fresh_session", "workspace_id": "team-work", "agent_id": "team-helper"}, "payload_template": "Report fire {{ fire_id }} from {{ trigger_id }}.", "parallelism": "queue", "enabled": false}}
 ```
 
+The config may seed the fresh session with a runbook and rank it: `base_runbook` a page under the system wiki's `runbooks/` tree (the fired session opens with it in its base prompt, and the page must be a stored one when the subscription is saved), and `priority` the fired session's rank (an omitted one keeps the agent's default):
+
+```json
+{"tool": "trigger__create_subscription", "arguments": {"trigger_id": "tr-42", "config": {"kind": "agent_fresh_session", "workspace_id": "team-work", "agent_id": "team-helper", "base_runbook": "runbooks/harvest-memories", "priority": 100}, "payload_template": "Harvest my memories from my ended sessions.", "parallelism": "queue", "enabled": false}}
+```
+
 Read the returned subscription id with [`trigger__get_subscription`](reference/tools/trigger/get_subscription) and compare it with [`trigger__list_subscriptions`](reference/tools/trigger/list_subscriptions).
 
 ```json

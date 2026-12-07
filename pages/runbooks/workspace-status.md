@@ -47,7 +47,7 @@ Two cross-workspace reads answer the bookkeeper question in one call each: `work
 
 Expected: the full session rows across every readable workspace, newest first. A session blocked on a yielding tool carries `parked_event_key`, whose prefix names what the park waits on: `ask_user:` a person's answer; `tool_approval:` an approval decision; `evwait:` `system__wait_for_event`; `timer:` `workspace_ext__sleep`; `watch:` `workspace_ext__watch_files`; `trigger:` `workspace_ext__subscribe_to_trigger`. The derived `parked` state also includes sessions resting after a completed turn or paused after work; those can be without a park key. Report them as resting or paused, without inventing a wait reason.
 
-`find_sessions` has no offset or cursor: it returns at most `limit` rows (maximum 200). If `total` exceeds the returned count, increase `limit` to 200, then narrow with `workspace_id` or `agent_id` as needed. Report any remaining truncation; do not claim the result is exhaustive. Step 3 can enumerate a workspace's session summaries with `offset`, but those summaries do not carry park keys.
+`find_sessions` returns at most `limit` rows (maximum 200) per call and takes `offset`: if `total` exceeds the returned count, keep `limit` 200 and continue with `offset` past the rows served, or narrow with `workspace_id` or `agent_id` when that is smaller. Report any remaining truncation; do not claim the result is exhaustive. Step 3 can enumerate a workspace's session summaries with `offset`, but those summaries do not carry park keys.
 
 ### 3. Per-workspace detail, when the question names a workspace
 Call `workspaces__list_workspace_sessions` ([reference](reference/tools/workspaces/list_workspace_sessions)):

@@ -70,6 +70,10 @@ One row per runbook as it lands (the authoring rule and the citation rule: [runb
 | verify work adversarially (red-team any work product: the claim ledger, the separate verifier, the evidence bar, the round limit) | [runbooks/adversarial-verification](runbooks/adversarial-verification) |
 | research a topic (frame it, search and read the sources, verify the claims, write the report with the unresolved flagged) | [runbooks/research-a-topic](runbooks/research-a-topic) |
 | find a skill, or harvest one from a link (map it to primer's documents, Python toolsets, MCP toolsets and secrets, verify the mapping) | [runbooks/skill-harvester](runbooks/skill-harvester) |
+| build or edit a platform object (an agent, graph, trigger or python toolset) in a fresh session | [runbooks/build-platform-objects](runbooks/build-platform-objects) |
+| plan a large task as a numbered, executable plan, without executing it | [runbooks/plan-a-large-task](runbooks/plan-a-large-task) |
+| find out what already exists on the platform for a topic (agents, graphs, tools, collections, guides) | [runbooks/find-what-exists](runbooks/find-what-exists) |
+| run the right tool for one self-contained request | [runbooks/run-a-tool-for-a-request](runbooks/run-a-tool-for-a-request) |
 
 ## Primer's own roles
 Primer (the seeded `primer` agent) carries these roles; the pages that document them:
@@ -77,7 +81,7 @@ Primer (the seeded `primer` agent) carries these roles; the pages that document 
 | role | what it is | documented at |
 |---|---|---|
 | identity | Primer knows who is prompting this session (the session's initiator: person id and role) and what that role may do; it is carried in its context per run | [start-here/roles-and-approvals](start-here/roles-and-approvals) (the access model the identity states) |
-| moderator | a normal user's request: Primer plans it (the planner), creates a separate workspace, and launches the respective agents/sessions in it | [runbooks/moderate-a-request](runbooks/moderate-a-request) |
+| moderator | a normal user's request: Primer plans it (a session of itself seeded with runbooks/plan-a-large-task), creates a separate workspace, and launches the respective agents/sessions in it | [runbooks/moderate-a-request](runbooks/moderate-a-request) |
 | bookkeeper | the workspace-level status view: which workspaces, which sessions, which are parked or running | [runbooks/workspace-status](runbooks/workspace-status) |
 
 ## Related

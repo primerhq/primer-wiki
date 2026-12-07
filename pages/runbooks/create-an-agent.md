@@ -106,7 +106,7 @@ The default preview withholds prompt text and description. A permitted approver 
 {"tool": "system__update_agent", "arguments": {"id": "w7-agent", "entity": {"id": "w7-agent", "description": "Answer a bounded review task with a short conclusion", "model": {"profile_id": "team-profile"}, "tools": ["system__wiki_read"], "system_prompt": ["Answer the supplied task concisely. Read the wiki before using platform capabilities."], "max_tool_turns": 8, "max_output_tokens": 1536}}}
 ```
 
-4. The builder alternatives are [`crud__create_agent`](reference/tools/crud/create_agent) and [`crud__update_agent`](reference/tools/crud/update_agent). They perform the same checked writes and ship the same required gate. Choose one surface; these are alternatives to steps 1 and 3, not extra writes or a fallback after a refusal.
+4. The CRUD alternatives are [`crud__create_agent`](reference/tools/crud/create_agent) and [`crud__update_agent`](reference/tools/crud/update_agent). They perform the same checked writes and ship the same required gate. Choose one surface; these are alternatives to steps 1 and 3, not extra writes or a fallback after a refusal.
 
 ```json
 {"tool": "crud__create_agent", "arguments": {"entity": {"id": "w7-agent", "description": "Answer a bounded review task", "model": {"profile_id": "team-profile"}, "tools": ["system__wiki_read"], "system_prompt": ["Answer the supplied task concisely. Read the wiki before using platform capabilities."], "max_tool_turns": 8, "max_output_tokens": 1024}}}

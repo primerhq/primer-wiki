@@ -14,7 +14,7 @@ An MCP toolset is a stored `Toolset` row with `provider: "mcp"` that makes the t
   - `stdio`: a `command` (the argv list) and an optional `env`. Primer starts the command on the server host, as a fresh process for every listing and every call.
 - Three ways to authenticate. No auth. A header, such as `Authorization` or `X-Api-Key`. Or an `oauth` block: `grant` is `authorization_code` (a person approves access in a browser, the default) or `client_credentials` (the server trades `static_client`'s id and secret for a token, nobody present). The block also takes `scopes`, `resource_uri` (the server's URL or a parent of it on the same origin), `static_client` (skips dynamic client registration) and `token_endpoint` (client credentials only).
 - One sign-in per toolset: the shared (client-credentials) sign-in is the toolset's, shared by every agent that uses it, and it needs `full` on the toolset to connect; a browser sign-in is the caller's own, and use of the toolset suffices. You cannot start a sign-in: read the state and tell the user.
-- Header values, `env` values and the OAuth client secret are secrets. Every read serves them masked.
+- Header values, `env` values and the OAuth client secret are secrets. Every read serves them masked, except a value that is exactly one `${secret:NAME}` reference, which is served as itself (a name, not a value); the save is in [Name a secret](#name-a-secret).
 - The tools are named `<toolset id>__<tool>` (`docs-mcp__search_docs`). Grant them in an agent's `tools` list, or call them through `system__call_tool` with the scoped id as `tool`. Every MCP tool runs at the `user` floor; to gate one, add an [approval policy](approvals/policies). A server tool that runs as an MCP task parks the turn until the task ends.
 - Who may write what:
   - Any user may create or change an `http` or `sse` toolset.
@@ -36,6 +36,15 @@ An MCP toolset is a stored `Toolset` row with `provider: "mcp"` that makes the t
 
 ```json
 {"tool": "system__create_toolset", "arguments": {"entity": {"id": "docs-mcp", "provider": "mcp", "config": {"transport": "http", "config": {"url": "https://docs.example.com/mcp", "headers": {"X-Api-Key": "REPLACE"}}}}}}
+```
+
+Reference: [`system__create_toolset`](reference/tools/system/create_toolset)
+
+### Name a secret
+A header value (or an `env` value, or the OAuth `client_secret`) may hold a `${secret:NAME}` reference in place of a literal. Set the whole value to the reference and save; the writer must be able to use the secret, or the save answers a `422` `secret_not_usable` naming the field and the secret. On read the reference is served as itself, and the row resolves it as the person who last wrote it. The fields that may name a secret and the rules are on [secrets](secrets#naming-a-secret-in-a-credential-field).
+
+```json
+{"tool": "system__create_toolset", "arguments": {"entity": {"id": "docs-mcp", "provider": "mcp", "config": {"transport": "http", "config": {"url": "https://docs.example.com/mcp", "headers": {"Authorization": "${secret:OPENAI_KEY}"}}}}}}
 ```
 
 Reference: [`system__create_toolset`](reference/tools/system/create_toolset)

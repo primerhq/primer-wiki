@@ -16,6 +16,9 @@ The platform has generated tools for provider, account, event and worker operati
   - `GET /v1/workspaces/{workspace_id}/commit/{sha}` renders one state-repo commit.
   - `POST /v1/workspaces/{workspace_id}/sessions/{session_id}/attach` attaches the browser's presence to a session.
   - `DELETE /v1/workspaces/{workspace_id}/sessions/{session_id}/attach` detaches that presence again.
+- **Console-only self-repair operations:** Two operations serve the browser console's Self-repair section, not an agent, so they are skipped and do not appear as target tools; the console still reaches them over REST:
+  - `GET /v1/self_repair/patches` lists the applied patches with their state (the agent reads them from `diagnostics__installation`).
+  - `GET /v1/self_repair/status` returns the installation summary and the last requested restart (the agent reads the facts from `diagnostics__installation`).
 - **API tokens:** Token management remains cookie-only. A bearer credential cannot mint or administer another token, even when a route-backed target is visible. Copy plaintext once and never place it in a shared prompt or wiki page.
 - **Single sign-on:** OIDC provider and SSO settings have admin operations, but the redirect that authenticates or links a person is a browser flow. An upstream MCP OAuth sign-in has its own callback-cookie and identity binding; see [upstream sign-in](toolsets/sign-in).
 - **MCP exposure:** The read/catalogue and admin update operations exist. Exposure changes still require a real cookie session; discovering the generated update target does not let a bearer client enable itself. See [MCP exposure](toolsets/mcp-exposure).

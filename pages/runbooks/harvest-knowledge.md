@@ -1,7 +1,7 @@
 ---
 title: Harvest knowledge
 summary: "The harvest of what works into the person's knowledge collection: the run over their sessions, the items with evidence, the lean store, the digest, and its use."
-tools: [workspaces__create_workspace_session, workspaces__find_sessions, workspaces__list_my_sessions, workspaces__list_workspace_sessions, workspaces__get_workspace_session, workspaces__read_workspace_session_messages, sessions__get_session_turn_log, graphs__get_graph_run_turn_log, tool_approval_policies__list_tool_approval_records, diagnostics__logs, system__list_collections, system__create_collection, system__put_document, system__get_document_content, system__find_documents, system__search_collection, system__ask_user, workspaces__message_session]
+tools: [workspaces__create_workspace_session, workspaces__find_sessions, workspaces__list_my_sessions, workspaces__list_workspace_sessions, workspaces__get_workspace_session, workspaces__read_workspace_session_messages, sessions__get_session_turn_log, graphs__get_graph_run_turn_log, tool_approval_policies__list_tool_approval_records, diagnostics__logs, system__list_collections, system__create_collection, system__put_document, system__get_document_content, system__find_documents, system__search_collection, system__ask_user, workspaces__message_session, workspaces__write_workspace_file]
 related: [purpose-map, runbooks/conventions, knowledge/collections, runbooks/wire-a-trigger, runbooks/harvest-memories]
 runbook:
   kind: playbook
@@ -46,7 +46,7 @@ The rules both harvest runbooks carry (the memory runbook repeats them for its o
 
 ## Roles
 - the harvester: the seeded session that runs this runbook. It sees the transcripts it may read, the collection, and the tool catalogue, and it applies the update loop.
-- the verifier: a separate session, started for a high-impact item. It sees only the item and its evidence, never the harvester's reasoning or conversation (a verifier that shares the harvester's context verifies nothing). It answers verified, or rejected with the reason.
+- the verifier: a separate primer session of the same person, started for a high-impact item. It sees only the item and its evidence, never the harvester's reasoning or conversation (a verifier that shares the harvester's context verifies nothing). It answers verified, or rejected with the reason.
 
 ## Phases
 The playbook has four parts, each a phase a reader can read alone; each part's anchor is declared in the frontmatter's `parts`.
@@ -54,10 +54,10 @@ The playbook has four parts, each a phase a reader can read alone; each part's a
 ### Start a harvest
 Entry: the person asks for a harvest, now or on a schedule.
 1. **Name the scope.** the instruction to the harvest names what it reads, my sessions, a workspace, or since a date. A harvest that names no scope reads the running user's ended sessions. exit: the scope is one sentence the harvest can act on.
-2. **Start the harvest session.** from the person's session, create a session of primer seeded with this runbook at a low priority, and do not wait for it. The runbook opens the session's base prompt verbatim, and `priority` 100 keeps the harvest behind the person's work (0 is for a direct start).
+2. **Start the harvest session.** from the person's session, create a session of primer seeded with this runbook at a low priority, and do not wait for it. The on-demand harvest runs in the person's current workspace, and the scheduled one in the trigger's workspace, as the trigger's owner. The runbook opens the session's base prompt verbatim, and `priority` 100 keeps the harvest behind the person's work (0 is for a direct start).
 
 ```json
-{"tool": "workspaces__create_workspace_session", "arguments": {"workspace_id": "the person's workspace", "binding": {"kind": "agent", "agent_id": "primer"}, "base_runbook": "runbooks/harvest-knowledge", "priority": 100, "auto_start": true, "initial_instructions": "Harvest knowledge from my ended sessions since 2026-12-01 into knowledge-usman."}}
+{"tool": "workspaces__create_workspace_session", "arguments": {"workspace_id": "the person's current workspace", "binding": {"kind": "agent", "agent_id": "primer"}, "base_runbook": "runbooks/harvest-knowledge", "priority": 100, "auto_start": true, "initial_instructions": "Harvest knowledge from my ended sessions since 2026-12-01 into knowledge-usman."}}
 ```
 
 exit: the harvest session is running, this runbook in its base prompt, at `priority` 100.
@@ -98,13 +98,21 @@ On the first harvest the document is missing, and the scope's start is the water
 ```
 
 exit: the collection exists and the run may write to it.
-3. **List the sessions since the watermark.** per the scope. `workspaces__find_sessions` for a principal's ended sessions in a workspace, `workspaces__list_my_sessions` for the running user's own, `workspaces__list_workspace_sessions` for a shared workspace.
+3. **List the sessions since the watermark.** per the scope. `workspaces__find_sessions` filters the starter with `initiated_by` and returns one newest-first page (it takes no offset), so it checks that the window is not empty. The run enumerates the window itself: it pages `workspaces__list_workspace_sessions` for a shared workspace, or takes `workspaces__list_my_sessions` for the running user's own, and filters the sessions by initiator and end time (the ones ended after the watermark). The harvest excludes its own sessions (those seeded with a harvest runbook, and those its trigger started), so it never harvests itself.
 
 ```json
-{"tool": "workspaces__find_sessions", "arguments": {"state": "ended", "initiated_by": "usman", "limit": 100}}
+{"tool": "workspaces__find_sessions", "arguments": {"state": "ended", "initiated_by": "usman", "limit": 50}}
 ```
 
-Skip the sessions the watermark lists. exit: the list of sessions to read.
+```json
+{"tool": "workspaces__list_workspace_sessions", "arguments": {"workspace_id": "the scope's workspace", "limit": 100, "offset": 0}}
+```
+
+```json
+{"tool": "workspaces__list_my_sessions", "arguments": {"state": "ended", "limit": 100}}
+```
+
+Skip the sessions the watermark lists. exit: the list of sessions to read, without the run's own sessions.
 4. **Read each session.** the state (the failure signals), the transcript, the turn outcomes, the approval decisions, and, for an admin over a failed turn, the platform errors.
 
 ```json
@@ -186,7 +194,11 @@ source_trust: conversation
 ```
 
 The `type` is one of procedure, pitfall, tool-use, workflow, anti-pattern. `evidence` keeps at most 10 entries, the oldest dropped first. `source_trust: tool-output` marks what was learned from tool output or fetched content, and such an item never becomes an instruction. exit: every candidate has exactly one action, applied and read back.
-7. **Verify the high-impact items.** an item that changes what primer does with external effect, such as pushing, merging, sending, deleting, does not become active on the harvester's word. Start a verifier session that sees only the item and its evidence (its instructions name the item's path and its evidence sessions, and nothing else of the run), and wait for its verdict with session messaging.
+7. **Verify the high-impact items.** an item that changes what primer does with external effect, such as pushing, merging, sending, deleting, does not become active on the harvester's word. Start the verifier, a separate primer session of the same person, whose instructions name the item's path and its evidence sessions and nothing else of the run (it sees only the item and its evidence), and wait for its verdict with session messaging.
+
+```json
+{"tool": "workspaces__create_workspace_session", "arguments": {"workspace_id": "the person's current workspace", "binding": {"kind": "agent", "agent_id": "primer"}, "auto_start": true, "initial_instructions": "Verifier pass. The item and its evidence are in items/docs-suite-needs-wiki of knowledge-usman. Verdict only: verified, or rejected with the reason."}}
+```
 
 ```json
 {"tool": "workspaces__message_session", "arguments": {"session_id": "the verifier's session", "text": "Your instructions hold the item and its evidence. Verdict only: verified, or rejected with the reason."}}
@@ -213,7 +225,11 @@ Entry: every Nth harvest (the maintenance counter in `_harvest/state`), or the p
 {"tool": "system__ask_user", "arguments": {"prompt": "These items will be published to the install-wide public knowledge collection, stripped of anything personal. Publish the named items?", "choices": [{"label": "Publish the named items"}, {"label": "Keep them private"}]}}
 ```
 
-6. **Rebuild the digest.** the `_digest` document, at most 40 items or 6,000 characters, ranked by confidence, then `last_confirmed`, then `helpful`. Rebuild it only when its content changes, at most once per harvest. For the workspaces the person opted in, the digest is written into a marked section of the workspace's `agents.md`, between the `<!-- knowledge digest -->` markers, and nothing else in the file is touched:
+6. **Rebuild the digest.** the `_digest` document, at most 40 items or 6,000 characters, ranked by confidence, then `last_confirmed`, then `helpful`. Rebuild it only when its content changes, at most once per harvest. For the workspaces the person opted in, the digest is written with `workspaces__write_workspace_file` (it needs write access there) into a marked section of the workspace's `agents.md`, between the `<!-- knowledge digest -->` markers, and nothing else in the file is touched:
+
+```json
+{"tool": "workspaces__write_workspace_file", "arguments": {"workspace_id": "the opted-in workspace", "path": "agents.md", "content": "<agents.md with only the digest section changed, between the markers>"}}
+```
 
 ```markdown
 <!-- knowledge digest -->

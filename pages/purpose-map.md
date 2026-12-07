@@ -64,6 +64,7 @@ One row per runbook as it lands (the authoring rule and the citation rule: [runb
 | onboard a messaging room and prove the actual inbound message and answer | [runbooks/onboard-a-channel](runbooks/onboard-a-channel) |
 | wire a trigger, prove the worker's answer and deliberately disable or remove it | [runbooks/wire-a-trigger](runbooks/wire-a-trigger) |
 | configure artifact storage and verify old and new reads | [runbooks/configure-artifact-storage](runbooks/configure-artifact-storage) |
+| diagnose and repair an unexpected platform error (the facts and the evidence, a root cause or a stop, the verified fix with its record, the restart and health, the remote step per the stored preference) | [runbooks/diagnose-and-repair](runbooks/diagnose-and-repair) |
 | the authoring rule for a new runbook (structure, citation, index row) | [runbooks/conventions](runbooks/conventions) |
 | write a new runbook (choose the kind, the block and the body, check the tools, red-team the draft, save it to the user's runbooks collection) | [runbooks/author-a-runbook](runbooks/author-a-runbook) |
 | verify work adversarially (red-team any work product: the claim ledger, the separate verifier, the evidence bar, the round limit) | [runbooks/adversarial-verification](runbooks/adversarial-verification) |

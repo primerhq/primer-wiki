@@ -14,6 +14,31 @@ A secret is a named value the platform keeps sealed: a write carries the value i
 - A `${secret:NAME}` placeholder is resolved where a field or an argument holds it: the run's person must be able to see the secret (the owner, a grant, or public; an admin sees all of them). A name the person cannot see, or that does not exist, is a refusal that names the placeholder, before anything is sent to a model or a tool. Each resolution moves the row's `last_used_at`.
 - The access levels follow the shared model: `read` means "may be resolved in a placeholder", `full` means "may update, share or delete". Sharing is the standard access sub-resource (owners, `read` and `full` grants, the public switch, the rev a 409 on a stale write).
 
+## Naming a secret in a credential field
+
+A credential field names a secret by holding the whole value as `${secret:NAME}`. A field mixing a literal with a placeholder is not a reference; it stays masked and is not offered in the console. The table lists the credential fields that may name a secret and who may write them.
+
+| Object | Credential fields | Who may write it |
+|---|---|---|
+| A prompt or a graph input | any argument | the run |
+| An LLM provider | `api_key` and the other credential fields | an admin |
+| An embedding or cross-encoder provider | `api_key` and the other credential fields | an admin |
+| A toolset | `headers`, `env` values and the OAuth `client_secret` | any user for http/sse, an admin for stdio/python/internal URLs |
+| A workspace template or overrides | the `env` values | the owner |
+| A channel or channel provider | the bot tokens and signing secrets | an admin |
+| A web search or fetch provider | the `api_key` | an admin |
+| An artifact storage provider | the access keys | an admin |
+| An OIDC (SSO) provider | the `client_secret` | an admin |
+| A webhook trigger | the HMAC secret | the trigger's owner |
+| A workspace provider | the Kubernetes `token` and container `tls_key` | an admin |
+
+Every stored row resolves a reference as the person who last wrote it, the `secret_referrer`, looked up live with their current role; a disabled or deleted person, or one who lost `read`, makes the build fail closed naming the secret. A prompt or a graph input resolves it as the run's person each call. A row with no recorded referrer keeps today's behaviour: nobody, except a workspace template, which resolves as its owner. The rules as built are these.
+- **Write-time check.** Saving a reference needs the writer to be able to use the secret (at least `read`; an admin always may). A refused save answers a `422` `secret_not_usable` naming the field and the secret, never the value. An environment-only name, a `PRIMER_SECRET_<NAME>` with no row, passes.
+- **Read shape.** A reference is a name, not a value, so a read serves it as itself, unmasked; a literal keeps the mask. An update that sends the reference back keeps it, like a mask keeps a stored literal.
+- **Invalidation.** Changing, deleting or unsharing a secret refreshes every provider, toolset, channel and other row build that references it, so the next use resolves again and fails closed when the secret is gone or no longer usable.
+
+Worked examples sit on the owning feature pages, [LLM providers](providers/llm#name-a-secret) for a provider `api_key` and [MCP toolsets](toolsets/mcp-toolsets#name-a-secret) for an http `Authorization` header. The console's Secrets page also lists, per secret, the rows that reference it (a `GET /v1/secrets/{secret_id}/references` read, console-only).
+
 ## How to
 1. Create the secret with the value in plaintext. The answer is the mask and the fingerprint, never the value.
 2. Name it in a prompt, a graph input or any other resolved field as `${secret:NAME}`.

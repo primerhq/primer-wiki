@@ -13,7 +13,7 @@ An `LLMProvider` row is a model server agents talk through: which backend, how t
 - `provider` names the backend: `openresponses`, `openchat`, `gemini`, `anthropic`, `ollama`, `openrouter`, `claude_code` and, as [agent runtimes](providers/agent-runtimes) (a locally installed CLI the operator has logged in, not a model server), `codex` and `antigravity`. `config` must match it. The two OpenAI-compatible backends take a `url`, an optional `api_key` and a `flavor` that names the server on the wire: `openresponses` takes `openai`, `lmstudio`, `vllm`, `strata` or `other`, and `openchat` takes `openai`, `lmstudio`, `ollama`, `vllm`, `strata` or `other`. Strata is a local inference server that listens on `http://127.0.0.1:8080` by default, so set `url` to `http://127.0.0.1:8080/v1`; it serves both wires from one process, its `api_key` is optional, and its Responses endpoint is stateless (the request carries `store: false` and no conversation state). `gemini` and `anthropic` take an optional `api_key`. `ollama` takes a `url` and an optional `api_key`. `openrouter` takes a required `api_key` and optional `app_name` and `app_url`, and its base URL is fixed. `claude_code` takes a `binary_path` and an optional `pass_env` list, and no credential. `codex` takes a `binary_path`, an optional `codex_home` (the Codex home holding the `auth.json` the child authenticates from) and an optional `pass_env` list. `antigravity` takes a `binary_path`, an optional `gemini_home` and an optional `pass_env` list.
 - `limits` budgets the server. `max_concurrency` is required, and a single-slot server (LM Studio) wants 1. The rest default: `request_timeout_seconds` 300, `max_retries` 3 (the retry backoff waits `retry_backoff_seconds` 1.0 to `retry_backoff_max_seconds` 16.0).
 - The row carries probe state, not a model list: `last_probe_at`, `last_probe_ok` and `last_error`. `system__fetch_llm_provider_models` is the one tool that actually calls a stored provider, and it stamps these fields with the outcome.
-- Secrets are write-only: an `api_key` (or a URL password) comes back masked on every read, and a mask sent back unchanged keeps the stored secret.
+- Secrets are write-only: an `api_key` (or a URL password) comes back masked on every read, and a mask sent back unchanged keeps the stored secret. An `api_key` that is exactly one `${secret:NAME}` reference is not a literal and is served as itself (a name, not a value); the save is in [Name a secret](#name-a-secret).
 - The `id` is optional on create: the server assigns `llm-provider-<hex>`, and it is immutable after creation.
 
 ## How to
@@ -46,6 +46,15 @@ Reference: [`system__fetch_llm_provider_models`](reference/tools/system/fetch_ll
 
 ```json
 {"tool": "system__update_llm_provider", "arguments": {"id": "anthropic-1", "entity": {"id": "anthropic-1", "provider": "anthropic", "config": {"api_key": "sk-ant-REPLACE"}, "limits": {"max_concurrency": 8}}}}
+```
+
+Reference: [`system__update_llm_provider`](reference/tools/system/update_llm_provider)
+
+### Name a secret
+The `api_key` may hold a `${secret:NAME}` reference in place of a literal. Set the whole field to the reference and save; the writer must be able to use the secret, or the save answers a `422` `secret_not_usable` naming the field and the secret. On read the reference is served as itself, and the row resolves it as the person who last wrote it. The fields that may name a secret and the rules are on [secrets](secrets#naming-a-secret-in-a-credential-field).
+
+```json
+{"tool": "system__update_llm_provider", "arguments": {"id": "anthropic-1", "entity": {"id": "anthropic-1", "provider": "anthropic", "config": {"api_key": "${secret:OPENAI_KEY}"}, "limits": {"max_concurrency": 4}}}}
 ```
 
 Reference: [`system__update_llm_provider`](reference/tools/system/update_llm_provider)

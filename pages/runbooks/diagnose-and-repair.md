@@ -158,6 +158,14 @@ Call `diagnostics__copy_installation` (its entry is on the [toolset page](toolse
 
 It copies the installed package into the clone, over the clone's package directory, after the clone. From here on the tests come from the cloned ref while the code under test is the installed code, so a fix that passes in the workspace proves against exactly what is running.
 
+Then commit the overlay as a baseline, so the diff step exports only the fix:
+
+```json
+{"name": "workspace__exec", "arguments": {"command": "cd primer && git add -A primer && git -c user.name=primer -c user.email=primer@localhost commit -qm \"installed code\"", "description": "baseline commit of the installed code overlay"}}
+```
+
+Expected: one commit holding the installed code (or `nothing to commit` when the installed code equals the ref).
+
 ### 7. Fail it, fix it, verify it
 Install the test dependencies and write the failing test or the reproduction that shows the error (the test file with `workspace__write`, the commands with `workspace__exec`):
 
@@ -179,10 +187,10 @@ Expected: the failing test passes and the touched modules' tests stay green. A f
 Export the fix as a unified diff of the package files, paths relative to the package root:
 
 ```json
-{"name": "workspace__exec", "arguments": {"command": "cd primer && git diff", "description": "export the fix as a unified diff"}}
+{"name": "workspace__exec", "arguments": {"command": "cd primer && git add -A primer && git diff --cached --relative=primer/", "description": "export the fix as a unified diff"}}
 ```
 
-Expected: the unified diff (the paths the apply step will resolve inside the package root).
+Expected: a diff whose paths start with `a/` and `b/` relative to the package directory (for example `a/agent/x.py`), holding only the fix, new files included and tests excluded.
 
 ### 9. Apply the patch
 Call `diagnostics__apply_patch` (its entry is on the [toolset page](toolsets/diagnostics)) with the diff and the verification record. The verification is required and records what proved the fix (the workspace id, the test command and its result line); the tool refuses an empty one:

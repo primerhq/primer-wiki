@@ -20,19 +20,19 @@ A credential field names a secret by holding the whole value as `${secret:NAME}`
 
 | Object | Credential fields | Who may write it |
 |---|---|---|
-| A prompt or a graph input | any argument | the run |
+| A prompt or a graph input | the exec command and web fetch headers | the run |
 | An LLM provider | `api_key` and the other credential fields | an admin |
 | An embedding or cross-encoder provider | `api_key` and the other credential fields | an admin |
 | A toolset | `headers`, `env` values and the OAuth `client_secret` | any user for http/sse, an admin for stdio/python/internal URLs |
 | A workspace template or overrides | the `env` values | the owner |
-| A channel or channel provider | the bot tokens and signing secrets | an admin |
+| A channel or channel provider | the tokens and the signing secrets | an admin |
 | A web search or fetch provider | the `api_key` | an admin |
 | An artifact storage provider | the access keys | an admin |
 | An OIDC (SSO) provider | the `client_secret` | an admin |
 | A webhook trigger | the HMAC secret | the trigger's owner |
 | A workspace provider | the Kubernetes `token` and container `tls_key` | an admin |
 
-Every stored row resolves a reference as the person who last wrote it, the `secret_referrer`, looked up live with their current role; a disabled or deleted person, or one who lost `read`, makes the build fail closed naming the secret. A prompt or a graph input resolves it as the run's person each call. A row with no recorded referrer keeps today's behaviour: nobody, except a workspace template, which resolves as its owner. The rules as built are these.
+Every stored row resolves a reference as the person who last wrote it, the `secret_referrer`, looked up live with their current role; a disabled or deleted person, or one who lost `read`, makes the build fail closed naming the secret. A prompt or a graph input resolves it as the run's person each call. A row with no recorded referrer keeps today's behaviour and resolves as nobody. A workspace template alone resolves as the workspace's owner.
 - **Write-time check.** Saving a reference needs the writer to be able to use the secret (at least `read`; an admin always may). A refused save answers a `422` `secret_not_usable` naming the field and the secret, never the value. An environment-only name, a `PRIMER_SECRET_<NAME>` with no row, passes.
 - **Read shape.** A reference is a name, not a value, so a read serves it as itself, unmasked; a literal keeps the mask. An update that sends the reference back keeps it, like a mask keeps a stored literal.
 - **Invalidation.** Changing, deleting or unsharing a secret refreshes every provider, toolset, channel and other row build that references it, so the next use resolves again and fails closed when the secret is gone or no longer usable.

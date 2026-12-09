@@ -23,7 +23,7 @@ The platform is configured through Primer (an admin tells Primer to configure; P
 | create or manage a workspace (from a template; its files; starting a session; what deletion destroys) | [runbooks/manage-a-workspace](runbooks/manage-a-workspace) |
 | create or edit an agent (profile, tool grants as scoped ids, prompt, caps; prove it runs) | [runbooks/create-an-agent](runbooks/create-an-agent) |
 | create a graph and run it (validate, run in a session, read the output, clean up) | [runbooks/create-and-run-a-graph](runbooks/create-and-run-a-graph) |
-| enable semantic search on a collection (provider use, inline backfill, verify hits) | [runbooks/enable-collection-search](runbooks/enable-collection-search) |
+| enable semantic search on a collection (provider use, background backfill, verify hits) | [runbooks/enable-collection-search](runbooks/enable-collection-search) |
 | ingest a knowledge base into a collection and search its actual text | [runbooks/ingest-a-knowledge-base](runbooks/ingest-a-knowledge-base) |
 | onboard a channel end to end (provider, room, approved source, inbound binding and replies) | [runbooks/onboard-a-channel](runbooks/onboard-a-channel) |
 | wire a trigger and the subscription that says what a fire does | [runbooks/wire-a-trigger](runbooks/wire-a-trigger) |

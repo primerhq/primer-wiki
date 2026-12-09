@@ -13,6 +13,7 @@ The platform is configured through Primer (an admin tells Primer to configure; P
 |---|---|
 | configure an LLM provider (register, fetch its models, make a model profile) | [runbooks/configure-provider](runbooks/configure-provider) |
 | change the semantic search engine (the vector store the semantic search uses) | [runbooks/change-search-engine](runbooks/change-search-engine) |
+| allow the private address the agent web tools refused (the egress allowlist: the stored list beside the env baseline, the metadata floor) | [runbooks/web-fetch-refused-a-private-address](runbooks/web-fetch-refused-a-private-address) |
 | enable the internal collections subsystem (the platform's own wiki store: embedding provider, config, bootstrap) | [runbooks/configure-internal-collections](runbooks/configure-internal-collections) |
 | change the access policy on an entity (who an agent, graph, toolset, collection, profile or provider is shared with) | [runbooks/access-policy](runbooks/access-policy) |
 | change the approval policy on a tool (the gate a tool ships with, live: required or policy, who approves) | [runbooks/approval-policy](runbooks/approval-policy) |
@@ -54,6 +55,7 @@ One row per runbook as it lands (the authoring rule and the citation rule: [runb
 | change the approval policy on a tool | [runbooks/approval-policy](runbooks/approval-policy) |
 | configure a provider (LLM provider + model profile) | [runbooks/configure-provider](runbooks/configure-provider) |
 | change the search engine (semantic search provider) | [runbooks/change-search-engine](runbooks/change-search-engine) |
+| allow the egress target the web tools refused (the private address behind the corporate proxy) | [runbooks/web-fetch-refused-a-private-address](runbooks/web-fetch-refused-a-private-address) |
 | moderate a request (plan it, create a separate workspace, launch the agents and sessions in it) | [runbooks/moderate-a-request](runbooks/moderate-a-request) |
 | read the status of every visible workspace and session (which are running, which are parked and why) | [runbooks/workspace-status](runbooks/workspace-status) |
 | manage a workspace (create from a template, files, sessions, deletion) | [runbooks/manage-a-workspace](runbooks/manage-a-workspace) |

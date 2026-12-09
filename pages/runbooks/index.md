@@ -29,7 +29,7 @@ Four of the set are standing instructions for a session primer starts with them.
 | [runbooks/manage-a-workspace](runbooks/manage-a-workspace) | create from a template, verify files and a session, then deliberately destroy the workspace |
 | [runbooks/create-an-agent](runbooks/create-an-agent) | select a usable profile, approve a full agent definition and verify invocation |
 | [runbooks/create-and-run-a-graph](runbooks/create-and-run-a-graph) | approve a graph definition, run its nodes and verify the session output |
-| [runbooks/enable-collection-search](runbooks/enable-collection-search) | approve inline vector backfill, prove semantic hits and deliberately disable |
+| [runbooks/enable-collection-search](runbooks/enable-collection-search) | approve background vector backfill, prove semantic hits and deliberately disable |
 | [runbooks/ingest-a-knowledge-base](runbooks/ingest-a-knowledge-base) | store and import text, reread bodies and verify real retrieval |
 | [runbooks/onboard-a-channel](runbooks/onboard-a-channel) | approve its source, bind incoming work and replies, prove real message delivery |
 | [runbooks/wire-a-trigger](runbooks/wire-a-trigger) | approve a source, bind delivery, prove the worker answer and deliberate cleanup |

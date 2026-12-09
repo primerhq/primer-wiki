@@ -102,7 +102,7 @@ For an import, while its gate is enabled (it seeds disabled), the worker turn pa
 {"tool": "system__get_document_content", "arguments": {"collection_id": "team-knowledge", "path": "guides/oncall"}}
 ```
 
-6. Follow [enable collection search](runbooks/enable-collection-search) as the owner, with the confirmed usable providers, and verify its required approval and inline backfill. Subsequent text writes are followed by best-effort indexing; a stored body does not guarantee its vectors were updated. Inspect search status and actual retrieval after writes.
+6. Follow [enable collection search](runbooks/enable-collection-search) as the owner, with the confirmed usable providers, and verify its required approval and background backfill, polling its status until the state settles. Subsequent text writes are followed by best-effort indexing; a stored body does not guarantee its vectors were updated. Inspect search status and actual retrieval after writes.
 
 ## Verification
 

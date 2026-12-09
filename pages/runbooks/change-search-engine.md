@@ -49,7 +49,7 @@ The collection's search binding is a write of the collection (which embedding pr
 {"tool": "collections_api__enable_collection_search", "arguments": {"collection_id": "<the collection id>", "body": {"embedder": {"provider_id": "<the embedding provider id>", "model": "<the embedding model>"}, "vector_store_provider_id": "<the new provider id>"}}}
 ```
 
-Expected: the updated collection row, with its search block (`state` and `error` plus the providers it names). The backfill runs inline: the call returns when the state settles or fails, a failure leaves the partial index and the state in error, and re-issuing retries. The caller needs owner on the collection (`forbidden` otherwise); the role floor is `user`.
+Expected: the updated collection row, with its search block (`state` and `error` plus the providers it names). The backfill runs in the background: the call answers at once with the state `indexing`, the status read settles to `ready` or `error` as the run lands, a failure leaves the partial index and the state in error, and re-issuing retries. The caller needs owner on the collection (`forbidden` otherwise); the role floor is `user`.
 
 ### 4. Watch the indexing state and verify a search
 After the re-point, the collection re-indexes its documents into the new store: watch the collection's indexing state until it settles, then run a search that must hit:

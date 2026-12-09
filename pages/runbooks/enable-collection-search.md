@@ -1,6 +1,6 @@
 ---
 title: Enable collection search
-summary: Check provider use, approve the inline backfill, prove semantic hits and deliberately disable the index.
+summary: Check provider use, approve the background backfill, poll its status, prove semantic hits and deliberately disable the index.
 tools: [system__get_collection, system__list_embedding_providers, system__list_semantic_search_providers, system__describe_tool, collections_api__enable_collection_search, collections_api__get_collection_search_status, collections_api__disable_collection_search, collections__search]
 related: [knowledge/search, knowledge/collections, runbooks/ingest-a-knowledge-base, runbooks/change-search-engine]
 runbook:
@@ -66,15 +66,15 @@ The read [`collections_api__get_collection_search_status`](reference/tools/colle
 
 ## Steps
 
-1. Enable the existing collection with [`collections_api__enable_collection_search`](reference/tools/collections_api/enable_collection_search). The turn parks here for approval; do not retry. This is an inline backfill of existing text, not a background-job submission. State and error are lifecycle-owned, not client-set fields.
+1. Enable the existing collection with [`collections_api__enable_collection_search`](reference/tools/collections_api/enable_collection_search). The turn parks here for approval; do not retry. The call answers at once with the collection in `search.state=indexing`: the backfill of existing text runs in the background, not inside this call. State and error are lifecycle-owned, not client-set fields.
 
 ```json
 {"tool": "collections_api__enable_collection_search", "arguments": {"collection_id": "team-knowledge", "body": {"embedder": {"provider_id": "team-embedder", "model": "team-embedding"}, "vector_store_provider_id": "team-ssp", "cross_encoder": null, "chunking": {"max_chars": 1500, "overlap": 200}}}}
 ```
 
-   The returned collection must have `search.state=ready` and no search error. A successful HTTP response carrying `search.state=error` is a failed backfill, not completion. On an indexing failure, keep the documents, diagnose the error and fix the named provider; a new approved call with the same configuration retries indexing. Never issue that retry while the first turn is parked. Replacing the embedder/model or vector provider drops the old namespace before backfill; choose the new configuration deliberately.
+   The returned collection carries `search.state=indexing` and the run started; the outcome is not in this answer, so poll the status read below until the state leaves `indexing`. A status read carrying `search.state=error` is a failed backfill, not completion. On an indexing failure, keep the documents, diagnose the error and fix the named provider; a new approved call with the same configuration retries indexing. Never issue that retry while the first turn is parked. Replacing the embedder/model or vector provider drops the old namespace before backfill; choose the new configuration deliberately.
 
-2. Read status using [`collections_api__get_collection_search_status`](reference/tools/collections_api/get_collection_search_status). Expect `state=ready`; inspect `documents_total`, `documents_indexed` and `error`. Empty folder or section bodies need not produce vectors, so counts alone are not proof of useful retrieval.
+2. Poll status using [`collections_api__get_collection_search_status`](reference/tools/collections_api/get_collection_search_status) until the state leaves `indexing`: expect `state=ready`, or `state=error` naming the cause. Inspect `documents_total`, `documents_indexed` and `error`. Empty folder or section bodies need not produce vectors, so counts alone are not proof of useful retrieval.
 
 ```json
 {"tool": "collections_api__get_collection_search_status", "arguments": {"collection_id": "team-knowledge"}}

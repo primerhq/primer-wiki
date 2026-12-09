@@ -21,7 +21,7 @@ A collection is a named tree of documents, optionally searchable by meaning. Thi
 ## How to
 1. See what exists with `system__list_collections`, or narrow it with `system__find_collections`.
 2. Create the row with `system__create_collection`; it is grep-only until search is on.
-3. Turn search on: an admin registers the providers first, then the search block goes on over `PUT /v1/collections/{collection_id}/search`, which backfills the existing documents inline.
+3. Turn search on: an admin registers the providers first, then the search block goes on over `PUT /v1/collections/{collection_id}/search`, which answers at once with the collection `indexing` and backfills the existing documents in the background.
 4. Read the row back with `system__get_collection`; `state` is `ready` when the backfill finished.
 
 ## Tool calls

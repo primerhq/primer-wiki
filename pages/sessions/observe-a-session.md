@@ -6,7 +6,7 @@ tools: [workspaces__list_workspace_sessions, workspaces__get_workspace_session, 
 related: [sessions/control-a-session, sessions/find-sessions, triggers/waiting-for-events]
 ---
 ## What it is
-Four read-only tools tell you what a session is doing: `workspaces__list_workspace_sessions` lists one workspace's sessions, `workspaces__get_workspace_session` reads one session's lifecycle, `workspaces__read_workspace_session_messages` reads its transcript, and `workspaces__workspace_tap` drains the live events of every session in a workspace.
+Four read-only tools tell you what a session is doing: `workspaces__list_workspace_sessions` lists one workspace's sessions, `workspaces__get_workspace_session` reads one session's lifecycle, `workspaces__read_workspace_session_messages` reads its transcript, and `workspaces__workspace_tap` drains the live events of every session in a workspace. The console's Audit tab (the studio's right panel) shows the session's full log to the operator, raw and unfolded, with a search over it.
 
 ## Concepts
 - **`list_workspace_sessions`** pages through one workspace (`limit` 1 to 200, default 20, and `offset`). The answer is `{items, offset, length, total}`; each item is a session summary with `session_id`, `agent_id`, `status`, `ended_reason`, `last_turn_error`, `parent_session_id` and the times. A graph session's `agent_id` reads `graph:<graph id>`.

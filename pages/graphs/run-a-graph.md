@@ -32,7 +32,7 @@ A graph runs inside a workspace session, in one of two ways. Start a session bou
 `workspaces__create_workspace_session` binds a new session to the graph and starts it with its input.
 
 ```json
-{"tool": "workspaces__create_workspace_session", "arguments": {"workspace_id": "ws-pipelines", "binding": {"kind": "graph", "graph_id": "extract-then-summarise"}, "graph_input": {"text": "Acme opened an office in Berlin."}}}
+{"tool": "workspaces__create_workspace_session", "arguments": {"workspace_id": "ws-pipelines", "binding": {"kind": "graph", "graph_id": "extract-then-summarise"}, "name": "Summarise the Berlin news", "graph_input": {"text": "Acme opened an office in Berlin."}}}
 ```
 
 Reference: [`workspaces__create_workspace_session`](reference/tools/workspaces/create_workspace_session)

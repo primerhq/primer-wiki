@@ -160,7 +160,7 @@ The row starts `pending` and is usable at once. Thread its `id` into the next st
 Bind a session to the graph and pass the question with `workspaces__create_workspace_session`:
 
 ```json
-{"tool": "workspaces__create_workspace_session", "arguments": {"workspace_id": "slo-research", "binding": {"kind": "graph", "graph_id": "research-pipeline"}, "graph_input": {"question": "How did the SLO methodology evolve from 2018 to 2025?"}}}
+{"tool": "workspaces__create_workspace_session", "arguments": {"workspace_id": "slo-research", "binding": {"kind": "graph", "graph_id": "research-pipeline"}, "name": "Research SLO methodology history", "graph_input": {"question": "How did the SLO methodology evolve from 2018 to 2025?"}}}
 ```
 
 Response:

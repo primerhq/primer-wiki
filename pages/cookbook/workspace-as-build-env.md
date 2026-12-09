@@ -71,7 +71,7 @@ Response:
 Bind the agent and start the build with `workspaces__create_workspace_session`:
 
 ```json
-{"tool": "workspaces__create_workspace_session", "arguments": {"workspace_id": "ws-4c81", "binding": {"kind": "agent", "agent_id": "rust-builder"}, "initial_instructions": "repo=https://example.com/my-crate sha=abc123", "autonomous": true, "auto_start": true}}
+{"tool": "workspaces__create_workspace_session", "arguments": {"workspace_id": "ws-4c81", "binding": {"kind": "agent", "agent_id": "rust-builder"}, "name": "Build my-crate", "initial_instructions": "repo=https://example.com/my-crate sha=abc123", "autonomous": true, "auto_start": true}}
 ```
 
 Response:

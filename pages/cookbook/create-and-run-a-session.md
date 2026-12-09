@@ -54,7 +54,7 @@ Response:
 Bind the agent and start its first turn with `workspaces__create_workspace_session`:
 
 ```json
-{"tool": "workspaces__create_workspace_session", "arguments": {"workspace_id": "ws-9f2c", "binding": {"kind": "agent", "agent_id": "report-writer"}, "initial_instructions": "Write a one-page summary of README.md to report.md.", "autonomous": true, "auto_start": true}}
+{"tool": "workspaces__create_workspace_session", "arguments": {"workspace_id": "ws-9f2c", "binding": {"kind": "agent", "agent_id": "report-writer"}, "name": "Summarise README to report.md", "initial_instructions": "Write a one-page summary of README.md to report.md.", "autonomous": true, "auto_start": true}}
 ```
 
 Response:

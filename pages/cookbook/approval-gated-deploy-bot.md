@@ -113,7 +113,7 @@ A call parked past `timeout_seconds` (900 s here) auto-rejects; a park holds no 
 `workspaces__create_workspace_session` binds the agent and starts its first turn.
 
 ```json
-{"tool": "workspaces__create_workspace_session", "arguments": {"workspace_id": "ws-9f2c", "binding": {"kind": "agent", "agent_id": "deploy-bot"}, "initial_instructions": "Deploy the payments service to prod.", "auto_start": true}}
+{"tool": "workspaces__create_workspace_session", "arguments": {"workspace_id": "ws-9f2c", "binding": {"kind": "agent", "agent_id": "deploy-bot"}, "name": "Deploy payments to prod", "initial_instructions": "Deploy the payments service to prod.", "auto_start": true}}
 ```
 
 Response:

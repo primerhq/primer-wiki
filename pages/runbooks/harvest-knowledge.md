@@ -57,7 +57,7 @@ Entry: the person asks for a harvest, now or on a schedule.
 2. **Start the harvest session.** from the person's session, create a session of primer seeded with this runbook at a low priority, and do not wait for it. The on-demand harvest runs in the person's current workspace, and the scheduled one in the trigger's workspace, as the trigger's owner. The runbook opens the session's base prompt verbatim, and `priority` 100 keeps the harvest behind the person's work (0 is for a direct start).
 
 ```json
-{"tool": "workspaces__create_workspace_session", "arguments": {"workspace_id": "the person's current workspace", "binding": {"kind": "agent", "agent_id": "primer"}, "base_runbook": "runbooks/harvest-knowledge", "priority": 100, "auto_start": true, "initial_instructions": "Harvest knowledge from my ended sessions since 2026-12-01 into knowledge-ada."}}
+{"tool": "workspaces__create_workspace_session", "arguments": {"workspace_id": "the person's current workspace", "binding": {"kind": "agent", "agent_id": "primer"}, "name": "Harvest knowledge into knowledge-ada", "base_runbook": "runbooks/harvest-knowledge", "priority": 100, "auto_start": true, "initial_instructions": "Harvest knowledge from my ended sessions since 2026-12-01 into knowledge-ada."}}
 ```
 
 exit: the harvest session is running, this runbook in its base prompt, at `priority` 100.
@@ -197,7 +197,7 @@ The `type` is one of procedure, pitfall, tool-use, workflow, anti-pattern. `evid
 7. **Verify the high-impact items.** an item that changes what primer does with external effect, such as pushing, merging, sending, deleting, does not become active on the harvester's word. Start the verifier, a separate primer session of the same person at `priority` 100, whose instructions name the item's path, its evidence sessions, the harvest session's id, and the duty to send the verdict to that session with `workspaces__message_session` (the verifier sees only the item and its evidence, nothing else of the run). The harvest session waits for the verdict with `system__wait_for_event` on `session.replied` matched to the verifier's session, the wait the [waiting for events](triggers/waiting-for-events) page documents.
 
 ```json
-{"tool": "workspaces__create_workspace_session", "arguments": {"workspace_id": "the person's current workspace", "binding": {"kind": "agent", "agent_id": "primer"}, "priority": 100, "auto_start": true, "initial_instructions": "Verifier pass. The item and its evidence are in items/docs-suite-needs-wiki of knowledge-ada. Send the verdict to session sess-hv9d41 with workspaces__message_session. Verdict only: verified, or rejected with the reason."}}
+{"tool": "workspaces__create_workspace_session", "arguments": {"workspace_id": "the person's current workspace", "binding": {"kind": "agent", "agent_id": "primer"}, "name": "Verify the docs-suite harvest item", "priority": 100, "auto_start": true, "initial_instructions": "Verifier pass. The item and its evidence are in items/docs-suite-needs-wiki of knowledge-ada. Send the verdict to session sess-hv9d41 with workspaces__message_session. Verdict only: verified, or rejected with the reason."}}
 ```
 
 ```json

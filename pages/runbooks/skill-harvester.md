@@ -61,7 +61,7 @@ Entry: a link to the skill is given.
    4. Delegate to a build session - only when 1 found nothing sufficient (3 and 4 are alternatives, not a sequence): `workspaces__create_workspace_session` ([reference](reference/tools/workspaces/create_workspace_session)) in your own workspace. The create seeds the session with the build runbook: the agent binding is `primer`, the `base_runbook` argument is `runbooks/build-platform-objects`, and the precise brief (the capability, the toolset id, the python source) is `initial_instructions`. The arguments are:
 
    ```json
-   {"tool": "workspaces__create_workspace_session", "arguments": {"workspace_id": "<your workspace id>", "binding": {"kind": "agent", "agent_id": "primer"}, "base_runbook": "runbooks/build-platform-objects", "initial_instructions": "<the capability, the toolset id, the python source>", "autonomous": true}}
+   {"tool": "workspaces__create_workspace_session", "arguments": {"workspace_id": "<your workspace id>", "binding": {"kind": "agent", "agent_id": "primer"}, "name": "Harvest the skill", "base_runbook": "runbooks/build-platform-objects", "initial_instructions": "<the capability, the toolset id, the python source>", "autonomous": true}}
    ```
 
    The build session registers the python toolset with `crud__create_python_toolset` ([reference](reference/tools/crud/create_python_toolset)) (or `crud__update_python_toolset_source` ([reference](reference/tools/crud/update_python_toolset_source)) to change the source after) and lists what it wrote with `crud__list_python_tools` ([reference](reference/tools/crud/list_python_tools)); [toolsets/python-toolsets](toolsets/python-toolsets).

@@ -138,7 +138,7 @@ Expected: `{commits: [...]}`, newest first, from the workspace's state-repo hist
 Call `workspaces__create_workspace_session` ([reference](reference/tools/workspaces/create_workspace_session)) with the verified agent binding:
 
 ```json
-{"tool":"workspaces__create_workspace_session","arguments":{"workspace_id":"w7-workspace","binding":{"kind":"agent","agent_id":"primer"},"initial_instructions":"Read notes/welcome.txt and report its contents. Do not write files.","auto_start":true}}
+{"tool":"workspaces__create_workspace_session","arguments":{"workspace_id":"w7-workspace","binding":{"kind":"agent","agent_id":"primer"},"name":"Read notes/welcome.txt","initial_instructions":"Read notes/welcome.txt and report its contents. Do not write files.","auto_start":true}}
 ```
 
 Expected: a created session with an ID. Save that returned ID; `w7-session` below is only a worked example. Read it with `workspaces__get_workspace_session` ([reference](reference/tools/workspaces/get_workspace_session)):

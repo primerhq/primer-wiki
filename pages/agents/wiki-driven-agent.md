@@ -32,7 +32,7 @@ The core kit stays small on purpose: `system__call_tool` is the door to every bu
 Bind the agent and start its first turn with `workspaces__create_workspace_session`, giving it a goal a documented flow covers (a runbook, a configuration flow):
 
 ```json
-{"tool": "workspaces__create_workspace_session", "arguments": {"workspace_id": "ws-9f2c", "binding": {"kind": "agent", "agent_id": "wiki-runner"}, "initial_instructions": "Configure the LLM provider from the wiki runbook. Stop at the approval gate and tell me what it needs.", "autonomous": true, "auto_start": true}}
+{"tool": "workspaces__create_workspace_session", "arguments": {"workspace_id": "ws-9f2c", "binding": {"kind": "agent", "agent_id": "wiki-runner"}, "name": "Configure the LLM provider", "initial_instructions": "Configure the LLM provider from the wiki runbook. Stop at the approval gate and tell me what it needs.", "autonomous": true, "auto_start": true}}
 ```
 
 Thread the session `id` from the answer into the probe.

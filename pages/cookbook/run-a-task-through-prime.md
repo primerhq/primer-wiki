@@ -55,7 +55,7 @@ An id is lowercase letters, digits and hyphens. The workspace is usable at once,
 Start a build session on a brief that stands alone. The session is primer seeded with the build runbook (`base_runbook` `runbooks/build-platform-objects`), started with `workspaces__create_workspace_session`:
 
 ```json
-{"tool": "workspaces__create_workspace_session", "arguments": {"workspace_id": "invoice-parser", "binding": {"kind": "agent", "agent_id": "primer"}, "base_runbook": "runbooks/build-platform-objects", "initial_instructions": "Goal: turn the PDF invoices in inbox/ into invoices.csv. Write the script as parse.py. Done means parse.py runs clean and invoices.csv has one row per PDF.", "autonomous": true, "parent_session_id": "sess-0p3r8a"}}
+{"tool": "workspaces__create_workspace_session", "arguments": {"workspace_id": "invoice-parser", "binding": {"kind": "agent", "agent_id": "primer"}, "name": "Build the invoice parser", "base_runbook": "runbooks/build-platform-objects", "initial_instructions": "Goal: turn the PDF invoices in inbox/ into invoices.csv. Write the script as parse.py. Done means parse.py runs clean and invoices.csv has one row per PDF.", "autonomous": true, "parent_session_id": "sess-0p3r8a"}}
 ```
 
 Response:

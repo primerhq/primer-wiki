@@ -11,6 +11,7 @@ related: [sessions/observe-a-session, graphs/run-a-graph, workspaces/create-and-
 ## Concepts
 - **`workspace_id`** names the workspace the session works in. Starting a session needs `full` access to that workspace for the person behind your run, wherever your session runs; a workspace that person holds no access to answers `not-found`, as an unknown id does, and `read` alone answers `forbidden`.
 - **`binding`** says what runs: `{"kind": "agent", "agent_id": "..."}` or `{"kind": "graph", "graph_id": "..."}`. Either kind takes an optional `profile_id`, a model profile used for this session instead of the agent's own; in a graph session, by every agent node that names no `profile_id` of its own.
+- **`name`** (optional) is a short name for the session: a few words that say its task, never an id. Given, the session is titled with it in the session list; without one, the session takes its title from its first brief.
 - **The brief.** An agent gets `initial_instructions`, its first user message. A graph gets `graph_input`, any JSON; when the graph's begin node has an input schema, `graph_input` is required and is checked against it before the session is created.
 - **`auto_start`** (default `true`) arms the first turn at once, and the answer reads `status` `running`. With `false` the session is created `created` and stays inert: nothing runs it until a message reaches it (`workspaces__steer_workspace_session`) or a person starts it from the console.
 - **`autonomous`** decides how the session ends. Leave it out for an agent session you will keep talking to: after each clean turn it rests (`session_state` `parked`) and waits for the next message. Set `autonomous: true` when the session should end when its agent finishes, so `session.ended` fires and a poll for `ended` works. A graph session ends after its run without it.
@@ -32,7 +33,7 @@ The workspace slot list (`workspaces__list_workspace_sessions`) can show a runni
 2. Make sure the agent or graph exists (`system__get_agent`, `system__get_graph`); a missing one is refused.
 3. Write the brief: the goal, the inputs, where to put the result, and when to stop. The session sees only what you write here and what is in the workspace.
 4. Decide `autonomous`: `true` for a one-shot job you will wait on, left out for a session you will keep steering.
-5. Call `workspaces__create_workspace_session` and keep the returned `id`.
+5. Call `workspaces__create_workspace_session` with a short `name` that says the task (a few words, never an id) and keep the returned `id`.
 6. Wait for the result. Inside a session, wait for `session.ended` with `system__wait_for_event` (below, and [waiting for events](triggers/waiting-for-events)); this works only for an autonomous session. Outside a session, poll `workspaces__get_workspace_session` until `status` is `ended`. For an interactive session, poll the transcript instead ([observe a session](sessions/observe-a-session)).
 7. Read the result from the transcript or from the file the brief named.
 
@@ -41,7 +42,7 @@ The workspace slot list (`workspaces__list_workspace_sessions`) can show a runni
 Start the agent on a one-shot brief; `autonomous: true` makes the session end after its turn.
 
 ```json
-{"tool": "workspaces__create_workspace_session", "arguments": {"workspace_id": "ws-docs", "binding": {"kind": "agent", "agent_id": "code-reviewer"}, "initial_instructions": "Review src/parser.py for error handling. Write your findings to reports/parser-review.md, then stop.", "autonomous": true}}
+{"tool": "workspaces__create_workspace_session", "arguments": {"workspace_id": "ws-docs", "binding": {"kind": "agent", "agent_id": "code-reviewer"}, "name": "Review parser.py error handling", "initial_instructions": "Review src/parser.py for error handling. Write your findings to reports/parser-review.md, then stop.", "autonomous": true}}
 ```
 
 Reference: [`workspaces__create_workspace_session`](reference/tools/workspaces/create_workspace_session)
@@ -50,14 +51,14 @@ Reference: [`workspaces__create_workspace_session`](reference/tools/workspaces/c
 Run a graph on a structured input; the graph session ends when the run ends.
 
 ```json
-{"tool": "workspaces__create_workspace_session", "arguments": {"workspace_id": "ws-docs", "binding": {"kind": "graph", "graph_id": "incident-pipeline"}, "graph_input": {"ticket": "INC-1042"}}}
+{"tool": "workspaces__create_workspace_session", "arguments": {"workspace_id": "ws-docs", "binding": {"kind": "graph", "graph_id": "incident-pipeline"}, "name": "Work incident INC-1042", "graph_input": {"ticket": "INC-1042"}}}
 ```
 
 ### Create a session without running it
 `auto_start: false` creates the session and leaves it inert until a message reaches it.
 
 ```json
-{"tool": "workspaces__create_workspace_session", "arguments": {"workspace_id": "ws-docs", "binding": {"kind": "agent", "agent_id": "code-reviewer"}, "initial_instructions": "Wait for the go-ahead before you start.", "auto_start": false}}
+{"tool": "workspaces__create_workspace_session", "arguments": {"workspace_id": "ws-docs", "binding": {"kind": "agent", "agent_id": "code-reviewer"}, "name": "Wait for the go-ahead", "initial_instructions": "Wait for the go-ahead before you start.", "auto_start": false}}
 ```
 
 ### Wait for the session to end

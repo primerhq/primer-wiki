@@ -70,7 +70,7 @@ The row starts `pending` and is usable at once; the health probe turns it `runni
 Bind the graph and start its run with `workspaces__create_workspace_session`:
 
 ```json
-{"tool": "workspaces__create_workspace_session", "arguments": {"workspace_id": "ws-9f2c", "binding": {"kind": "graph", "graph_id": "summarise-ticket"}, "graph_input": {"ticket": "INC-42"}}}
+{"tool": "workspaces__create_workspace_session", "arguments": {"workspace_id": "ws-9f2c", "binding": {"kind": "graph", "graph_id": "summarise-ticket"}, "name": "Summarise ticket INC-42", "graph_input": {"ticket": "INC-42"}}}
 ```
 
 Response:

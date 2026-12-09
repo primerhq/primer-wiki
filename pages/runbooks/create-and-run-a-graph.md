@@ -135,7 +135,7 @@ Prompts, descriptions and templates are withheld from the default graph preview;
 5. Start an autonomous graph-bound workspace session through [`workspaces__create_workspace_session`](reference/tools/workspaces/create_workspace_session). Pass the Begin contract's string value as `graph_input`; `initial_instructions` is not a replacement for an explicit input. The graph uses each node agent's usable default profile unless a binding/node override selects another usable profile.
 
 ```json
-{"tool": "workspaces__create_workspace_session", "arguments": {"workspace_id": "ws-example", "binding": {"kind": "graph", "graph_id": "w7-graph"}, "graph_input": "Give one concrete check for a safe release.", "auto_start": true, "autonomous": true}}
+{"tool": "workspaces__create_workspace_session", "arguments": {"workspace_id": "ws-example", "binding": {"kind": "graph", "graph_id": "w7-graph"}, "name": "Run the w7 release-check graph", "graph_input": "Give one concrete check for a safe release.", "auto_start": true, "autonomous": true}}
 ```
 
 6. Carry the returned session id into [`workspaces__get_workspace_session`](reference/tools/workspaces/get_workspace_session) and [`workspaces__read_workspace_session_messages`](reference/tools/workspaces/read_workspace_session_messages). The worked `sess-example` is used only as that returned id. Poll with a deadline and read the durable terminal state and End output; a `running` response alone proves neither work nor success. A yielded approval or question needs the human response, not a second invocation.

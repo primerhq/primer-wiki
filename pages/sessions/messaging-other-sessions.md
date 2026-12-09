@@ -6,7 +6,7 @@ tools: [workspaces__list_my_sessions, workspaces__message_session]
 related: [sessions/control-a-session, sessions/find-sessions, triggers/waiting-for-events]
 ---
 ## What it is
-`workspaces__list_my_sessions` lists the sessions of your own workspace, and `workspaces__message_session` sends one of them a message. An idle session starts its next turn with the message; a busy one reads it at its next turn boundary. Both tools work only inside a workspace session: called from anywhere else they answer `unsupported-surface`.
+`workspaces__list_my_sessions` lists the sessions of your own workspace, and `workspaces__message_session` sends one of them a message. An idle session starts its next turn with the message; a busy one reaches the running turn after its current tool call. Both tools work only inside a workspace session: called from anywhere else they answer `unsupported-surface`.
 
 ## Concepts
 - **Who you can reach.** You can message a session in any workspace the person behind your run holds `full` access to, wherever your session runs. `list_my_sessions` lists only your own workspace: find a target elsewhere with `workspaces__find_sessions` ([find sessions](sessions/find-sessions)). A session in a workspace that person holds no access to answers `not-found`, exactly as an unknown id.
@@ -17,7 +17,7 @@ related: [sessions/control-a-session, sessions/find-sessions, triggers/waiting-f
 |---|---|---|
 | idle (created, or resting after a turn) | starts its next turn with the message | `woken` |
 | ended, and it can reopen | reopens with a divider, then a new turn | `woken` |
-| in a turn | queued, read at its next turn boundary | `queued` |
+| in a turn | queued; the running turn reads it after its current tool call, at its next round boundary | `queued` |
 | idle with older messages queued | queued behind them, one per turn boundary | `queued` |
 | parked on `ask_user` or an approval | queued; the park keeps waiting, and the message is never the answer | `queued` |
 | parked on `wait_for_event` | queued; a wait on `session.messaged` that matches ends now | `queued` |

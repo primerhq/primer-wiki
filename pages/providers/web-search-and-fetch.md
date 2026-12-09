@@ -3,11 +3,11 @@ title: "Web search and fetch settings"
 summary: "Admin: which provider answers web searches and which fetcher reads pages. Agents use the web tools."
 audience: admin
 order: 7
-tools: [system__get_web_search_active_config, system__set_web_search_active_config, system__get_web_fetch_active_config, system__set_web_fetch_active_config]
+tools: [system__get_web_search_active_config, system__set_web_search_active_config, system__get_web_fetch_active_config, system__set_web_fetch_active_config, system__get_egress_policy, system__set_egress_policy]
 related: [web/search-and-fetch, not-agent-callable]
 ---
 ## What it is
-Web search and web fetch each route through one active setting per deployment. The setting names one provider (`single` mode) or an ordered list tried in turn (`aggregated` mode). This page is the admin side of that: the four tools that read and change the two settings. Agents use the web tools themselves, at [web search and fetch](web/search-and-fetch). Every tool on this page needs an admin.
+Web search and web fetch each route through one active setting per deployment. The setting names one provider (`single` mode) or an ordered list tried in turn (`aggregated` mode). This page is the admin side of that: the four tools that read and change the two settings, and the egress allowlist setting (the internal addresses the web tools may reach). Agents use the web tools themselves, at [web search and fetch](web/search-and-fetch). Every tool on this page needs an admin.
 
 ## Concepts
 - The stored `config` is `{"mode": "single", "provider_id": "<id>"}` or `{"mode": "aggregated", "provider_ids": ["<id>", ...]}`, tried in that order. A repeated id is kept once.
@@ -18,6 +18,9 @@ Web search and web fetch each route through one active setting per deployment. T
 - The `get_` tools also return the provider ids a `set_` may name, up to 200 by id.
 - The rows `DuckDuckGo` (search) and `local` (fetch) are seeded at bootstrap: a create with either id is a 409, and its delete is a 403. A row the active config names cannot be deleted at all (409): change the active config first.
 - A new choice takes effect in every server process within 5 seconds: each process caches the setting for up to 5 seconds, and the `set_` tools do not clear that cache.
+- The egress allowlist setting stores the internal addresses the agent web tools (`http_request`, `web_fetch`'s local adapter, `download`) may reach, beside the env baseline (`AppConfig.egress_allow`, `PRIMER_EGRESS_ALLOW`), which the setting does not change. Each entry is a CIDR, a single IP or an exact host name; the effective allowlist is the union of both.
+- The floor refuses a stored entry that covers `169.254.0.0/16` or `fe80::/10` (their IPv4-mapped forms included) or the names `metadata.google.internal` and `metadata`; loopback is not under the floor. The env baseline keeps its behaviour.
+- A new egress choice takes effect in every server process within 5 seconds: each process refreshes the setting every 5 seconds; the REST PUT applies it in its own process at once, and a `set_` tool call waits for that refresh like everywhere else.
 - A provider key with surrounding whitespace, a control character or a non-ASCII character (typically a pasted trailing newline) is refused before any request: the tool answers `web-search not available: <provider> api_key has surrounding whitespace or a control/non-ASCII character; re-enter it` (or the same under `web-fetch not available`). The fix is to re-enter the key, not to retry; an `aggregated` setting may still succeed through its next provider.
 
 ## How to
@@ -68,6 +71,24 @@ Reference: [`system__get_web_fetch_active_config`](reference/tools/system/get_we
 
 Reference: [`system__set_web_fetch_active_config`](reference/tools/system/set_web_fetch_active_config)
 
+### Get the egress allowlist setting
+`system__get_egress_policy` reads the stored egress allowlist (the internal targets the web tools may reach, beside the env baseline; empty until a set stores one). Needs an admin.
+
+```json
+{"tool": "system__get_egress_policy", "arguments": {}}
+```
+
+Reference: [`system__get_egress_policy`](reference/tools/system/get_egress_policy)
+
+### Set the egress allowlist setting
+`system__set_egress_policy` replaces the whole stored list. A floor entry (one covering `169.254.0.0/16` or `fe80::/10`, its IPv4-mapped forms included, or a metadata host name) or an unparseable entry is a `validation-error` that names it, and nothing is stored.
+
+```json
+{"tool": "system__set_egress_policy", "arguments": {"allow": ["100.64.0.0/10", "registry.internal"]}}
+```
+
+Reference: [`system__set_egress_policy`](reference/tools/system/set_egress_policy)
+
 ## Gotchas
 - Every tool on this page needs an admin; a run below the floor is a `forbidden`.
 - A choice is live only after the 5 second cache: a search or fetch in those seconds may still go to the old provider.
@@ -75,6 +96,7 @@ Reference: [`system__set_web_fetch_active_config`](reference/tools/system/set_we
 - A provider row the active config names cannot be deleted (409 `cascade_blocked`); the reserved rows `DuckDuckGo` and `local` cannot be created (409) or deleted (403).
 - A bad key is refused before any request, and retrying does not help: re-enter the key. The refusal names no part of the key.
 - `type=unavailable` from a `get_` means the setting row is missing: the server creates it at startup, so check the server logs.
+- A floor entry in the egress allowlist (metadata range `169.254.0.0/16`, IPv6 link-local `fe80::/10`, their IPv4-mapped forms, or the names `metadata.google.internal` / `metadata`) is refused with a `validation-error` naming it; `0.0.0.0/0` and `::/0` are refused too, and loopback is the one private range an admin may allow.
 
 ## Additional operation reference
 
@@ -92,6 +114,8 @@ The following operations belong to this feature family. The role shown is the mi
 | [`web_fetch_providers__get`](reference/tools/web_fetch_providers/get) | Get WebFetchProvider by id. | user |
 | [`web_fetch_providers__list`](reference/tools/web_fetch_providers/list) | List WebFetchProvider. | user |
 | [`web_fetch_providers__update`](reference/tools/web_fetch_providers/update) | Replace WebFetchProvider. | admin |
+| [`egress__get_policy`](reference/tools/egress/get_policy) | Read the egress allowlist setting. | admin |
+| [`egress__put_policy`](reference/tools/egress/put_policy) | Replace the egress allowlist setting. | admin |
 | [`web_search__get_active_config`](reference/tools/web_search/get_active_config) | Read the singleton active web search config. | user |
 | [`web_search__list_provider_types`](reference/tools/web_search/list_provider_types) | Provider-type metadata for the UI form. Returns the field shape the operator needs to fill in per provider type. | user |
 | [`web_search__put_active_config`](reference/tools/web_search/put_active_config) | Replace the singleton active web search config. | admin |

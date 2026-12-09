@@ -18,6 +18,7 @@ Four of the set are standing instructions for a session primer starts with them.
 | [runbooks/configure-provider](runbooks/configure-provider) | configure a provider (LLM provider row, model check, model profile, bind) |
 | [runbooks/configure-internal-collections](runbooks/configure-internal-collections) | enable the internal collections subsystem (the platform's own wiki store: model choice, config write, bootstrap, verify) |
 | [runbooks/change-search-engine](runbooks/change-search-engine) | change the semantic search engine (the vector store provider) |
+| [runbooks/web-fetch-refused-a-private-address](runbooks/web-fetch-refused-a-private-address) | allow the egress target an agent web tool refused on a private address (the corporate proxy range), and what the floor will not allow |
 | [runbooks/moderate-a-request](runbooks/moderate-a-request) | Primer's moderator flow: create a separate workspace and launch the agents and sessions in it, planning the request in a primer session seeded with runbooks/plan-a-large-task |
 | [runbooks/workspace-status](runbooks/workspace-status) | Primer's bookkeeper flow: status across all visible workspaces and sessions, with the park reasons |
 | [runbooks/build-platform-objects](runbooks/build-platform-objects) | standing instructions for a seeded build session: construct or edit agents, graphs, triggers and python toolsets, and return what was built, by id |

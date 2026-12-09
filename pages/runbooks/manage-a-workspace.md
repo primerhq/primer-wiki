@@ -47,7 +47,7 @@ Expected: the template's provider and recipe. Do not invent a provider ID or cop
 {"tool":"system__list_model_profile_choices","arguments":{"limit":200}}
 ```
 
-Expected: an agent the caller may use, with `model.profile_id` naming a usable profile choice. Page the choices if necessary. Session creation binds an existing agent; it does not take a model profile argument. If the agent/profile is missing, stop before creating anything; [agents/](agents) explains the binding and [runbooks/configure-provider](runbooks/configure-provider) is the admin configuration path. These reads alone do not prove the model endpoint is reachable; the session result verifies execution.
+Expected: an agent the caller may use, with `model.profile_id` naming a usable profile choice. Page the choices if necessary. Session creation binds an existing agent, and the agent binding may additionally carry a `profile_id` to run the session on another model; the profile must be one the person may use, and an unknown or unusable profile is refused as not-found before anything is created. If the agent/profile is missing, stop before creating anything; [agents/](agents) explains the binding and [runbooks/configure-provider](runbooks/configure-provider) is the admin configuration path. These reads alone do not prove the model endpoint is reachable; the session result verifies execution.
 
 3. List the visible workspaces with `workspaces__list_workspaces` ([reference](reference/tools/workspaces/list_workspaces)):
 

@@ -51,6 +51,7 @@ Reference: [`system__switch_binding`](reference/tools/system/switch_binding).
 - If applying a queued switch times out or the row changed under the write, the switch stays queued for the next checkpoint; it is not dropped and not retried in the same instant.
 - The handoff prompt is a reason, not a message. The incoming agent sees the history, not the prompt as an instruction to act on now.
 - A graph handoff and a profile change are `switch_binding` only; `switch_to_agent` names agents.
+- An unknown or unusable `profile_id` is refused as not-found before the switch is queued, the same way the create-time model check refuses one, so nothing is written and the queue never carries a profile the person cannot run on.
 - The switch does not start anything. The new binding runs from the next input; a session that receives none sits idle under the new agent.
 - The marker is structural. It is neither a user input nor a terminal, so the session's pairing count is untouched and the switch shows in the log as the agent marker between the two bindings.
 

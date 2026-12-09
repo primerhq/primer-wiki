@@ -14,6 +14,7 @@ The following operations belong to this feature family. The role shown is the mi
 |---|---|---|
 | [`graphs__find`](reference/tools/graphs/find) | Find Graph with predicate. | user |
 | [`graphs__get_access`](reference/tools/graphs/get_access) | Who Graph is shared with. | user |
+| [`graphs__get_graph_node_messages`](reference/tools/graphs/get_graph_node_messages) | Read a single node's model-facing thread within a graph run. | user |
 | [`graphs__get_graph_node_turn_log`](reference/tools/graphs/get_graph_node_turn_log) | Read a single node's turn log within a graph run. | user |
 | [`graphs__get_graph_run_node_states`](reference/tools/graphs/get_graph_run_node_states) | Per-node runtime status snapshot for a graph run. | user |
 | [`graphs__get_graph_run_turn_log`](reference/tools/graphs/get_graph_run_turn_log) | Read graph-level turn log (superstep events). | user |

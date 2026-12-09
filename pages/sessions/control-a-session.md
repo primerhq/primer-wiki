@@ -9,7 +9,7 @@ related: [sessions/messaging-other-sessions, human-in-the-loop/ask-user, approva
 Steer a session, stop its turn, cancel it, restart it, or pause and resume it. While it waits on a tool or an event you can also edit its scheduling priority.
 
 ## Concepts
-- **Steer** (`workspaces__steer_workspace_session`) gives the session a new instruction. An idle or ended session starts its next turn with it (`delivery: "woken"`); a busy, parked or paused one reads it at its next turn boundary (`delivery: "queued"`). The answer is the session row plus `delivery`. A steer never answers a question the session asked a person, and it does not lift a pause.
+- **Steer** (`workspaces__steer_workspace_session`) gives the session a new instruction. An idle or ended session starts its next turn with it (`delivery: "woken"`); a busy one reaches the running turn after its current tool call, a parked or paused one reads it at the next turn boundary (both `delivery: "queued"`). The answer is the session row plus `delivery`. A steer never answers a question the session asked a person, and it does not lift a pause.
 - **Stop** (`workspaces__interrupt_workspace_session`) ends the running turn and keeps the session: it lands `waiting` with its history (`paused` when a pause is pending, `pause_requested: true`), and the next message continues it. The answer is the session row; read `interrupt_requested`: `true` means a Stop was recorded, `false` means nothing was running and nothing was recorded.
 - **Cancel** (`workspaces__cancel_workspace_session`) ends the session for good: `status` `ended`, `ended_reason` `cancelled`. A created, waiting or paused session ends at once; a running one is preempted at its next safe point; a parked one ends at its next claim, no answer needed. Cancel is the way out of a parked session.
 - **Restart** (`workspaces__restart_workspace_session`) reopens an ended session in place, with an "invocation N" divider in the same transcript, and starts a turn with `input`. It refuses a session that has not ended (`conflict`). A session that rests after a failed model call (`waiting` with `last_turn_error`) is not ended: steer it instead.
@@ -27,7 +27,7 @@ Steer a session, stop its turn, cancel it, restart it, or pause and resume it. W
 
 ## Tool calls
 ### Steer
-Add an instruction; the session reads it now or at its next turn boundary.
+Add an instruction; a running turn reads it after its current tool call, the others at their next boundary.
 
 ```json
 {"tool": "workspaces__steer_workspace_session", "arguments": {"workspace_id": "ws-docs", "session_id": "sess-3f9a1c8d2b7e", "instruction": "Focus on the failing test first."}}
@@ -102,6 +102,7 @@ Any integer from 0 to 1,000,000 is available; lower numbers run first among elig
 - A session may stop itself. An autonomous session that does rests `waiting` until something wakes it; a parent waiting for it to end waits on.
 - The model does not see the partial text of the round you stopped; the completed rounds stay in its history.
 - Steering a session parked on `system__ask_user` or an approval queues the instruction; the park still waits for a person ([ask the user](human-in-the-loop/ask-user), [approval policies](approvals/policies)).
+- A steer after the turn's last round, or from anyone but the turn's person, waits for the next turn.
 - An ended session that cannot reopen (`force_deleted`, or a workspace that is gone) refuses a steer and a restart with `conflict`.
 
 ## Related

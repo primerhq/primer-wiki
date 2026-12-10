@@ -36,7 +36,7 @@ Create or edit an agent with a usable model profile, explicit tool grants and bo
 {"tool": "system__list_agents", "arguments": {"limit": 20}}
 ```
 
-- Decide the prompt, caps and exact scoped tool grants. The example grants only `system__wiki_read`, not the whole toolset. A grant does not confer access to unreadable toolsets or unusable profiles. Check each proposed tool with [`system__describe_tool`](reference/tools/system/describe_tool); use [tools and grants](agents/tools-and-grants) to select the narrow surface.
+- Decide the prompt, caps and exact scoped tool grants. `max_tool_turns` defaults to unbounded (`null`); name a value when the agent should be bounded, and `null` in the body means unbounded. The example grants only `system__wiki_read`, not the whole toolset. A grant does not confer access to unreadable toolsets or unusable profiles. Check each proposed tool with [`system__describe_tool`](reference/tools/system/describe_tool); use [tools and grants](agents/tools-and-grants) to select the narrow surface.
 
 ```json
 {"tool": "system__describe_tool", "arguments": {"toolset_id": "system", "tool_name": "wiki_read"}}

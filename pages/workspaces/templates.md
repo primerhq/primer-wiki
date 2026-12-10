@@ -19,6 +19,7 @@ A workspace template (`WorkspaceTemplate`) is a reusable recipe: which provider 
 - A `url` source is fetched by the platform at create. A private, loopback, link-local or metadata address is refused, on every redirect too, unless the operator allowed private sources. The whole fetch must finish within 60 seconds, and a `sha256` that does not match fails the create. A `user:password@` in the URL is sent as Basic auth and is masked on every read.
 - `init_commands` run once, after the files land. A command that fails fails the create.
 - The admin-only settings:
+  - the local backend's `privileged` flag (a template that holds it runs its commands unwrapped with the host's full access: [what a workspace is](workspaces/what-a-workspace-is));
   - container `backend.extra_mounts` (host bind mounts);
   - Kubernetes `extra_volumes`, `extra_volume_mounts`, `pod_overrides`, `container_security_context_overrides`, `service_account_name` and `tolerations`;
   - a `gpu.resource_name` other than `nvidia.com/gpu`;

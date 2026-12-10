@@ -1,6 +1,7 @@
 ---
 title: Harvest memories
 summary: "The harvest of what primer learns about a person: the run over their sessions, the items of memories-<username> with evidence, the store kept lean, and its use."
+audience: user
 tools: [workspaces__create_workspace_session, workspaces__find_sessions, trigger__create_subscription, workspaces__get_workspace_session, workspaces__read_workspace_session_messages, sessions__get_session_turn_log, graphs__get_graph_run_turn_log, tool_approval_policies__list_tool_approval_records, diagnostics__logs, system__list_collections, system__create_collection, system__put_document, system__get_document_content, system__find_documents, system__search_collection, system__wait_for_event, workspaces__message_session]
 related: [purpose-map, runbooks/conventions, knowledge/collections, runbooks/wire-a-trigger, runbooks/harvest-knowledge]
 runbook:
@@ -92,7 +93,7 @@ The sources, with their tools and what each gives. A harvest reads only what its
 ```
 
 On the first harvest the document is missing, and the scope's start is the watermark (the since-date, or the oldest session the run may read). exit: the watermark is read.
-2. **Ensure the collection.** `memories-<username>` is private and created on the first harvest. List the collections, and create it only when it is missing (a create that answers `type=conflict` already exists).
+2. **Ensure the collection.** `memories-<username>` is always private, with no question (the memory harvest keeps its collection private whatever the knowledge collection's visibility is), and is created on the first harvest. List the collections, and create it only when it is missing (a create that answers `type=conflict` already exists).
 
 ```json
 {"tool": "system__list_collections", "arguments": {"limit": 200}}
@@ -135,6 +136,8 @@ Skip the sessions the watermark lists. exit: the list of sessions to read, each 
 ```json
 {"tool": "tool_approval_policies__list_tool_approval_records", "arguments": {"session_id": "sess-9a31", "status": "all"}}
 ```
+
+> Admin only: a run below admin gets `forbidden` on these calls; ask an admin.
 
 ```json
 {"tool": "diagnostics__logs", "arguments": {"session_id": "sess-9a31", "min_level": "ERROR", "limit": 50}}

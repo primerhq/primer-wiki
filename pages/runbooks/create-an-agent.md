@@ -1,21 +1,21 @@
 ---
 title: Create or edit an agent
 summary: Choose a usable profile, approve the full agent write, reread the owned definition and prove it answers.
-tools: [system__create_agent, system__update_agent, system__delete_agent, system__get_agent, system__find_agents, system__list_agents, system__invoke_agent, system__list_model_profile_choices, system__describe_tool, crud__create_agent, crud__update_agent]
+tools: [system__create_agent, system__update_agent, system__delete_agent, system__get_agent, system__find_agents, system__list_agents, system__invoke_agent, system__list_model_profile_choices, system__describe_tool, crud__create_agent, crud__update_agent, web__web_search, workspaces__write_workspace_file, workspaces__create_workspace_session]
 related: [agents/create-and-edit, agents/tools-and-grants, agents/invoke-an-agent, runbooks/create-and-run-a-graph]
 runbook:
   kind: procedure
-  does: "Create or edit an agent: a usable model profile, explicit tool grants and bounded instructions - and prove it answers."
+  does: "Create or edit an agent: a usable profile, explicit tool grants and bounded instructions - prove it answers, then evaluate it against the benchmarks"
   inputs:
     - "a usable model profile choice"
     - "the agent id, prompt and caps"
     - "the exact scoped tool grants"
   outputs:
-    - "the agent row read back with its stated definition, and an invocation proving it answers"
+    - "the agent row read back with its stated definition, an invocation proving it answers, and the evaluation score against the threshold the plan set"
 ---
 ## Goal
 
-Create or edit an agent with a usable model profile, explicit tool grants and bounded instructions, then invoke it and verify the answer.
+Create or edit an agent with a usable model profile, explicit tool grants and bounded instructions, then invoke it and verify the answer, and evaluate it against the benchmarks for its kind of work.
 
 ## Preconditions
 
@@ -53,6 +53,7 @@ Create or edit an agent with a usable model profile, explicit tool grants and bo
 | `system__delete_agent` | required | a person allowed by the live approver rule | the target id |
 | `crud__create_agent` | required | a person allowed by the live approver rule | id, model, caps, tools and execution flags; update also names the target id |
 | `crud__update_agent` | required | a person allowed by the live approver rule | id, model, caps, tools and execution flags; update also names the target id |
+| `workspaces__create_workspace_session` | none | - | the session's binding, name and instructions |
 
 The default preview withholds prompt text and description. A permitted approver can inspect the complete pending call before deciding. All other tools on this page ship ungated.
 
@@ -84,6 +85,12 @@ The default preview withholds prompt text and description. A permitted approver 
 
 ```json
 {"tool": "system__describe_tool", "arguments": {"toolset_id": "crud", "tool_name": "update_agent"}}
+```
+
+[`system__describe_tool`](reference/tools/system/describe_tool) reads the live gate for the evaluation's session create, [`workspaces__create_workspace_session`](reference/tools/workspaces/create_workspace_session) (it ships ungated, and the read proves it stayed that way on this install):
+
+```json
+{"tool": "system__describe_tool", "arguments": {"toolset_id": "workspaces", "tool_name": "create_workspace_session"}}
 ```
 
 ## Steps
@@ -122,7 +129,21 @@ The default preview withholds prompt text and description. A permitted approver 
 {"tool": "system__invoke_agent", "arguments": {"agent_id": "w7-agent", "prompt": "Give one concrete check for a safe release."}}
 ```
 
-6. Only for an explicitly disposable definition, after removing graph, active-session and subscription references, use [`system__delete_agent`](reference/tools/system/delete_agent). Deletion is destructive and separately gated. Keep the agent if another workflow, including [the graph runbook](runbooks/create-and-run-a-graph), needs it.
+6. Evaluate it against the benchmarks. The invocation proves the agent answers; the evaluation proves it answers its kind of work. Find the leading benchmarks and evaluations for the agent's kind of work (a review agent, a coding agent, a triage agent) with `web__web_search` ([reference](reference/tools/web/web_search)); build an evaluation set with its pass criteria as a file in a workspace the agent's session may read (one case per benchmark task the plan named, each with its input and the criterion that marks it a pass, and the threshold the plan set) with `workspaces__write_workspace_file` ([reference](reference/tools/workspaces/write_workspace_file)); run the agent on it through a session of the agent, the evaluation file as its brief (`workspaces__create_workspace_session` ([reference](reference/tools/workspaces/create_workspace_session))); and score the session's per-case report against the criteria. When it does not pass the threshold, revise the agent - its prompt, tools or model (`system__update_agent`, the gated call, parked until approved) - and repeat the run until it passes.
+
+```json
+{"tool": "web__web_search", "arguments": {"query": "evaluation benchmark for a release-notes review agent", "count": 5}}
+```
+
+```json
+{"tool": "workspaces__write_workspace_file", "arguments": {"workspace_id": "the workspace for the evaluation", "path": "evaluation/w7-agent-eval.md", "content": "case 1: input 'is this release blocked?' - pass when the answer names the failing check and the fix\ncase 2: input 'what regressed in 1.4?' - pass when the answer names the commit and the behavior\nthreshold the plan set: 2 of 2 cases pass"}}
+```
+
+```json
+{"tool": "workspaces__create_workspace_session", "arguments": {"workspace_id": "the workspace for the evaluation", "binding": {"kind": "agent", "agent_id": "w7-agent"}, "name": "Evaluation run 1", "initial_instructions": "Read evaluation/w7-agent-eval.md. For each case: complete it, then report the case, your answer, and whether it meets its pass criterion. End with the score against the stated threshold."}}
+```
+
+7. Only for an explicitly disposable definition, after removing graph, active-session and subscription references, use [`system__delete_agent`](reference/tools/system/delete_agent). Deletion is destructive and separately gated. Keep the agent if another workflow, including [the graph runbook](runbooks/create-and-run-a-graph), needs it.
 
 ```json
 {"tool": "system__delete_agent", "arguments": {"id": "w7-agent"}}
@@ -136,7 +157,7 @@ Reread [`system__get_agent`](reference/tools/system/get_agent) after approval of
 {"tool": "system__get_agent", "arguments": {"id": "w7-agent"}}
 ```
 
-The invocation must return a real answer for the supplied prompt. A subagent shares no conversation history; include the full brief in `prompt`. If the optional cleanup ran, [`system__find_agents`](reference/tools/system/find_agents) must return no matching visible row instead of attempting another get as a success check.
+The invocation must return a real answer for the supplied prompt. A subagent shares no conversation history; include the full brief in `prompt`. The evaluation run must pass the threshold the plan set, or the caller accepts the scored report that falls below it: the session's per-case report, read back, against the criteria in the evaluation file. If the optional cleanup ran, [`system__find_agents`](reference/tools/system/find_agents) must return no matching visible row instead of attempting another get as a success check.
 
 ```json
 {"tool": "system__find_agents", "arguments": {"predicate": {"kind": "predicate", "left": {"kind": "field", "name": "id"}, "op": "=", "right": {"kind": "value", "value": "w7-agent"}}, "limit": 20}}

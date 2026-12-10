@@ -46,6 +46,11 @@ The two kit tools divide the reading work:
 - You want to know what exists on this install (an agent id, a collection, a profile): read the live map under [this-install](this-install) - `system__wiki_read` with a path prefix, or `system__wiki_search` with `path_prefix: "this-install"`.
 - You want to know how to call a tool: the generated page under [reference/tools](reference/tools) is the tool's own schema, and `system__describe_tool` is the live answer.
 
+Two markers say what needs an admin:
+
+- a page's frontmatter `audience` is `user` or `admin` (the default is `user`): a page with `audience: admin` (the provider and search-engine flows, the egress allowlist) needs an admin to run; the rest of the wiki is for everyone.
+- a step, section or table that only an admin may carry out inside a user-run page opens with the line `> Admin only: a run below admin gets forbidden on these calls; ask an admin.` A run that is not an admin names the configuration or the step, says it needs an admin, and carries on with the rest.
+
 ## How to
 1. Read [start-here](start-here) once; the other start-here pages are the contract for calling tools.
 2. For a feature, open its section page from the table above; for a tool, open its reference page before you call it.

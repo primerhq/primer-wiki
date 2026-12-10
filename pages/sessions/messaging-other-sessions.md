@@ -3,7 +3,7 @@ title: "Messaging other sessions"
 summary: "List the sessions in your workspace and send one a message that steers it or starts its next turn."
 order: 5
 tools: [workspaces__list_my_sessions, workspaces__message_session]
-related: [sessions/control-a-session, sessions/find-sessions, triggers/waiting-for-events]
+related: [sessions/control-a-session, sessions/find-sessions, sessions/start-a-session, triggers/waiting-for-events]
 ---
 ## What it is
 `workspaces__list_my_sessions` lists the sessions of your own workspace, and `workspaces__message_session` sends one of them a message. An idle session starts its next turn with the message; a busy one reaches the running turn after its current tool call. Both tools work only inside a workspace session: called from anywhere else they answer `unsupported-surface`.
@@ -25,6 +25,7 @@ related: [sessions/control-a-session, sessions/find-sessions, triggers/waiting-f
 | a graph session | as above by state; the graph re-runs, and your raw text is recorded in its transcript but never read by the graph | as above |
 
 - **Attribution.** An agent target sees a user message that starts with `[from session <your id> (agent <your agent id>)]` (a graph sender writes `(graph <graph id>)`). A graph target gets the raw text, with no prefix. The transcript record carries `payload.peer`: the sender's session, workspace, agent or graph, and the hop count.
+- **A `report_back` report.** A session started with `report_back: true` reports its own end as a message from the child session ([start a session](sessions/start-a-session)): the platform sends it from the child on the child's `session.ended`, with the same delivery by your state as a `message_session` call (you start your next turn with it, a busy session reads it at its next turn boundary, a paused one keeps it queued), and at most once per child. On the target it reads as an ordinary message from another session - the same `[from session <id> ...]` prefix and the same `session.messaged` event - sent by the platform, not by a tool call.
 - **`mode`.** `auto` (the default) delivers by the target's state, as in the table. `if_idle` sends only when the target would start a turn now, and is refused with `conflict` when it is in a turn, waits on something (`parked_on` is set) or is paused.
 - **The answer** is `{message_id, session_id, workspace_id, delivery, hops, target_state, target_parked_on, restarts_graph, note}`. The `note` says in words what became of the message.
 - **Access level.** `read` on the target's workspace is not enough: a message needs `full`, and a lower level is refused with `forbidden`. The turn your message starts runs as the person behind your run, not as the target's creator.

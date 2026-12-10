@@ -3,7 +3,7 @@ title: "Start a session"
 summary: "Start an agent or graph in a workspace with a brief, and decide whether it runs at once."
 order: 2
 tools: [workspaces__create_workspace_session]
-related: [sessions/observe-a-session, graphs/run-a-graph, workspaces/create-and-delete]
+related: [sessions/observe-a-session, sessions/messaging-other-sessions, graphs/run-a-graph, workspaces/create-and-delete]
 ---
 ## What it is
 `workspaces__create_workspace_session` starts a session: one agent or graph working inside a workspace on the brief you give it. The answer is the new session row; keep its `id`, every other session tool needs it.
@@ -15,6 +15,7 @@ related: [sessions/observe-a-session, graphs/run-a-graph, workspaces/create-and-
 - **The brief.** An agent gets `initial_instructions`, its first user message. A graph gets `graph_input`, any JSON; when the graph's begin node has an input schema, `graph_input` is required and is checked against it before the session is created.
 - **`auto_start`** (default `true`) arms the first turn at once, and the answer reads `status` `running`. With `false` the session is created `created` and stays inert: nothing runs it until a message reaches it (`workspaces__steer_workspace_session`) or a person starts it from the console.
 - **`autonomous`** decides how the session ends. Leave it out for an agent session you will keep talking to: after each clean turn it rests (`session_state` `parked`) and waits for the next message. Set `autonomous: true` when the session should end when its agent finishes, so `session.ended` fires and a poll for `ended` works. A graph session ends after its run without it.
+- **`report_back`** (default `false`) has the platform report the session's end to a session instead of your session waiting for it. The report goes to `parent_session_id` when you give one, otherwise to the calling session; a call with no calling session and no `parent_session_id` is a `bad-request` that names the field. The new session's row records that target as its `parent_session_id`, so the Audit list nests the child under it. On the child's `session.ended` - every end path, clean, failed or cancelled - the platform sends the report from the child session as a machine message, at most once per child; the target side reads it as a message from another session ([messaging other sessions](sessions/messaging-other-sessions)). For work you hand off, `autonomous: true` with `report_back: true` is the default shape: the child ends when it is done, the report reaches you, and you stay free to talk while the work runs.
 - **`base_prompt`** (optional) is a launch-time base prompt: standing instructions this session's own agent(s) follow on EVERY turn, assembled at the head of the session's system prompt. It is set once here and never written again - no steer, restart or update touches it - so it survives compaction (the compactor never sees system material) and survives a park-and-resume (every resumed turn rebuilds from the stored row). A graph session hands it to every node agent; a sub-agent you invoke from the session does NOT inherit it.
 - **`parent_session_id`** records lineage only. Cancelling that session does not cancel its child.
 - **`priority`** is an optional integer from 0 to 1,000,000. Omit it on a direct start for 0. A tool called during a turn inherits the calling session's priority, even if you name a different parent. A smaller number would raise urgency and is forbidden.
@@ -32,9 +33,9 @@ The workspace slot list (`workspaces__list_workspace_sessions`) can show a runni
 1. Pick the workspace. Use one workspace per task, so the sessions of one task share files and nothing else.
 2. Make sure the agent or graph exists (`system__get_agent`, `system__get_graph`); a missing one is refused.
 3. Write the brief: the goal, the inputs, where to put the result, and when to stop. The session sees only what you write here and what is in the workspace.
-4. Decide `autonomous`: `true` for a one-shot job you will wait on, left out for a session you will keep steering.
+4. Decide `autonomous` and `report_back`: `autonomous: true` for a one-shot job, `report_back: true` so the platform messages you when it ends instead of your session waiting for it; leave both out for a session you will keep steering.
 5. Call `workspaces__create_workspace_session` with a short `name` that says the task (a few words, never an id) and keep the returned `id`.
-6. Wait for the result. Inside a session, wait for `session.ended` with `system__wait_for_event` (below, and [waiting for events](triggers/waiting-for-events)); this works only for an autonomous session. Outside a session, poll `workspaces__get_workspace_session` until `status` is `ended`. For an interactive session, poll the transcript instead ([observe a session](sessions/observe-a-session)).
+6. Get the result. With `report_back`, the report arrives as a message from the child when it ends; check it against your plan and continue. If you must hold your turn for a short wait the person is not waiting on, wait for `session.ended` with `system__wait_for_event` (below, and [waiting for events](triggers/waiting-for-events)); this works only for an autonomous session and holds the session's messages while it waits. Outside a session, poll `workspaces__get_workspace_session` until `status` is `ended`. For an interactive session, poll the transcript instead ([observe a session](sessions/observe-a-session)).
 7. Read the result from the transcript or from the file the brief named.
 
 ## Tool calls
@@ -54,6 +55,15 @@ Run a graph on a structured input; the graph session ends when the run ends.
 {"tool": "workspaces__create_workspace_session", "arguments": {"workspace_id": "ws-docs", "binding": {"kind": "graph", "graph_id": "incident-pipeline"}, "name": "Work incident INC-1042", "graph_input": {"ticket": "INC-1042"}}}
 ```
 
+### Start a session that reports back
+The default for work you hand off: `autonomous: true` makes the session end when it is done, and `report_back: true` has the platform message you when it does. The brief carries your session id and asks the child to message you when it needs a decision, so it can reach you before it ends:
+
+```json
+{"tool": "workspaces__create_workspace_session", "arguments": {"workspace_id": "ws-docs", "binding": {"kind": "agent", "agent_id": "code-reviewer"}, "name": "Review parser.py error handling", "initial_instructions": "Review src/parser.py for error handling. Write your findings to reports/parser-review.md. If you need a decision, message sess-3f9a1c8d2b7e with workspaces__message_session, then stop.", "autonomous": true, "report_back": true}}
+```
+
+The report arrives from the child session when it ends, one block: `Session <name or id> (<id>) in workspace <workspace id> ended: <ended_reason>.`, then `Final answer:` and the final answer cut to 2,000 characters (with "(cut; read the full transcript with workspaces__read_workspace_session_messages)" when cut), or `No final answer was recorded.` when the child has none, plus the `last_turn_error` code when the session failed. An idle session starts its next turn with the report; a busy one reads it at its next turn boundary; a paused one keeps it queued. It is delivered at most once per child.
+
 ### Create a session without running it
 `auto_start: false` creates the session and leaves it inert until a message reaches it.
 
@@ -62,7 +72,7 @@ Run a graph on a structured input; the graph session ends when the run ends.
 ```
 
 ### Wait for the session to end
-From inside your own session, park your turn until the child ends. Use the `id` the create call returned.
+From inside your own session, park your turn until the child ends. Use the `id` the create call returned. This is the alternative to `report_back` for a short wait the person is not waiting on: the park holds the session's messages while it waits (they queue until the wait ends), so do not reach for it while the person is working with you.
 
 ```json
 {"tool": "system__wait_for_event", "arguments": {"event_types": ["session.ended"], "fields": [{"path": "session_id", "op": "eq", "value": "sess-3f9a1c8d2b7e"}], "timeout_seconds": 1800}}
@@ -70,6 +80,7 @@ From inside your own session, park your turn until the child ends. Use the `id` 
 
 ## Gotchas
 - An interactive agent session never ends by itself. A wait for `session.ended` on it waits until the timeout; start it with `autonomous: true` or watch its transcript.
+- The report is the child's final answer cut to 2,000 characters: for the full work, read the transcript the cut note names with `workspaces__read_workspace_session_messages`.
 - A restart (reopen) of an ended session keeps its `base_prompt`: the restart's input is recorded as a new message (it does not rewrite the row's first message), and the base prompt stays as set at launch.
 - A missing agent or graph is refused with `validation-error`, and nothing is created.
 - A graph that cannot run is refused with every problem listed in one message: no nodes, not exactly one begin node, no end node, an end node the begin node cannot reach, or a loop without `max_iterations`.

@@ -25,7 +25,7 @@ Four of the set are standing instructions for a session primer starts with them.
 | [runbooks/plan-a-large-task](runbooks/plan-a-large-task) | standing instructions for a seeded planning session: turn a task into a numbered plan whose steps name the agent or runbook and its input; never execute |
 | [runbooks/find-what-exists](runbooks/find-what-exists) | standing instructions for a seeded exploration session: report what already exists for a topic, as a short digest of ids |
 | [runbooks/run-a-tool-for-a-request](runbooks/run-a-tool-for-a-request) | standing instructions for a seeded tool session: run the right tool for one self-contained request, and return its result plainly |
-| [runbooks/harvest-knowledge](runbooks/harvest-knowledge) | harvest what works from the person's past sessions into `knowledge-<username>`: the items with their evidence, the store kept lean, the digest, and its use |
+| [runbooks/harvest-knowledge](runbooks/harvest-knowledge) | harvest what works from the person's past sessions, or find a skill and harvest one from a link, into `knowledge-<username>`: the items with their evidence (the skills with `kind: skill` and their verified mapping), the store kept lean, the digest, and its use |
 | [runbooks/harvest-memories](runbooks/harvest-memories) | harvest what primer has learned about a person from their sessions into `memories-<username>`: the items with their evidence, the store kept lean, and its use before acting |
 | [runbooks/manage-a-workspace](runbooks/manage-a-workspace) | create from a template, verify files and a session, then deliberately destroy the workspace |
 | [runbooks/create-an-agent](runbooks/create-an-agent) | select a usable profile, approve a full agent definition and verify invocation |
@@ -39,7 +39,6 @@ Four of the set are standing instructions for a session primer starts with them.
 | [runbooks/author-a-runbook](runbooks/author-a-runbook) | write a new runbook: choose the kind, write the block and body per the conventions, check the tools, red-team the draft, save it to the user's runbooks collection |
 | [runbooks/adversarial-verification](runbooks/adversarial-verification) | red-team any work product: the claim ledger, a separate verifier that sees the claims, their evidence and the work itself, the evidence bar, at most 3 rounds |
 | [runbooks/research-a-topic](runbooks/research-a-topic) | research a topic: frame the question, search and read the sources, verify the claims, write the report with the unresolved flagged |
-| [runbooks/skill-harvester](runbooks/skill-harvester) | find skills, or harvest one from a link: map it to primer's documents, Python toolsets, MCP toolsets and secrets, and verify the mapping |
 
 The set grows as documented workflows land; every runbook listed here carries the `runbook:` block the index renders, and a matching purpose-mapped row in the same PR.
 

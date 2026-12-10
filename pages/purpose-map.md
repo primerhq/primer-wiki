@@ -17,9 +17,9 @@ The platform is configured through Primer (an admin tells Primer to configure; P
 | enable the internal collections subsystem (the platform's own wiki store: embedding provider, config, bootstrap) | [runbooks/configure-internal-collections](runbooks/configure-internal-collections) |
 | change the access policy on an entity (who an agent, graph, toolset, collection, profile or provider is shared with) | [runbooks/access-policy](runbooks/access-policy) |
 | change the approval policy on a tool (the gate a tool ships with, live: required or policy, who approves) | [runbooks/approval-policy](runbooks/approval-policy) |
-| add a new capability (a free open-source API or MCP server, or built python code) | [runbooks/skill-harvester](runbooks/skill-harvester#harvest-a-skill) (the missing-capability flow inside "Harvest a skill") |
-| register an MCP server as a toolset and grant its tools | [runbooks/skill-harvester](runbooks/skill-harvester#harvest-a-skill) + [toolsets/mcp-toolsets](toolsets/mcp-toolsets) |
-| write python code as a toolset and register it | [runbooks/skill-harvester](runbooks/skill-harvester#harvest-a-skill) + [toolsets/python-toolsets](toolsets/python-toolsets) |
+| add a new capability (a free open-source API or MCP server, or built python code) | [runbooks/harvest-knowledge](runbooks/harvest-knowledge#harvest-a-skill) (the missing-capability flow inside "Harvest a skill") |
+| register an MCP server as a toolset and grant its tools | [runbooks/harvest-knowledge](runbooks/harvest-knowledge#harvest-a-skill) + [toolsets/mcp-toolsets](toolsets/mcp-toolsets) |
+| write python code as a toolset and register it | [runbooks/harvest-knowledge](runbooks/harvest-knowledge#harvest-a-skill) + [toolsets/python-toolsets](toolsets/python-toolsets) |
 | work with workspaces, sessions and agents (create, files, start a session, manage) | [workspaces/](workspaces) + [sessions/](sessions) + [agents/](agents) |
 | create or manage a workspace (from a template; its files; starting a session; what deletion destroys) | [runbooks/manage-a-workspace](runbooks/manage-a-workspace) |
 | create or edit an agent (profile, tool grants as scoped ids, prompt, caps; prove it runs) | [runbooks/create-an-agent](runbooks/create-an-agent) |
@@ -71,12 +71,11 @@ One row per runbook as it lands (the authoring rule and the citation rule: [runb
 | write a new runbook (choose the kind, the block and the body, check the tools, red-team the draft, save it to the user's runbooks collection) | [runbooks/author-a-runbook](runbooks/author-a-runbook) |
 | verify work adversarially (red-team any work product: the claim ledger, the separate verifier, the evidence bar, the round limit) | [runbooks/adversarial-verification](runbooks/adversarial-verification) |
 | research a topic (frame it, search and read the sources, verify the claims, write the report with the unresolved flagged) | [runbooks/research-a-topic](runbooks/research-a-topic) |
-| find a skill, or harvest one from a link (map it to primer's documents, Python toolsets, MCP toolsets and secrets, verify the mapping) | [runbooks/skill-harvester](runbooks/skill-harvester) |
 | build or edit a platform object (an agent, graph, trigger or python toolset) in a fresh session | [runbooks/build-platform-objects](runbooks/build-platform-objects) |
 | plan a large task as a numbered, executable plan, without executing it | [runbooks/plan-a-large-task](runbooks/plan-a-large-task) |
 | find out what already exists on the platform for a topic (agents, graphs, tools, collections, guides) | [runbooks/find-what-exists](runbooks/find-what-exists) |
 | run the right tool for one self-contained request | [runbooks/run-a-tool-for-a-request](runbooks/run-a-tool-for-a-request) |
-| harvest what works from the person's past sessions (procedures, pitfalls and their fixes; the items with their evidence, kept lean, the digest) | [runbooks/harvest-knowledge](runbooks/harvest-knowledge) |
+| harvest what works from the person's past sessions, or find a skill and harvest one from a link (procedures, pitfalls and their fixes; the skills mapped to primer's documents, Python toolsets, MCP toolsets and secrets; the items with their evidence, kept lean, the digest) | [runbooks/harvest-knowledge](runbooks/harvest-knowledge) |
 | have primer keep what it has learned about a person (preferences, limits, context; the private collection, kept lean, consulted before acting) | [runbooks/harvest-memories](runbooks/harvest-memories) |
 
 ## Primer's own roles

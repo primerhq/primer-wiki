@@ -17,6 +17,24 @@ The wiki entry point the Primer prompt names for every non-admin run (the no-ide
 - Finding tools: `system__search_tools` from a few words, then `system__describe_tool` before the call: [list and describe tools](toolsets/list-and-describe-tools).
 - The core kit is the five tools every seeded agent carries: [the core kit](start-here/the-core-kit).
 
+## Common runbooks
+
+The runbooks a user run follows, each with its steps and its checks; the wiki marks what needs an admin inside them:
+
+- Plan a large task (the spec, the steps, each step's check): [runbooks/plan-a-large-task](runbooks/plan-a-large-task).
+- Research a topic (frame, sources, verified claims, the report): [runbooks/research-a-topic](runbooks/research-a-topic).
+- Adversarial verification (the claim ledger, the separate verifier, the evidence bar): [runbooks/adversarial-verification](runbooks/adversarial-verification).
+- Create an agent (the profile, the grants, the invocation, the evaluation): [runbooks/create-an-agent](runbooks/create-an-agent).
+- Create and run a graph (the definition, the run, the session output): [runbooks/create-and-run-a-graph](runbooks/create-and-run-a-graph).
+- Write a Python tool: [toolsets/python-toolsets](toolsets/python-toolsets), built through [runbooks/build-platform-objects](runbooks/build-platform-objects).
+- Author a runbook (the block, the body, the red-team, the save): [runbooks/author-a-runbook](runbooks/author-a-runbook).
+- Ingest a knowledge base (the store, the import, the retrieval): [runbooks/ingest-a-knowledge-base](runbooks/ingest-a-knowledge-base).
+- Harvest knowledge and skills (the sessions, the link, the items with their evidence): [runbooks/harvest-knowledge](runbooks/harvest-knowledge).
+- Harvest memories (the private collection, consulted before acting): [runbooks/harvest-memories](runbooks/harvest-memories).
+- Find what exists (the short digest of ids for a topic): [runbooks/find-what-exists](runbooks/find-what-exists).
+- Collaboration patterns (agents working together): [collaboration](collaboration).
+- Diagnose and repair an unexpected platform error: [runbooks/diagnose-and-repair](runbooks/diagnose-and-repair) - this one needs an admin; a run that is not an admin reports the error with its evidence and says the runbook needs an admin.
+
 ## Gotchas
 
 - A wiki path is a slug path (`sessions`), not the file's `.md` and not a URL.

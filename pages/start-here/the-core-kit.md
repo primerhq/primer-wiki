@@ -11,7 +11,7 @@ A seeded agent's run starts with the five core-kit tools, granted directly inste
 ## Concepts
 The five tools, in the order the kit grants them:
 
-- `system__call_tool` ([reference](reference/tools/system/call_tool)) - the door: it runs any tool of a built-in toolset, with the run's own principal and context, and passes the inner result through unchanged.
+- `system__call_tool` ([reference](reference/tools/system/call_tool)) - the door: it runs any tool of any toolset the run may read, built-in or registered (an MCP toolset or a Python toolset), with the run's own principal and context, and passes the inner result through unchanged.
 - `system__wiki_read` ([reference](reference/tools/system/wiki_read)) - reads one wiki page by path; an empty path reads the table of contents.
 - `system__wiki_search` ([reference](reference/tools/system/wiki_search)) - finds wiki pages by words or by meaning.
 - `system__ask_user` ([reference](reference/tools/system/ask_user)) - parks the turn until the operator answers; the answer comes back as the call's result.

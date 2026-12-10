@@ -7,7 +7,7 @@ runbook:
   kind: playbook
   does: "Red-team this work product: every claim checked against its evidence by a verifier that never saw how it was made, at most 3 rounds."
   inputs:
-    - "the work to verify (a research finding, an implementation, a test run, a plan)"
+    - "the work to verify (a research finding, an implementation, a test run, a plan, a hypothesis about a dataset)"
     - "the claims it asserts, or the work itself to extract them from"
     - "the round limit, when a different one is wanted (default 3)"
   outputs:
@@ -19,6 +19,7 @@ Verify a work product the way a hostile reader would: every claim it asserts is 
 
 ## When to use
 - Use it for a work product a decision will rest on: a research finding, an implementation before it ships, a test run before its result is reported, or a plan before it is executed.
+- Use it for a hypothesis about a dataset (does X rise when Y rises): the verifier backtests the claim on data it collects itself, rather than reading the producer's evidence.
 - Do not use it for work with no checkable claims (a style preference, a summary the caller does not act on): there is nothing to verify, and the verifier would invent claims.
 - Do not use it as a second opinion on the producer's reasoning: the verifier never sees that reasoning; it sees the claims and the evidence.
 
@@ -34,7 +35,7 @@ Outputs (the frontmatter's `outputs`): the claim ledger with every claim's final
 ## Phases
 ### Phase 1: Prepare the claim ledger
 - entry: the work is named and readable by the runner.
-- actions: extract the claims the work asserts (or take the caller's claim list), one row per claim: its id, the claim, its evidence (the quoted source with URL and retrieval date, or the empirical check that establishes it), its status (`proposed`) and the verifier's reason (empty until marked). When the caller has not already written the ledger (the runbooks that delegate this one have), write it as a document of the work: a file at `verification/<work-slug>-ledger.md` in the work's workspace with `workspaces__write_workspace_file` ([reference](reference/tools/workspaces/write_workspace_file)), or a document at the path `<work-slug>-ledger` in the work's collection with `system__create_document` / `system__put_document` ([reference](reference/tools/system/create_document)) when the work has no workspace. Read the live gate of the writes with `system__describe_tool` ([reference](reference/tools/system/describe_tool)) before the first write.
+- actions: extract the claims the work asserts (or take the caller's claim list), one row per claim: its id, the claim, its evidence (the quoted source with URL and retrieval date, the empirical check that establishes it, or, for a hypothesis about a dataset, the data and the backtest the verifier will run on it), its status (`proposed`) and the verifier's reason (empty until marked). When the caller has not already written the ledger (the runbooks that delegate this one have), write it as a document of the work: a file at `verification/<work-slug>-ledger.md` in the work's workspace with `workspaces__write_workspace_file` ([reference](reference/tools/workspaces/write_workspace_file)), or a document at the path `<work-slug>-ledger` in the work's collection with `system__create_document` / `system__put_document` ([reference](reference/tools/system/create_document)) when the work has no workspace. Read the live gate of the writes with `system__describe_tool` ([reference](reference/tools/system/describe_tool)) before the first write.
 - exit: the ledger reads back (`workspaces__read_workspace_file` ([reference](reference/tools/workspaces/read_workspace_file)), or `system__get_document_content` ([reference](reference/tools/system/get_document_content)) for a collection document) with a row for every claim the work asserts, each carrying its evidence.
 
 ### Phase 2: Start the verifier session
@@ -78,6 +79,7 @@ The evidence bar, per work kind:
 - **research**: at least two independent sources, a primary one where it exists, quoted with URL and retrieval date, or an empirical check the verifier runs.
 - **implementation**: tests the verifier writes or runs, and their results.
 - **testing**: an independent reproduction.
+- **a hypothesis about a dataset**: the backtest the verifier runs on data it collects itself, without reading the producer's evidence or data path; the report names the data, the method and the numbers.
 The stop: the round limit, an input (default 3). When it is hit, the report carries the claims still open as `unresolved` with their last reasons; unresolved is reported, never dropped.
 
 ## Failure

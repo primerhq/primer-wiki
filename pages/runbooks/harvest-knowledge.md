@@ -2,7 +2,7 @@
 title: Harvest knowledge
 summary: "Harvest what works from the person's sessions, and find or harvest a skill from a link, into knowledge-<username>: items with evidence, kept lean, its use"
 audience: user
-tools: [workspaces__create_workspace_session, workspaces__find_sessions, trigger__create_subscription, workspaces__get_workspace_session, workspaces__read_workspace_session_messages, workspaces__read_workspace_file, workspaces__write_workspace_file, sessions__get_session_turn_log, graphs__get_graph_run_turn_log, tool_approval_policies__list_tool_approval_records, diagnostics__logs, system__list_collections, system__create_collection, system__put_document, system__get_document_content, system__find_documents, system__search_collection, system__ask_user, system__wait_for_event, workspaces__message_session, web__web_search, web__web_fetch, system__list_collection_documents, system__search_tools, system__describe_tool, system__create_toolset, system__list_toolsets, system__get_toolset_auth_status, system__create_secret, crud__create_python_toolset, crud__update_python_toolset_source, crud__list_python_tools, system__update_agent, system__set_entity_access, workspace_ext__watch_files, mcp__update_exposure]
+tools: [workspaces__create_workspace_session, workspaces__find_sessions, trigger__create_subscription, workspaces__get_workspace_session, workspaces__read_workspace_session_messages, workspaces__read_workspace_file, workspaces__write_workspace_file, workspaces__get_workspace, workspaces__update_workspace, sessions__get_session_turn_log, graphs__get_graph_run_turn_log, tool_approval_policies__list_tool_approval_records, diagnostics__logs, system__list_collections, system__create_collection, system__put_document, system__get_document_content, system__find_documents, system__search_collection, system__ask_user, system__wait_for_event, workspaces__message_session, web__web_search, web__web_fetch, system__list_collection_documents, system__search_tools, system__describe_tool, system__create_toolset, system__list_toolsets, system__get_toolset_auth_status, system__create_secret, crud__create_python_toolset, crud__update_python_toolset_source, crud__list_python_tools, system__update_agent, system__set_entity_access, workspace_ext__watch_files, mcp__update_exposure]
 related: [purpose-map, runbooks/conventions, knowledge/collections, runbooks/wire-a-trigger, runbooks/harvest-memories, runbooks/new-functionality, toolsets/mcp-toolsets, toolsets/python-toolsets, secrets]
 runbook:
   kind: playbook
@@ -10,17 +10,20 @@ runbook:
   inputs:
     - "the scope of the harvest, in the person's words: my sessions, a workspace, or since a date"
     - "the person whose sessions are read (the running user, or another principal the run may read)"
+    - "Workspace mode: the kept workspace the run is seeded in, whose sessions are harvested and whose purpose and agents.md are kept current"
     - "Find skills: the need - what the skill must make possible, in the user's words"
     - "Harvest a skill: a link to the skill (a repository, a page, a SKILL.md)"
   outputs:
     - "the items added, confirmed, edited, superseded or retired in knowledge-<username>, each read back"
     - "the harvest report document, the updated watermark, and the digest rebuilt when maintenance ran"
+    - "Workspace mode: the workspace's rewritten purpose and updated agents.md, and the watermark kept in the workspace's .state/harvest.json"
     - "Find skills: the candidate list, one row per candidate (fit, licence, maintenance, dependencies, the gap), saved in knowledge-<username>"
     - "Harvest a skill: one saved document per skill in knowledge-<username> with kind: skill, read back, verified, with its gap list"
   invokes: [runbooks/adversarial-verification]
   parts:
     - {title: "Start a harvest", anchor: start-a-harvest}
     - {title: "Run a harvest", anchor: run-a-harvest}
+    - {title: "Workspace mode", anchor: workspace-mode}
     - {title: "Find skills", anchor: find-skills}
     - {title: "Harvest a skill", anchor: harvest-a-skill}
     - {title: "Keep it lean", anchor: keep-it-lean}
@@ -28,25 +31,28 @@ runbook:
 ---
 
 ## Goal
-Give the install a store of what works that stays current without a person tending it. A harvest session of primer reads the person's past sessions, recognises what is worth keeping (procedures that succeeded, pitfalls and their fixes, tool usage that holds, approaches that failed and why), records each item with its evidence in the person's `knowledge-<username>` collection, and keeps that store small and accurate. A skill is the same kind of item, a reusable how-to with its evidence, from a link instead of a session, and it goes into the same collection with `kind: skill` in its frontmatter. The store is one document per item, the method is this runbook, and a harvest runs at a low priority and never blocks a person's work.
+Give the install a store of what works that stays current without a person tending it. A harvest session of primer reads the person's past sessions, recognises what is worth keeping (procedures that succeeded, pitfalls and their fixes, tool usage that holds, approaches that failed and why), records each item with its evidence in the person's `knowledge-<username>` collection, and keeps that store small and accurate. A skill is the same kind of item, a reusable how-to with its evidence, from a link instead of a session, and it goes into the same collection with `kind: skill` in its frontmatter. The store is one document per item, the method is this runbook, and a harvest runs at a low priority and never blocks a person's work. A harvest seeded in a kept workspace runs in [workspace mode](#workspace-mode): it harvests that workspace's own sessions and keeps the workspace's record current (its purpose and its `agents.md`) as well as the collection.
 
 ## When to use
 - the person asks what primer has learned about what works, or asks it to remember a procedure or a fix.
 - a schedule runs the harvest over the sessions since the last run.
 - the person needs a capability and a ready-made skill may already do it: the [Find skills](#find-skills) part, before anything is built or integrated.
 - the person gives a link to a skill and wants it usable on this install: the [Harvest a skill](#harvest-a-skill) part.
+- the run is seeded in a kept workspace (a workspace with `retention` kept) and the harvest is that workspace's own: the [Workspace mode](#workspace-mode) part.
 - not when: the lesson is about the person (their preferences, limits and context live in [runbooks/harvest-memories](runbooks/harvest-memories)), the task is a one-off (do it; a document for a one-off is the cost without the reuse), or the need is a platform configuration flow (a procedure runbook covers it).
 
 ## Inputs and outputs
 Inputs (the frontmatter's `inputs`, spelled out):
 - the scope of the harvest, in the person's words, such as my sessions, a workspace, or since a date.
 - the person whose sessions are read, the running user or another principal the run may read.
+- Workspace mode: the kept workspace the run is seeded in; its sessions are harvested and its purpose and `agents.md` are kept current.
 - Find skills: the need, what the skill must make possible, in the user's words.
 - Harvest a skill: a link to the skill (a repository, a page, a `SKILL.md`).
 
 Outputs (the frontmatter's `outputs`, spelled out):
 - the items added, confirmed, edited, superseded or retired in `knowledge-<username>`, each read back with its frontmatter.
 - the harvest report document at `_harvest/reports/<date>`, the updated watermark at `_harvest/state`, and the digest at `_digest` rebuilt when maintenance ran.
+- Workspace mode: the workspace's rewritten purpose and its updated `agents.md`, and the watermark kept in the workspace's `.state/harvest.json`.
 - Find skills: the candidate list (one row per candidate: name, source link, licence, fit verdict, dependencies, the gap), saved as a document in `knowledge-<username>` (one document per search).
 - Harvest a skill: one document per skill in `knowledge-<username>` with `kind: skill` in its frontmatter (the name, source URL, harvested at, licence, the tools and toolsets it uses), read back, its mapping verified, and its gap list present.
 
@@ -64,7 +70,7 @@ The rules both harvest runbooks carry (the memory runbook repeats them for its o
 - the admin: carries the toolset registration calls of the [Harvest a skill](#harvest-a-skill) part where the tool requires it (the "Admin only" line inside that part).
 
 ## Phases
-The playbook has six parts, each a phase a reader can read alone; each part's anchor is declared in the frontmatter's `parts`.
+The playbook has seven parts, each a phase a reader can read alone; each part's anchor is declared in the frontmatter's `parts`.
 
 ### Start a harvest
 Entry: the person asks for a harvest, now or on a schedule.
@@ -236,7 +242,33 @@ A rejected item is not written (or is retired when it supersedes one), and the r
 {"tool": "system__put_document", "arguments": {"collection_id": "knowledge-ada", "path": "_harvest/reports/2026-12-07", "content": "<the report: the sessions read, the items and their actions, the skips with their reasons>"}}
 ```
 
-exit: the watermark is past every session read, and the report is written and read back.
+exit: the watermark is past every session read, every candidate has its action, every high-impact item is verified or rejected, and the report is written and read back.
+
+### Workspace mode
+Entry: the run is seeded in a kept workspace (the workspace's own harvest session), or the person asks for a harvest of a kept workspace. The run reads that workspace's sessions and keeps the workspace's own record current as well as the collection; everything this part does not replace is [Run a harvest](#run-a-harvest)'s steps.
+
+1. **Read the workspace's watermark.** the workspace's `.state/harvest.json` holds the newest session end time already harvested for this workspace and the session ids at that time. The file is the workspace's own state, so it moves with the workspace; the session reads and writes it with its own file tools (`workspace__read`, `workspace__write` ([reference](reference/tools/workspace/read)), which reach the `.state` tree from inside the session). A missing file means the workspace's start. exit: the watermark is read.
+2. **List this workspace's sessions since the watermark.** `workspaces__find_sessions` with `workspace_id` the workspace, `ended_after` the watermark and `ended_before` the run's start, paged as in step 3 of [Run a harvest](#run-a-harvest); the run's own sessions are excluded as there. exit: the sessions to read.
+3. **Read each session and file the items.** steps 4 to 7 of [Run a harvest](#run-a-harvest), unchanged: the failure signals, the transcript, the candidates, one action per candidate against `knowledge-<username>`, and the verifier for a high-impact item.
+4. **Rewrite the purpose when the work has moved.** read the workspace row with `workspaces__get_workspace` ([reference](reference/tools/workspaces/get_workspace)); when the sessions show the work has moved past its purpose, set the new one with `workspaces__update_workspace` ([reference](reference/tools/workspaces/update_workspace)) (one or two sentences, at most 500 characters). A purpose still true is left alone.
+
+```json
+{"tool": "workspaces__update_workspace", "arguments": {"id": "the workspace", "purpose": "Build and verify the day-by-day notes corpus, one file per day, read back after each write."}}
+```
+
+exit: the purpose is current or confirmed.
+5. **Update the workspace's `agents.md` in place.** three short sections: "What this workspace is for", "How the work is done here" (the steps that worked, the commands, the files that matter) and "What we learned" (pitfalls and fixes). Edit the file; do not grow it without limit: merge what repeats, retire what stopped being true, and keep the whole file under the `agents.md` size bound (32768 bytes, `AGENTS_MD_MAX_BYTES` in `primer/workspace/instructions.py`; a longer file is cut on every agent's next turn). A marked knowledge-digest section between the `<!-- knowledge digest -->` markers is left untouched, as in [Keep it lean](#keep-it-lean). Read with `workspaces__read_workspace_file`, write back with `workspaces__write_workspace_file`, read it back.
+
+```json
+{"tool": "workspaces__read_workspace_file", "arguments": {"workspace_id": "the workspace", "path": "agents.md"}}
+```
+
+```json
+{"tool": "workspaces__write_workspace_file", "arguments": {"workspace_id": "the workspace", "path": "agents.md", "content": "<the edited file: the three sections, the digest markers untouched>"}}
+```
+
+exit: `agents.md` is current, edited in place, and under the bound.
+6. **Close the harvest.** step 8 of [Run a harvest](#run-a-harvest), with the watermark written to the workspace's `.state/harvest.json` instead of the collection's `_harvest/state`, and the report to `_harvest/reports/<date>` as usual. exit: the workspace watermark is past every session read, the purpose and `agents.md` are current, and the report is written.
 
 ### Find skills
 Entry: the need is stated.
@@ -317,6 +349,8 @@ Entry: any session, before or during a task.
 
 ## Decision rules
 - which source is enough. the sessions the person may read, since the watermark. A session that cannot be read is a row in the report (skipped, with the reason), never a silent gap.
+- which watermark. a run in workspace mode keeps its watermark in the workspace's `.state/harvest.json` (it moves with the workspace); every other run keeps it in the collection's `_harvest/state`.
+- when the purpose is rewritten. only when the sessions show the work has moved; a purpose still true is left alone.
 - which candidate is knowledge. the signals of step 5, strongest first. When two sessions differ on the same task, the difference is the item, not the task itself.
 - which action. the table of step 6, exactly one per candidate. A near duplicate is a confirm, never a second item.
 - which source is enough for a skill. a skill whose `SKILL.md` and its files are all readable, and whose licence allows adaptation into this install; a source with missing files is a candidate with a gap row, not a refusal.
@@ -343,6 +377,7 @@ Entry: any session, before or during a task.
 - the verifier rejects a high-impact item. it is not active. The rejection and its reason are in the report, and the harvester does not retry the rejected verdict.
 - a write that is refused (`forbidden`). the access is not there (another person's collection, a shared workspace). The item is reported as skipped, never retried by raising access.
 - the digest grows past its bound. the rebuild drops the lowest-ranked (the rule of step 5). The markers and the text outside them are never touched.
+- the workspace's `agents.md` reaches its size bound. the workspace-mode rewrite condenses it: the three sections stay, the oldest learned items go. A file that cannot be brought under the bound is reported, never left for the platform to cut silently.
 - a file a skill references is missing or unreadable. a gap row with the file named; the rest of the harvest proceeds.
 - the user declines a missing-capability candidate. the capability is a row in the gap list; nothing is integrated on a guess.
 - a registration call refuses (`forbidden` on a host-code body, or an admin tool below admin). the "Admin only" line stands; the run asks an admin and reports, it does not retry the refused call.
@@ -352,6 +387,7 @@ Entry: any session, before or during a task.
 
 ## Related
 - [runbooks/harvest-memories](runbooks/harvest-memories). the companion harvest, about the person.
+- [runbooks/manage-a-workspace](runbooks/manage-a-workspace). the workspace record (purpose, retention, last use) the workspace mode keeps current.
 - [knowledge/collections](knowledge/collections). the store the items live in.
 - [runbooks/wire-a-trigger](runbooks/wire-a-trigger). the shape the schedule takes.
 - [runbooks/conventions](runbooks/conventions). the structure this page follows.

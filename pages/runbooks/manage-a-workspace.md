@@ -10,13 +10,14 @@ runbook:
     - "a readable template"
     - "an agent the caller may use, with a usable model profile"
     - "a fresh workspace id"
+    - "an optional purpose and a kept or throwaway retention for the new workspace"
     - "for deletion, the user's agreement for that workspace and its consequence"
   outputs:
-    - "a workspace with verified files and a running session, or deliberately destroyed with the consequences understood"
+    - "a workspace with verified files and a running session, or deliberately destroyed with the consequences understood; the purpose and retention set at creation, read back from the row"
 ---
 
 ## Goal
-Create a separate workspace from a readable template, use its files and start an agent session, then verify the result. Deletion is an optional, deliberate final step: it destroys the backend resources, files, session histories and workspace row; it cannot be undone. Obtain the user's agreement for the specific workspace and this consequence before deletion. Keep the caller's default workspace untouched.
+Create a separate workspace from a readable template, use its files and start an agent session, then verify the result. Deletion is an optional, deliberate final step: it destroys the backend resources, files, session histories and workspace row; it cannot be undone. Obtain the user's agreement for the specific workspace and this consequence before deletion. Keep the caller's default workspace untouched. A workspace also carries the record that says what it is for and whether to keep it: its `purpose`, its `retention` and its `last_used_at` (below).
 
 ## Preconditions
 Every check below is a read; finish these checks before any write. The worked values are `local-default` (template), `primer` (agent), and `w7-workspace` (new workspace). Use the actual readable template and agent IDs returned on this install, choose a fresh workspace ID, and carry the workspace/session IDs returned by creation into every subsequent call. An example ID is not evidence that the row exists.
@@ -94,13 +95,15 @@ Call `workspaces__create_workspace` ([reference](reference/tools/workspaces/crea
 {"tool":"workspaces__create_workspace","arguments":{"id":"w7-workspace","template_id":"local-default"}}
 ```
 
-Expected: the stored workspace row with the actual ID and template snapshot, initially `phase=pending`. It is usable immediately; the first successful health probe promotes it to `running`. When creation has a known user, that creator is stamped in `access.owners`; an auth-disabled or otherwise unattributed call is not proof of a real user's ownership. Read back with `workspaces__get_workspace` ([reference](reference/tools/workspaces/get_workspace)):
+Expected: the stored workspace row with the actual ID and template snapshot, initially `phase=pending`. It is usable immediately; the first successful health probe promotes it to `running`. When creation has a known user, that creator is stamped in `access.owners`; an auth-disabled or otherwise unattributed call is not proof of a real user's ownership. Creation also takes an optional `purpose` (one or two sentences, at most 500 characters: what the workspace is for, so a later task can recognise it) and an optional `retention`: `kept` for a reusable component Primer curates, `throwaway` for one-off work. `retention` defaults to `throwaway`, and it is a label for search and for Primer's judgement only: nothing is cleaned up automatically, and a throwaway workspace is never deleted by the platform. Read back with `workspaces__get_workspace` ([reference](reference/tools/workspaces/get_workspace)):
 
 ```json
 {"tool":"workspaces__get_workspace","arguments":{"id":"w7-workspace"}}
 ```
 
-Verify the ID, template/provider, `template_snapshot`, phase and, for a known user, ownership. `phase=failed` and `failure_reason` require investigation; a successful create is not evidence that later health checks passed.
+Verify the ID, template/provider, `template_snapshot`, phase and, for a known user, ownership; when creation set a `purpose` or a `retention`, verify the row carries them back. `phase=failed` and `failure_reason` require investigation; a successful create is not evidence that later health checks passed.
+
+To change the record afterwards, `workspaces__update_workspace` sets the workspace's `name`, `purpose` and `retention` (full access on the workspace, as renaming needs). `last_used_at` is not set by a person: the platform stamps it when a session in the workspace starts a turn, and the workspace list sorts by it. `workspaces__list_workspaces` takes optional `retention` and `q` (a case-insensitive match on name and purpose), which is how a later task finds the workspaces that fit: `retention` kept for the reusable ones, `q` for the topic.
 
 ### 2. Browse, write and read a file
 Call `workspaces__list_workspace_files` ([reference](reference/tools/workspaces/list_workspace_files)):
@@ -161,7 +164,7 @@ Call `workspaces__delete_workspace` ([reference](reference/tools/workspaces/dele
 Expected: `{deleted: true, id}`. Deletion is synchronous; concurrent reads show `phase=terminating`. The normal path destroys the runtime/resources and files, ends open sessions with `workspace_lost`, purges their rows/history, then removes the workspace row. It is workspace destruction, not template retirement. On a local provider explicitly refused by deployment policy, deletion instead abandons the row and sessions while leaving provider files for an operator; report that exception rather than promising those files were destroyed.
 
 ## Verification
-- Before optional deletion: the durable workspace read matches its creation ID, template snapshot and known user's ownership; file readback matches all bytes; session readback matches its binding and the observed answer reports the file content. Record the live gate responses used for the writes. A 200 response alone is insufficient.
+- Before optional deletion: the durable workspace read matches its creation ID, template snapshot and known user's ownership; a `purpose` and a `retention` set at creation read back from the row; file readback matches all bytes; session readback matches its binding and the observed answer reports the file content. Record the live gate responses used for the writes. A 200 response alone is insufficient.
 - After deletion, repeat `workspaces__get_workspace` with the same ID: expected `type=not-found`. Enumerate the visible workspaces again, including all pages: the deleted ID is absent and the caller's default is still present. The final read is `workspaces__list_workspaces`:
 
 ```json

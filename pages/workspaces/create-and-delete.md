@@ -6,7 +6,7 @@ tools: [workspaces__list_workspaces, workspaces__get_workspace, workspaces__crea
 related: [workspaces/templates, workspaces/prime, sessions/start-a-session]
 ---
 ## What it is
-`workspaces__create_workspace` builds a live workspace from a template. `workspaces__list_workspaces` and `workspaces__get_workspace` look workspaces up. `workspaces__delete_workspace` destroys one, with its files, and ends every session in it.
+`workspaces__create_workspace` builds a live workspace from a template. `workspaces__list_workspaces` and `workspaces__get_workspace` look workspaces up. `workspaces__update_workspace` ([reference](reference/tools/workspaces/update_workspace)) changes a workspace's name, purpose and retention. `workspaces__delete_workspace` destroys one, with its files, and ends every session in it.
 
 ## Concepts
 - `template_id` is required. The provider comes from the template: there is no `provider_id` argument.

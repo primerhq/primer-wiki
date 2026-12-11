@@ -29,7 +29,7 @@ Four read-only tools tell you what a session is doing: `workspaces__list_workspa
 | `watch:` | `workspace_ext__watch_files` |
 | `trigger:` | `workspace_ext__subscribe_to_trigger` |
 
-  `list_my_sessions` names the same wait in words in `parked_on` (`ask_user`, `approval`, `wait_for_event`, `sleep`, `watch_files`, `subscribe_to_trigger`).
+  `list_my_sessions` names the same wait in words in `parked_on` (`ask_user`, `approval`, `wait_for_event`, `sleep`, `watch_files`, `subscribe_to_trigger`). Outside a graph session only `ask_user:` and `tool_approval:` occur: the other tools' waits are stored, not parks, so a non-graph session is idle while it waits (a graph node still parks on them).
 - These tools need `read` access to the workspace for the person behind your run, wherever your session runs; a workspace that person holds no access to answers `not-found`, as an unknown id does.
 
 ## How to
@@ -85,9 +85,9 @@ Reference: [`workspaces__workspace_tap`](reference/tools/workspaces/workspace_ta
 ## Gotchas
 - Never read `.state/sessions/<id>/messages.jsonl` with `workspaces__read_workspace_file`: raw `.state` reads need an admin. Use `read_workspace_session_messages`.
 - A session parked on a gate has `status` `running`. Read `session_state` from the full row before you decide it is busy.
-- An answer to a parked `ask_user` and an approval decision are made by a person, in the console or a bound channel. Authorized generated response operations reach the existing human response routes; workspace, nonce and approver checks still apply. A steer or a message is never the answer.
+- An answer to a parked `ask_user` and an approval decision are made by a person: in the console or a bound channel, or by the owner's own message to the session, which resolves the `ask_user` park (a steer, and a peer's or another person's message, is never the answer). An approval decision still goes through the response routes; authorized generated response operations reach them, and workspace, nonce and approver checks still apply.
 - A missing, empty or unreadable `cursor` starts a fresh drain from the beginning of every session's stream. Keep the `next_cursor` of each workspace you follow.
-- `wait_seconds` blocks your turn while it waits. Keep it short, or wait with `system__wait_for_event`, which parks the turn instead.
+- `wait_seconds` blocks your turn while it waits. Keep it short, or wait with `system__wait_for_event`, which returns at once with a `wait_id` and delivers the result as a message.
 
 ## Related
 [control a session](sessions/control-a-session), [find sessions](sessions/find-sessions), [messaging other sessions](sessions/messaging-other-sessions), [waiting for events](triggers/waiting-for-events).

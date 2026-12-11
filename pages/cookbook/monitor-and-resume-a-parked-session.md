@@ -72,7 +72,7 @@ Response:
 {"id": "sess-a1b2", "status": "running", "delivery": "queued"}
 ```
 
-An idle or ended session starts its next turn with the instruction (`delivery: woken`). A busy, parked or paused one reads it at its next turn boundary, so the answer is `delivery: queued` until it can. A steer is never the answer to the session's `ask_user`, and it does not lift a pause: a paused session holds a steer no person wrote until it is resumed or a person messages it. Over MCP, the caller must rank at least as high as the session's creator, or the steer is refused (`type=forbidden`); a session an operator cancelled is refused (`type=conflict`).
+An idle or ended session starts its next turn with the instruction (`delivery: woken`). A busy, parked or paused one reads it at its next turn boundary, so the answer is `delivery: queued` until it can, with one exception: a steer from the owner to a session parked on `ask_user` is the answer itself, the park resolves with the steer's text and the answer is `delivery: woken`. A steer from another session or another person is never the answer, and a steer does not lift a pause: a paused session holds a steer no person wrote until it is resumed or a person messages it. Over MCP, the caller must rank at least as high as the session's creator, or the steer is refused (`type=forbidden`); a session an operator cancelled is refused (`type=conflict`).
 
 ### 4. Resume a paused session
 
@@ -129,7 +129,7 @@ Every move is confirmed by the next poll. After a steer or a resume, `status` re
 ## Gotchas
 
 - A pause does not cut the running turn short: the turn in flight finishes first (or a Stop cuts it short), and the session then reads `paused` with `pause_requested: true` still set. To stop it now and keep it stopped, interrupt it, then pause it.
-- A steer to a busy or parked session is queued, not delivered now, and it is never the answer to its `ask_user`: the answer goes through the console.
+- A steer to a busy or paused session is queued, not delivered now. A steer from the owner to a session parked on `ask_user` resolves that park (the steer's text is the answer); a steer from another session or another person is never the answer, and no steer answers an approval: a decision goes through the console or a bound channel.
 - A steer from inside a workspace session is a message from that session: the target sees a user message that starts with `[from session <your session id> (agent <your agent id>)]`, and the limits of `workspaces__message_session` apply (hop limit, rate limit).
 - Deleting the workspace ends every open session in it (`ended_reason: workspace_lost`), so cancel the session before you delete it.
 

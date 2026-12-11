@@ -35,7 +35,7 @@ The workspace slot list (`workspaces__list_workspace_sessions`) can show a runni
 3. Write the brief: the goal, the inputs, where to put the result, and when to stop. The session sees only what you write here and what is in the workspace.
 4. Decide `autonomous` and `report_back`: `autonomous: true` for a one-shot job, `report_back: true` so the platform messages you when it ends instead of your session waiting for it; leave both out for a session you will keep steering.
 5. Call `workspaces__create_workspace_session` with a short `name` that says the task (a few words, never an id) and keep the returned `id`.
-6. Get the result. With `report_back`, the report arrives as a message from the child when it ends; check it against your plan and continue. If you must hold your turn for a short wait the person is not waiting on, wait for `session.ended` with `system__wait_for_event` (below, and [waiting for events](triggers/waiting-for-events)); this works only for an autonomous session and holds the session's messages while it waits. Outside a session, poll `workspaces__get_workspace_session` until `status` is `ended`. For an interactive session, poll the transcript instead ([observe a session](sessions/observe-a-session)).
+6. Get the result. With `report_back`, the report arrives as a message from the child when it ends; check it against your plan and continue. For a short wait the person is not waiting on, wait for `session.ended` with `system__wait_for_event` (below, and [waiting for events](triggers/waiting-for-events)): the call returns at once with a `wait_id`, and the result arrives as a message when the session ends. It works only for an autonomous session (an interactive target is refused before the wait is created). Outside a session, poll `workspaces__get_workspace_session` until `status` is `ended`. For an interactive session, poll the transcript instead ([observe a session](sessions/observe-a-session)).
 7. Read the result from the transcript or from the file the brief named.
 
 ## Tool calls
@@ -72,7 +72,7 @@ The report arrives from the child session when it ends, one block: `Session <nam
 ```
 
 ### Wait for the session to end
-From inside your own session, park your turn until the child ends. Use the `id` the create call returned. This is the alternative to `report_back` for a short wait the person is not waiting on: the park holds the session's messages while it waits (they queue until the wait ends), so do not reach for it while the person is working with you.
+From inside your own session, wait for the child to end without polling. Use the `id` the create call returned. The call returns at once with a `wait_id`, and the result arrives as a message when the child ends: the session keeps reading messages while it waits, so the wait does not hold the person back. This is the alternative to `report_back` when you want the result of a specific child as a message.
 
 ```json
 {"tool": "system__wait_for_event", "arguments": {"event_types": ["session.ended"], "fields": [{"path": "session_id", "op": "eq", "value": "sess-3f9a1c8d2b7e"}], "timeout_seconds": 1800}}

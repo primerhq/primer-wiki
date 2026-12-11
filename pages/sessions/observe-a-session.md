@@ -29,7 +29,7 @@ Four read-only tools tell you what a session is doing: `workspaces__list_workspa
 | `watch:` | `workspace_ext__watch_files` |
 | `trigger:` | `workspace_ext__subscribe_to_trigger` |
 
-  `list_my_sessions` names the same wait in words in `parked_on` (`ask_user`, `approval`, `wait_for_event`, `sleep`, `watch_files`, `subscribe_to_trigger`). Outside a graph session only `ask_user:` and `tool_approval:` occur: the other tools' waits are stored, not parks, so a non-graph session is idle while it waits (a graph node still parks on them).
+  `list_my_sessions` names the same wait in words in `parked_on` (`ask_user`, `approval`, `wait_for_event`, `sleep`, `watch_files`, `subscribe_to_trigger`). Outside a graph session only `ask_user:`, `tool_approval:` and the client tool's `external_tool:` occur: the other tools' waits are stored, not parks, so a non-graph session is idle while it waits (a graph node still parks on them).
 - These tools need `read` access to the workspace for the person behind your run, wherever your session runs; a workspace that person holds no access to answers `not-found`, as an unknown id does.
 
 ## How to

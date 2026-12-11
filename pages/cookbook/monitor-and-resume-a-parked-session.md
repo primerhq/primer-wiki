@@ -72,7 +72,7 @@ Response:
 {"id": "sess-a1b2", "status": "running", "delivery": "queued"}
 ```
 
-An idle or ended session starts its next turn with the instruction (`delivery: woken`). A busy, parked or paused one reads it at its next turn boundary, so the answer is `delivery: queued` until it can, with one exception: a steer from the owner to a session parked on `ask_user` is the answer itself, the park resolves with the steer's text and the answer is `delivery: woken`. A steer from another session or another person is never the answer, and a steer does not lift a pause: a paused session holds a steer no person wrote until it is resumed or a person messages it. Over MCP, the caller must rank at least as high as the session's creator, or the steer is refused (`type=forbidden`); a session an operator cancelled is refused (`type=conflict`).
+An idle or ended session starts its next turn with the instruction (`delivery: woken`). A busy, parked or paused one reads it at its next turn boundary, so the answer is `delivery: queued` until it can, with one exception: a steer from the owner to a session parked on `ask_user` is the answer itself, the park resolves with the steer's text and the answer is `delivery: woken`. A steer from another session or another person is never the answer, and a steer does not lift a pause: a paused session holds a steer no person wrote until it is resumed or a person messages it. Over MCP, the person behind the caller must hold full access to the session's workspace, or the steer is refused (`type=forbidden`); a session an operator cancelled is refused (`type=conflict`).
 
 ### 4. Resume a paused session
 

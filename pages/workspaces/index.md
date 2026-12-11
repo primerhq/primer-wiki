@@ -22,8 +22,8 @@ The following operations belong to this feature family. The role shown is the mi
 | [`workspace_templates__find`](reference/tools/workspace_templates/find) | Find WorkspaceTemplate with predicate. | user |
 | [`workspace_templates__get_access`](reference/tools/workspace_templates/get_access) | Who WorkspaceTemplate is shared with. | user |
 | [`workspace_templates__put_access`](reference/tools/workspace_templates/put_access) | Change who WorkspaceTemplate is shared with (owners only). | user |
+| [`workspaces__update_workspace`](reference/tools/workspaces/update_workspace) | Update a Workspace's name, purpose and retention. | user |
 | [`workspaces_api__diagnostic_workspace`](reference/tools/workspaces_api/diagnostic_workspace) | Run a short read-only diagnostic command on a workspace. | user |
 | [`workspaces_api__find_workspaces`](reference/tools/workspaces_api/find_workspaces) | Find Workspaces with predicate. | user |
-| [`workspaces_api__rename_workspace`](reference/tools/workspaces_api/rename_workspace) | Rename a Workspace (set its human-readable label). | user |
 | [`workspaces_api__set_workspace_events`](reference/tools/workspaces_api/set_workspace_events) | Set the workspace's lifecycle-event streaming config. | user |
 | [`workspaces_api__set_workspace_terminal_access`](reference/tools/workspaces_api/set_workspace_terminal_access) | Grant or revoke non-admin access to the workspace's integrated terminal. | user |

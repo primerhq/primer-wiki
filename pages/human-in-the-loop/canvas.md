@@ -14,7 +14,7 @@ The canvas is its own tab in the user's console, opened beside the session's tra
 - The user's clicks and choices reach you as text: a waking click (a Button click or an Html emit) as its own `<canvas_event>` block, and the changes you have not yet seen as a `<canvas_changes>` digest.
 - A Button click wakes a `canvas__canvas_wait`; a Select change does not unless you set `wake=true` on it.
 - `canvas__canvas_get` returns the Canvas Lang program you can copy, edit and resend; the user's choices are marked `# user`.
-- `canvas__canvas_wait` parks the turn until the user acts; it returns the matching events with the current values, `{timeout: true}`, or `{ended: 'unanswerable', reason, ids}` when a later write disables, removes, or leaves unable to send the event the wait takes the element it waits on.
+- `canvas__canvas_wait` returns at once with a `wait_id`; the matching events with the current values arrive as a message, or `{timeout: true}`, or `{ended: 'unanswerable', reason, ids}` when a later write disables, removes, or leaves unable to send the event the wait takes the element it waits on.
 - An Html element drawn for someone else's session is inert in their console until they click Run; on the session's own session it follows the operator's strict mode.
 
 ## How to
@@ -57,7 +57,7 @@ Reference: [`canvas__canvas_wait`](reference/tools/canvas/canvas_wait)
 - Nothing is applied if a line fails: the batch is all or nothing, so fix the named lines and resend.
 - The canvas is the session's, not yours: it is read by anyone who may read the session, and what the user enters never leaves it.
 - `canvas__canvas_wait` on an element that never sends such an event, or on an empty canvas, is refused; so is a wait on an element that is disabled when you call it.
-- A parked wait ends unanswerable when the element it waits on is disabled, removed, or no longer sends the event the wait takes (a disabled container disables its children): it resumes with `{ended: 'unanswerable', reason: 'element_disabled' or 'element_removed', ids}`. Draw the panel, wait, and keep a way out if the user might disable it.
+- A wait ends unanswerable when the element it waits on is disabled, removed, or no longer sends the event the wait takes (a disabled container disables its children): the result arrives as a message `{ended: 'unanswerable', reason: 'element_disabled' or 'element_removed', ids}`. Draw the panel, wait, and keep a way out if the user might disable it.
 - An operator's batch or a user's click needs `full` on the session's workspace (a read needs `read`); the refusal answers with the session's missing-row text, as an unknown session id does, and a token acts as its owner.
 
 ## Related

@@ -1,6 +1,6 @@
 ---
 title: "Subscriptions"
-summary: "A subscription says what a trigger fire does: start an agent or graph session, steer a session or resume a parked one."
+summary: "A subscription says what a trigger fire does: start an agent or graph session, steer a session or deliver a result to a waiting one."
 order: 2
 tools: [trigger__list_subscriptions, trigger__get_subscription, trigger__create_subscription, trigger__update_subscription, trigger__delete_subscription]
 related: [triggers/triggers, triggers/waiting-for-events, sessions/start-a-session]

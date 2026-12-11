@@ -100,6 +100,24 @@ Reference: [`workspace_ext__subscribe_to_trigger`](reference/tools/workspace_ext
 
 Reference: [`workspace_ext__subscribe_to_channel_event`](reference/tools/workspace_ext/subscribe_to_channel_event)
 
+### List a session's waits
+`system__list_waits` lists what a session is still waiting on (its waiting waits by default), each with what it waits for and its deadline; the same rows through the route's generated toolset are `waits__get_session_waits` (it takes the session's id and an optional `state`).
+
+```json
+{"tool": "system__list_waits", "arguments": {"session_id": "sess-3f9a1c8d2b7e"}}
+```
+
+Reference: [`system__list_waits`](reference/tools/system/list_waits), [`waits__get_session_waits`](reference/tools/waits/get_session_waits)
+
+### Stop a wait
+`system__cancel_wait` stops one of the session's waiting waits: it never fires and no result is delivered for it, and an optional `reason` rides the record as its end note; the same through the route's toolset is `waits__post_cancel_wait`.
+
+```json
+{"tool": "system__cancel_wait", "arguments": {"wait_id": "wait-8c4d2e1a9b3f", "reason": "the event is no longer of interest"}}
+```
+
+Reference: [`system__cancel_wait`](reference/tools/system/cancel_wait), [`waits__post_cancel_wait`](reference/tools/waits/post_cancel_wait)
+
 ## Gotchas
 - After a subscribe tool times out or is cancelled, its one-shot subscription stays on the trigger until a fire reaches it, which deletes it and wakes nothing: the trigger's next fire, or for `workspace_ext__subscribe_to_channel_event` the next event its matcher matches. A disabled trigger keeps it until the trigger is deleted.
 - A wait for `session.ended` on an interactive session is refused before it is created: such a session rests between turns and never ends by itself. Wait on its `session.replied` instead; on an autonomous session the `session.ended` wait is created as usual.

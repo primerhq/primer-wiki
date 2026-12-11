@@ -16,6 +16,7 @@ The wiki entry point the Primer prompt names for every non-admin run (the no-ide
 - Collections hold documents and their search index: [collections](knowledge/collections).
 - Finding tools: `system__search_tools` from a few words, then `system__describe_tool` before the call: [list and describe tools](toolsets/list-and-describe-tools).
 - The core kit is the five tools every seeded agent carries: [the core kit](start-here/the-core-kit).
+- The working principles Primer's prompt carries (what to claim, how confident to be, what counts as evidence, and acting for the person), in long form with a worked example for each rule: [working principles](start-here/working-principles).
 
 ## Common runbooks
 
@@ -42,4 +43,4 @@ The runbooks a user run follows, each with its steps and its checks; the wiki ma
 
 ## Related
 
-[the core kit](start-here/the-core-kit), [sessions](sessions), [workspaces](workspaces), [collections](knowledge/collections), [list and describe tools](toolsets/list-and-describe-tools).
+[the core kit](start-here/the-core-kit), [sessions](sessions), [workspaces](workspaces), [collections](knowledge/collections), [list and describe tools](toolsets/list-and-describe-tools), [working principles](start-here/working-principles).

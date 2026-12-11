@@ -36,7 +36,7 @@ An MCP toolset whose server is down, needs a sign-in or does not answer within 6
 
 ### Yielding and approvals
 
-A tool that yields (`system__ask_user`, `workspace_ext__sleep`, `workspace_ext__watch_files`, and `system__call_tool` when it wraps one) parks the turn: the agent holds no result until the answer or the deadline arrives, and a parked run releases its worker lease until it does. Yielding tools are not offered outside primer (over MCP). An approval-gated tool parks the turn under an approval record instead; to the agent the park is silent, because its next message contains the tool result or the rejection.
+`system__ask_user` and an approval gate pause the turn: the agent holds no result until the person answers or decides, and the parked run releases its worker lease until it does. Every other wait (`workspace_ext__sleep` in `wake` mode, `workspace_ext__watch_files`, `system__wait_for_event` and the subscribe tools, and `system__call_tool` when it wraps one) returns at once with a `wait_id`, and its result arrives later as a message. Waiting tools are not offered outside primer (over MCP). An approval-gated tool parks the turn under an approval record instead; to the agent the park is silent, because its next message contains the tool result or the rejection.
 
 ### The rank rule
 

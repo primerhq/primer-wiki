@@ -1,32 +1,33 @@
 ---
 title: "Waiting for events"
-summary: "Pause a turn until an event, a trigger or a channel message arrives: which tools pause, and how they resume."
+summary: "A wait returns at once with a wait_id and its result arrives as a message: which tools wait, sleep's two modes, and how a result reaches you."
 order: 4
 tools: [system__wait_for_event, workspace_ext__subscribe_to_trigger, workspace_ext__subscribe_to_channel_event]
 related: [human-in-the-loop/ask-user, utilities/sleep-and-watch-files, sessions/messaging-other-sessions]
 ---
 ## What it is
-A pausing tool parks your turn until something happens. Use one instead of polling: `system__wait_for_event` waits for a platform event, `workspace_ext__subscribe_to_trigger` for a trigger's next fire, and `workspace_ext__subscribe_to_channel_event` for a matching channel event. This page also lists every other tool that pauses.
+A wait does not hold your turn. `system__wait_for_event` waits for a platform event, `workspace_ext__subscribe_to_trigger` for a trigger's next fire, and `workspace_ext__subscribe_to_channel_event` for a matching channel event: each returns at once with a `wait_id`, you carry on or end your turn, and when the thing you waited for happens its result arrives as a message that starts your next turn. Use one instead of polling. `system__ask_user` and an approval gate are the exception: they pause the turn until the person answers or decides. This page also lists every other tool that waits.
 
 ## Concepts
-- **A pause parks the turn.** The call does not answer yet. The session parks, the worker is released, and no compute is used. When the event arrives, any worker resumes the session and the call answers: the event, a timeout or a cancel. The session reads its agent again at the resume, so a prompt or tool change made while it waited applies.
-- **Every tool that pauses:**
+- **A wait returns at once.** The call answers immediately with a `wait_id`. The session is not parked, the worker is not held, and no compute waits. When the event (or the trigger fire, or the channel event) arrives, the platform messages the session the result and that message starts the session's next turn: the event, a timeout or a cancel. List what you are waiting on with `system__list_waits`; end one early with `system__cancel_wait`.
+- **The exception: ask_user and an approval gate.** They still pause the turn: the call does not answer yet, the session parks, the worker is released, and the turn resumes with the answer as the call's result. No compute is used while they pause.
+- **Every tool that waits:**
 
-| Tool | Pauses until | Use it for |
+| Tool | What it does | Use it for |
 |---|---|---|
-| `system__ask_user` | a person answers | a question only a person can answer ([ask the user](human-in-the-loop/ask-user)) |
-| `system__wait_for_event` | a platform event matches your filter | a session ending, a trigger firing, a document landing |
-| `workspace_ext__sleep` | the seconds pass | a fixed delay ([sleep and watch files](utilities/sleep-and-watch-files)) |
-| `workspace_ext__watch_files` | a workspace path changes | a build output or a report file |
-| `workspace_ext__invoke_graph` | the graph you run in your session ends | a multi-step workflow ([run a graph](graphs/run-a-graph)) |
-| `workspace_ext__subscribe_to_trigger` | the trigger fires next | the next tick of a schedule, the next webhook call |
-| `workspace_ext__subscribe_to_channel_event` | a matching event fires a channel trigger | a command such as `/approve` in a room |
-| `canvas__canvas_wait` | the user acts on your session's canvas | see [the canvas](human-in-the-loop/canvas) |
+| `system__ask_user` | pauses the turn until a person answers | a question only a person can answer ([ask the user](human-in-the-loop/ask-user)) |
+| `system__wait_for_event` | returns at once with a `wait_id`; the event arrives as a message | a session ending, a trigger firing, a document landing |
+| `workspace_ext__sleep` | `hold` waits up to 60 seconds in place; `wake` returns at once with a `wait_id` | a fixed delay ([sleep and watch files](utilities/sleep-and-watch-files)) |
+| `workspace_ext__watch_files` | returns at once with a `wait_id`; a change arrives as a message | a build output or a report file |
+| `workspace_ext__invoke_graph` | the graph runs and its result returns | a multi-step workflow ([run a graph](graphs/run-a-graph)) |
+| `workspace_ext__subscribe_to_trigger` | returns at once with a `wait_id`; the fire arrives as a message | the next tick of a schedule, the next webhook call |
+| `workspace_ext__subscribe_to_channel_event` | returns at once with a `wait_id`; the event arrives as a message | a command such as `/approve` in a room |
+| `canvas__canvas_wait` | returns at once with a `wait_id`; the click arrives as a message | see [the canvas](human-in-the-loop/canvas) |
 
-- **Through the door.** A pausing tool called through `system__call_tool` pauses the same way, and its answer is the `call_tool` result.
-- **Sessions only.** Only a workspace session can park. With no session, `system__wait_for_event` and the subscribe tools answer `unsupported-surface`. MCP clients do not see pausing tools at all: they poll.
-- **Time limits.** `system__wait_for_event` takes `timeout_seconds`. Without it, and for the subscribe tools, which take none, the wait ends at the global yield cap: 60 minutes by default.
-- **While you wait.** A message from a person or another session queues behind the park ([messaging other sessions](sessions/messaging-other-sessions)). A person can cancel the wait, or the session, from the console when they rank at or above the session.
+- **Through the door.** A waiting tool called through `system__call_tool` behaves the same, and its answer is the `call_tool` result carrying the `wait_id`.
+- **Sessions only.** Only a workspace session can wait. With no session, `system__wait_for_event` and the subscribe tools answer `unsupported-surface`. MCP clients do not see the waiting tools at all: they poll.
+- **Time limits.** `system__wait_for_event` takes `timeout_seconds`. Without it, and for the subscribe tools, which take none, the wait ends at the global cap: 60 minutes by default. The timeout arrives as a message.
+- **While you wait.** Your turn is free: the session can take other work, and a message from a person or another session starts a turn as usual. A person can cancel a wait from the console when they rank at or above the session.
 
 ### `system__wait_for_event`
 - `event_types` (at least one): globs over event types, such as `session.ended` or `session.*`.
@@ -38,7 +39,7 @@ A pausing tool parks your turn until something happens. Use one instead of polli
 - **The event types.** Sessions: `session.invoked`, `session.steered`, `session.messaged`, `session.replied`, `session.parked`, `session.resumed`, `session.ended` (payload `ended_reason`), `session.turn_failed` and `session.wake`. Workspaces: `workspace.file_changed`, `workspace.exec_started` and `workspace.exec_exited`. Also `trigger.fired` (`entity_id` is the trigger), `trigger.delivery_failed`, `turn.started`, `tool.called`, `llm.called`, `mcp.tool_called`, `approval.requested`, `approval.decided`, `graph.node_entered`, `graph.node_exited`, `collection.document_pushed`, `collection.document_deleted`, the `canvas.*` events, and `<kind>.created`, `<kind>.updated` and `<kind>.deleted` for agents, graphs, collections, documents and toolsets (`agent.created`).
 
 ### The subscribe tools
-- `workspace_ext__subscribe_to_trigger` takes the trigger's `id`, never its slug. The trigger must exist and be enabled (`trigger_not_found_or_disabled` otherwise). It saves a one-shot `parked_session` subscription for this call; the next fire wakes you and deletes it ([subscriptions](triggers/subscriptions)).
+- `workspace_ext__subscribe_to_trigger` takes the trigger's `id`, never its slug. The trigger must exist and be enabled (`trigger_not_found_or_disabled` otherwise). It saves a one-shot `parked_session` subscription for this call; the next fire delivers the result as a message and deletes it ([subscriptions](triggers/subscriptions)).
 - `workspace_ext__subscribe_to_channel_event` takes the `id` of an enabled `channel` trigger and an optional `event_matcher`. Every field you set must hold: `event_type` (required: `message.posted`, `command.invoked`, `component.acted`, `reaction.added`, `reaction.removed`, `message.edited`, `member.joined`, `bot.installed`, `bot.removed` or `room.created`), `surface`, `room_external_ids`, `command_name`, `mentions_bot`, `sender_roles_any`, `sender_ids_any` and `text_pattern`. Leave the matcher out to wake on any event of the trigger. An unsafe `text_pattern` answers `validation-error`.
 - The answer is `{ok, fire_context, payload}` on the fire (`fire_context` has the trigger, `fired_at`, `scheduled_for` and `fire_id`, and a channel event under `event`; with no template the payload is the fire context), `{timed_out: true, elapsed_seconds, trigger_id}` at the cap, or `{cancelled: true, cancel_reason}`.
 - The fire runs at no more than its owners' rank. If the trigger's owner ranks below the person who started your session, the fire is refused (`steer_outranks_fire`) and your wait runs to its cap.
@@ -47,7 +48,7 @@ A pausing tool parks your turn until something happens. Use one instead of polli
 1. Pick the tool from the table. For a platform event, use `system__wait_for_event`.
 2. Write the narrowest filter: one event type and an `eq` matcher on the id you care about.
 3. Set `timeout_seconds` when 60 minutes is too long or too short.
-4. Call the tool. Your turn parks.
+4. Call the tool. You get a `wait_id`; carry on or end your turn.
 5. Read the answer: act on `event`, decide on `timed_out` whether to wait again, and stop on `cancelled`.
 
 ## Tool calls
@@ -82,7 +83,7 @@ Reference: [`system__wait_for_event`](reference/tools/system/wait_for_event)
 ```
 
 ### Subscribe to a trigger's next fire
-`workspace_ext__subscribe_to_trigger` parks until the trigger fires.
+`workspace_ext__subscribe_to_trigger` returns at once with a `wait_id`; the trigger's fire arrives as a message.
 
 ```json
 {"tool": "workspace_ext__subscribe_to_trigger", "arguments": {"trigger_id": "tr-3f9a1c0b7d42"}}
@@ -91,7 +92,7 @@ Reference: [`system__wait_for_event`](reference/tools/system/wait_for_event)
 Reference: [`workspace_ext__subscribe_to_trigger`](reference/tools/workspace_ext/subscribe_to_trigger)
 
 ### Wait for a command in a channel
-`workspace_ext__subscribe_to_channel_event` parks until someone runs `/approve` on the channel trigger.
+`workspace_ext__subscribe_to_channel_event` returns at once with a `wait_id`; the event arrives as a message when someone runs `/approve` on the channel trigger.
 
 ```json
 {"tool": "workspace_ext__subscribe_to_channel_event", "arguments": {"trigger_id": "tr-9b2e5f1a7c3d", "event_matcher": {"event_type": "command.invoked", "command_name": "approve"}}}
@@ -101,10 +102,10 @@ Reference: [`workspace_ext__subscribe_to_channel_event`](reference/tools/workspa
 
 ## Gotchas
 - After a subscribe tool times out or is cancelled, its one-shot subscription stays on the trigger until a fire reaches it, which deletes it and wakes nothing: the trigger's next fire, or for `workspace_ext__subscribe_to_channel_event` the next event its matcher matches. A disabled trigger keeps it until the trigger is deleted.
-- A wait for `session.ended` on an interactive session is refused before it parks: such a session rests between turns and never ends by itself. Wait on its `session.replied` instead; on an autonomous session the `session.ended` wait parks as usual.
+- A wait for `session.ended` on an interactive session is refused before it is created: such a session rests between turns and never ends by itself. Wait on its `session.replied` instead; on an autonomous session the `session.ended` wait is created as usual.
 - An event that happened before your call does not wake you. Check the current state first, then wait.
 - A wait on `session.*` with no matcher wakes on the first event of any session. Always add an `eq` matcher.
-- Deleting a trigger also deletes the waits on it. The waiting session stays parked until its cap.
+- Deleting a trigger also deletes the waits on it. The wait ends at its cap and the timeout arrives as a message.
 
 ## Related
 [ask the user](human-in-the-loop/ask-user), [sleep and watch files](utilities/sleep-and-watch-files), [messaging other sessions](sessions/messaging-other-sessions), [subscriptions](triggers/subscriptions), [start a session](sessions/start-a-session).

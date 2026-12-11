@@ -113,7 +113,7 @@ Reread the collection and the live gate with the same exact reads above. After e
 | not found / HTTP 404 | collection is absent or hidden; ask its owner rather than probing hidden rows |
 | conflict / HTTP 409 naming an unregistered provider | missing and unusable providers are intentionally indistinguishable; ask an admin to check registration and your use grant |
 | validation error / HTTP 422 | invalid request fields; use the generated reference schema and the confirmed configuration |
-| `search.state=error`, even with HTTP 200 | backfill failed or was interrupted; fix its recorded cause, then request a fresh approved retry |
+| `search.state=error`, even with HTTP 200 | backfill failed or was interrupted; fix its recorded cause, then request a fresh approved retry. An interruption left by a restart resumes itself at the next boot (no manual re-enable); an `error` naming a missing provider needs the provider registered before the retry |
 | semantic mode unavailable | search is disabled or not ready; inspect status, not a fallback result |
 
 ## Related

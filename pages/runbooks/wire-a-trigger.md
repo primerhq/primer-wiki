@@ -91,6 +91,8 @@ Channel sources require the actual provider/room, event matcher and listener act
 {"tool": "trigger__create_subscription", "arguments": {"trigger_id": "tr-42", "config": {"kind": "agent_fresh_session", "workspace_id": "team-work", "agent_id": "team-helper"}, "payload_template": "Report fire {{ fire_id }} from {{ trigger_id }}.", "parallelism": "queue", "enabled": false}}
 ```
 
+A fresh-session config may also name a `report_to_session_id`: the fired session messages that session when it ends, with how it ended and its final answer; the save refuses a target that does not exist or that the owner cannot message, and a target gone or ended at fire time still fires the session, without the report.
+
 The config may seed the fresh session with a runbook and rank it: `base_runbook` a page under the system wiki's `runbooks/` tree (the fired session opens with it in its base prompt, and the page must be a stored one when the subscription is saved), and `priority` the fired session's rank (an omitted one keeps the agent's default):
 
 ```json

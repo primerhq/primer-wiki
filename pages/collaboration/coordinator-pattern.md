@@ -6,7 +6,7 @@ tools: [workspace__ls, workspace__read, workspace__write, workspace_ext__watch_f
 related: [collaboration/other-patterns, utilities/sleep-and-watch-files, workspaces/in-session-file-tools, sessions/messaging-other-sessions]
 ---
 ## What it is
-One workspace holds a single COORDINATOR session and several sub-agent sessions. The coordinator hands out tasks through a task-assignment file and waits for answers with a file watch; each sub-agent works from the assignment file and writes its answer to its own response file. The coordination medium is files: no new primitive is involved, and the waits are yields, so a waiting session parks and releases its worker instead of holding one.
+One workspace holds a single COORDINATOR session and several sub-agent sessions. The coordinator hands out tasks through a task-assignment file and waits for answers with a file watch; each sub-agent works from the assignment file and writes its answer to its own response file. The coordination medium is files: no new primitive is involved, and the waits are stored, so a waiting session is idle and holds no worker.
 
 ## Concepts
 - **The file shape (the approved default).** One task-assignment file maintained by the coordinator, plus ONE response file per sub-agent: each sub-agent owns `<agent-id>.status.md` and the coordinator reads them all. The default keeps concurrent writes apart (each writer owns one file) and makes completion detection per-file and clean. The trade-off variant is ONE shared response file whose entries are labelled per agent: one file to watch, but two sub-agents writing the same file interleave between their reads and writes, so the writer must re-read before each write.
@@ -36,7 +36,7 @@ Creates the file (or replaces one this session has read):
 Reference: [`workspace__write`](reference/tools/workspace/write)
 
 ### Watch the response file
-Parks the turn until the file changes or the timeout passes:
+The call returns at once with a `wait_id`; the result arrives as a message when the file changes or the timeout passes:
 
 ```json
 {"tool": "workspace_ext__watch_files", "arguments": {"paths": [".state/shared/collab/agent-researcher.status.md"], "timeout_seconds": 600, "batch_window_ms": 500}}

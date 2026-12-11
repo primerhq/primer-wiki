@@ -32,7 +32,7 @@ Starts the target's next turn, or queues behind its current one:
 Reference: [`workspaces__message_session`](reference/tools/workspaces/message_session)
 
 ### Wait for the reply
-Parks your turn until a message reaches your own session:
+Wait for a message to reach your own session: the call returns at once with a `wait_id`, and the result arrives as a message when one does:
 
 ```json
 {"tool": "system__wait_for_event", "arguments": {"event_types": ["session.messaged"], "fields": [{"path": "session_id", "op": "eq", "value": "sess-3f9a1c8d2b7e"}], "timeout_seconds": 900}}

@@ -19,8 +19,9 @@ related: [sessions/control-a-session, sessions/find-sessions, sessions/start-a-s
 | ended, and it can reopen | reopens with a divider, then a new turn | `woken` |
 | in a turn | queued; the running turn reads it after its current tool call, at its next round boundary | `queued` |
 | idle with older messages queued | queued behind them, one per turn boundary | `queued` |
-| parked on `ask_user` or an approval | queued; the park keeps waiting, and the message is never the answer | `queued` |
-| parked on `wait_for_event` | queued; a wait on `session.messaged` that matches ends now | `queued` |
+| parked on `ask_user` | the person who owns the conversation sends the answer: the park resolves with the message, and the resumed call answers `{answered: false, person_said: <text>}`; a peer's or another person's message is queued, and never the answer | `woken` for the answer, `queued` otherwise |
+| parked on an approval | queued; the park keeps waiting, and the message is never the answer | `queued` |
+| a graph node parked on `wait_for_event` | queued; the node's park keeps waiting. Outside a graph the wait is stored, not a park: the session is idle and starts its next turn with the message, and a stored wait on `session.messaged` that matches fires, its result arriving as a message | `queued` |
 | paused | queued; it stays paused and reads it after a resume | `queued` |
 | a graph session | as above by state; the graph re-runs, and your raw text is recorded in its transcript but never read by the graph | as above |
 
@@ -77,7 +78,7 @@ Send only if the target would start a turn now:
 Reference: [`workspaces__message_session`](reference/tools/workspaces/message_session)
 
 ### Wait for a reply
-Park your turn until a message reaches your own session (put your session id in `value`).
+Wait for a message to reach your own session (put your session id in `value`): the call returns at once with a `wait_id`, and the result arrives as a message.
 
 ```json
 {"tool": "system__wait_for_event", "arguments": {"event_types": ["session.messaged"], "fields": [{"path": "session_id", "op": "eq", "value": "sess-3f9a1c8d2b7e"}], "timeout_seconds": 900}}

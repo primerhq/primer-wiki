@@ -41,6 +41,7 @@ Reference: [`web__web_fetch`](reference/tools/web/web_fetch)
 
 ## Gotchas
 - Read pages with `web__web_fetch`; use `web__http_request` for APIs and raw responses. A search hit is a pointer, not the page.
+- When a page needs a click, a filled form, a login or hides behind a bot check, a fetch cannot do it: drive a real browser instead, [use a browser](runbooks/use-a-browser).
 - A provider key with surrounding whitespace, a control character or a non-ASCII character (typically a pasted trailing newline) is refused before any request: the call answers `web-search not available: <provider> api_key has surrounding whitespace or a control/non-ASCII character; re-enter it` (the same shape under `web-fetch not available`). Retrying does not help: the key itself must be re-entered. Tell an admin, the fix is at [web search and fetch settings](providers/web-search-and-fetch).
 - A single misconfigured provider fails the call with `web-search not available: ...` or `web-fetch not available: ...`. An aggregated list that exhausts every provider fails with `web-search failed: all N providers failed: ...` or `web-fetch failed: ...`, naming each provider's error.
 - An egress refusal inside an aggregated fetch setting (the local fetcher reaches a private address) drops to the next provider, which may fetch from its own network; a single `local` setting answers `web-fetch not available: refused: ...` instead.

@@ -115,10 +115,10 @@ Act on a ref the snapshot named, for example a click:
 {"name":"workspace__exec","arguments":{"command":"bin/agent-browser --session invoice-check click @e14","description":"open the invoice the task needs"}}
 ```
 
-Save what the page shows, and let the person see it:
+Save what the page shows, and let the person see it. `screenshot` does not create its destination folder, so make it first:
 
 ```json
-{"name":"workspace__exec","arguments":{"command":"bin/agent-browser --session invoice-check screenshot screenshots/invoice-check/01-invoice.png","description":"save a screenshot of the result","writes":["screenshots/"]}}
+{"name":"workspace__exec","arguments":{"command":"mkdir -p screenshots/invoice-check && bin/agent-browser --session invoice-check screenshot screenshots/invoice-check/01-invoice.png","description":"save a screenshot of the result","writes":["screenshots/"]}}
 ```
 
 ```json

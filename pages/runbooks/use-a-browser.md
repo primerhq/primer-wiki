@@ -94,6 +94,8 @@ Make it runnable, then download Chrome for Testing through it, so it lands under
 {"name":"workspace__exec","arguments":{"command":"bin/agent-browser install","description":"download the Chrome for Testing build agent-browser drives, through the wrapper","timeout_ms":300000}}
 ```
 
+After it succeeds, add one line to `agents.md` ([agents.md](workspaces/agents-md)) that agent-browser, the browser and the `bin/agent-browser` wrapper are installed, so a later task in this workspace skips the install.
+
 ### 3. Open, act and screenshot, one browser per task
 Name the task's session and open the page:
 

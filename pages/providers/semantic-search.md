@@ -90,6 +90,7 @@ Reference: [`system__invalidate_semantic_search_provider`](reference/tools/syste
 - Deleting a row does not check its collections: the reference lives in the collection's search block, and a broken reference surfaces through that block's error state. Re-point or delete the collection first.
 - The reserved id `lance` is the local store bootstrap seeds: it cannot be created (409) or deleted (403).
 - A config that does not match `provider` is a `validation-error`, and a mask sent back after the origin changed is refused: send the real password.
+- DiskANN: `storage_layout` (and its knobs like `num_neighbors`, `search_list_size`, `max_alpha`) are index options — the platform renders them inside the `WITH (...)` clause of its `CREATE INDEX ... USING diskann` statement. They are not bare index options you add to the CREATE INDEX yourself: a hand-written `CREATE INDEX ... storage_layout = ...` outside a `WITH (...)` clause is a syntax error. Set `enable_diskann` and the knobs on the provider row and let the platform render the DDL.
 - The invalidate tool and the update/delete eviction reach only the process that runs them: other server processes keep their cached adapter until it is evicted there or the process restarts.
 
 ## Related

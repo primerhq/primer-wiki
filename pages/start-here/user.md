@@ -36,6 +36,8 @@ The runbooks a user run follows, each with its steps and its checks; the wiki ma
 - Collaboration patterns (agents working together): [collaboration](collaboration).
 - Diagnose and repair an unexpected platform error: [runbooks/diagnose-and-repair](runbooks/diagnose-and-repair) - this one needs an admin; a run that is not an admin reports the error with its evidence and says the runbook needs an admin.
 
+The full set is in [runbooks](runbooks).
+
 ## Gotchas
 
 - A wiki path is a slug path (`sessions`), not the file's `.md` and not a URL.

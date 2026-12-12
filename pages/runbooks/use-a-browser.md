@@ -1,7 +1,7 @@
 ---
 title: Use a browser
 summary: Drive a real browser inside a workspace to click, fill and read a page a fetch cannot reach, with its logins kept in the workspace.
-tools: [workspaces__list_workspace_templates, workspaces__get_workspace_template, workspaces__list_workspaces, workspaces__create_workspace, workspace__exec, workspace__write, client__open_file, workspaces__create_workspace_template, system__describe_tool]
+tools: [workspaces__list_workspace_templates, workspaces__get_workspace_template, workspaces__list_workspaces, workspaces__create_workspace, workspace__exec, workspace__write, client__open_file, workspaces__create_workspace_template, workspaces__list_workspace_provider_choices, system__describe_tool]
 related: [purpose-map, web/search-and-fetch, workspaces/templates, workspaces/in-session-file-tools, human-in-the-loop/open-file, runbooks/conventions]
 runbook:
   kind: procedure
@@ -72,26 +72,26 @@ Check whether the wrapper already exists:
 {"name":"workspace__exec","arguments":{"command":"test -x bin/agent-browser && echo yes || echo no","description":"check whether the agent-browser wrapper is installed","access":"read"}}
 ```
 
-When it answers `no`, install the CLI and the browser it drives. These two lines are the only place a bare `agent-browser` command belongs; every later command goes through the wrapper, so its state stays in the workspace instead of the shared host home:
+When it answers `no`, install the CLI first. This is the only place a bare `agent-browser` command belongs; it only installs the native binary, before any browser or state exists for it to put anywhere:
 
 ```json
 {"name":"workspace__exec","arguments":{"command":"npm install -g agent-browser","description":"install the agent-browser CLI"}}
 ```
 
-```json
-{"name":"workspace__exec","arguments":{"command":"agent-browser install","description":"download the Chrome for Testing build agent-browser drives","timeout_ms":300000}}
-```
-
-Write the wrapper, verbatim:
+Write the wrapper, verbatim, before downloading the browser: `agent-browser install` saves Chrome for Testing under whichever home is active when it runs, so installing it before the wrapper exists puts the browser under the shared host home, where the wrapper's own, later calls (`HOME` set to `.browser-home`) cannot find it.
 
 ```json
 {"name":"workspace__write","arguments":{"path":"bin/agent-browser","content":"#!/bin/sh\n# Runs agent-browser with this workspace's own home, so its vault, saved state and config stay here.\nhere=\"$(cd \"$(dirname \"$0\")/..\" && pwd)\"\nmkdir -p \"$here/.browser-home\"\nHOME=\"$here/.browser-home\" exec agent-browser \"$@\"\n"}}
 ```
 
-Then make it runnable:
+Make it runnable, then download Chrome for Testing through it, so it lands under `.browser-home` where every later command looks for it:
 
 ```json
 {"name":"workspace__exec","arguments":{"command":"chmod +x bin/agent-browser","description":"make the agent-browser wrapper runnable"}}
+```
+
+```json
+{"name":"workspace__exec","arguments":{"command":"bin/agent-browser install","description":"download the Chrome for Testing build agent-browser drives, through the wrapper","timeout_ms":300000}}
 ```
 
 ### 3. Open, act and screenshot, one browser per task
@@ -132,38 +132,41 @@ Close the browser once the task is done, before starting the next task's session
 Keep one browser open at a time in the workspace: open the next task's session only after the previous one closed.
 
 ### 4. Log in without a password on a command line
-A tool argument and a shell command both end up in the transcript or the process list, so the password itself never goes through either. The person types it directly into the console's attached terminal for this workspace, not through a tool call ([not-agent-callable](not-agent-callable)):
+A tool argument and a shell command both end up in the transcript or the process list, so the password itself never goes through either. The person types the whole line directly into the console's attached terminal for this workspace, not through a tool call ([not-agent-callable](not-agent-callable)): `auth save` takes the login page's URL and the username as arguments, and the password only from standard input (`--password-stdin`), so the person reads their own keystrokes into a shell variable first and pipes it in, never typing the password itself as part of the command:
 
 ```bash
-bin/agent-browser auth save acme --password-stdin
+read -rs PW && printf '%s' "$PW" | bin/agent-browser auth save acme --url https://example.com/login --username alice --password-stdin; unset PW
 ```
 
-They are prompted for the account name, then type or paste the password, which `agent-browser` reads from its own standard input. Once it is saved, sign in for a task:
+Once it is saved, sign in for a task:
 
 ```json
 {"name":"workspace__exec","arguments":{"command":"bin/agent-browser --session invoice-check auth login acme","description":"sign in with the saved credential"}}
 ```
 
 ### 5. When the page shows a bot wall, switch to Camoufox
-A page that fails with `navigator.webdriver` visible, or that otherwise answers differently to Chrome than to a real browser, needs a stealthier engine. Install Camoufox once, into its own virtual environment (an unmanaged install into the host's own Python refuses):
+A page that fails with `navigator.webdriver` visible, or that otherwise answers differently to Chrome than to a real browser, needs a stealthier engine. Install Camoufox once, into its own virtual environment (an unmanaged install into the host's own Python refuses). Camoufox needs Python 3.11 or newer; `python3.11` below is a worked example, use whichever interpreter on the host satisfies that:
 
 ```json
 {"name":"workspace__exec","arguments":{"command":"python3.11 -m venv .venv-cam && .venv-cam/bin/pip install 'camoufox[geoip]' && .venv-cam/bin/python -m camoufox fetch","description":"install Camoufox into its own virtual environment","timeout_ms":600000}}
 ```
 
-Find the installed binary and note its path in `agents.md` ([agents.md](workspaces/agents-md)), so the next task does not repeat the install:
+Ask Camoufox itself for the binary it installed, rather than guessing a cache path: `launch_options` resolves and returns the exact executable it would launch.
 
 ```json
-{"name":"workspace__exec","arguments":{"command":"find \"$HOME/Library/Caches\" -iname camoufox -type f 2>/dev/null","description":"find the installed Camoufox binary","access":"read"}}
+{"name":"workspace__exec","arguments":{"command":".venv-cam/bin/python -c \"from camoufox.utils import launch_options; print(launch_options(headless=True)['executable_path'])\"","description":"ask Camoufox for its installed binary's path","access":"read"}}
 ```
 
 Open through the wrapper with the Firefox engine and that path:
 
 ```json
-{"name":"workspace__exec","arguments":{"command":"bin/agent-browser --engine firefox --executable-path \"<path from agents.md>\" --session invoice-check open https://example.com/invoices","description":"open the page through Camoufox"}}
+{"name":"workspace__exec","arguments":{"command":"bin/agent-browser --engine firefox --executable-path \"<path the previous command printed>\" --session invoice-check open https://example.com/invoices","description":"open the page through Camoufox"}}
 ```
 
 The rest of the loop, snapshot, act, screenshot, close, stays the same.
+
+### 6. Note what worked, per site
+After the task, add one line to `agents.md` ([agents.md](workspaces/agents-md)) so the next task does not repeat the discovery: the site, the engine that worked (`chrome` or `firefox`), the Camoufox binary's path when Step 5 ran, and the vault entry's name when Step 4 saved one, never the password itself. For example: `example.com/invoices: engine firefox (Camoufox), vault entry acme, binary path <printed in Step 5>`.
 
 ## Verification
 - The task's last screenshot exists:
@@ -174,13 +177,13 @@ The rest of the loop, snapshot, act, screenshot, close, stays the same.
 
 Expected: `found`, confirming the file the person was shown actually exists, not just that the call answered.
 
-- The browser is closed, so nothing is left running for the next task to collide with:
+- The browser is closed, so nothing is left running for the next task to collide with. `close` ends the session's daemon, so it drops out of the active list rather than merely losing its page:
 
 ```json
-{"name":"workspace__exec","arguments":{"command":"bin/agent-browser --session invoice-check get url","description":"confirm the session has no open browser after close","access":"read"}}
+{"name":"workspace__exec","arguments":{"command":"bin/agent-browser session list","description":"confirm the task's session is no longer active","access":"read"}}
 ```
 
-Expected: the session reports it has no open browser, not a stale page.
+Expected: `invoice-check` is absent from the listed sessions. A `get url` after `close` is not a valid check here: it would start a fresh browser instead of reporting that none is open.
 
 ## Refusal and failure
 | result | meaning and next move |
@@ -200,7 +203,13 @@ Expected: the session reports it has no open browser, not a stale page.
 ## Admin only: create the browser template
 > Admin only: a run below admin gets `forbidden` on these calls; ask an admin.
 
-A privileged local template runs every command unwrapped, with the host's own access: anyone it is shared with can reach past this one workspace into whatever the host process can reach. Share it only with people already trusted with that ([workspace templates](workspaces/templates)). Create it with the idle timeout and a short socket directory agent-browser needs (a workspace-rooted path can be longer than the Unix domain socket limit), and, only on a host behind a TLS-intercepting proxy, its CA bundle variables:
+A privileged local template runs every command unwrapped, with the host's own access: anyone it is shared with can reach past this one workspace into whatever the host process can reach. Share it only with people already trusted with that ([workspace templates](workspaces/templates)). First find the local provider's actual id; do not assume it is `local` (an install may run more than one local provider):
+
+```json
+{"tool":"workspaces__list_workspace_provider_choices","arguments":{}}
+```
+
+Note the id of the row whose `kind` is `local`. Create the template on it, with the idle timeout and a short socket directory agent-browser needs (a workspace-rooted path can be longer than the Unix domain socket limit), and, only on a host behind a TLS-intercepting proxy, its CA bundle variables. The call below uses `local`, the built-in provider's id, as a worked example; use whatever the previous call returned:
 
 ```json
 {"tool":"workspaces__create_workspace_template","arguments":{"entity":{"id":"browser","description":"A privileged local workspace for driving a real browser","provider_id":"local","backend":{"kind":"local","privileged":true},"env":{"AGENT_BROWSER_IDLE_TIMEOUT_MS":"600000","AGENT_BROWSER_SOCKET_DIR":"/tmp/ab-sock"}}}}

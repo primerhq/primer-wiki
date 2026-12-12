@@ -35,6 +35,7 @@ The runbooks a user run follows, each with its steps and its checks; the wiki ma
 - Find what exists (the short digest of ids for a topic): [runbooks/find-what-exists](runbooks/find-what-exists).
 - Collaboration patterns (agents working together): [collaboration](collaboration).
 - Diagnose and repair an unexpected platform error: [runbooks/diagnose-and-repair](runbooks/diagnose-and-repair) - this one needs an admin; a run that is not an admin reports the error with its evidence and says the runbook needs an admin.
+- Use a browser (find or create the kept workspace, install once, the loop, logins without a password on the line, a bot-wall fallback): [runbooks/use-a-browser](runbooks/use-a-browser).
 
 The full set is in [runbooks](runbooks).
 

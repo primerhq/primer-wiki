@@ -109,6 +109,7 @@ Reference: [`workspaces__delete_workspace_template`](reference/tools/workspaces/
 - A template you copied from a read carries masked secrets, and a create refuses a mask (`validation-error`). Type the secrets again in the copy.
 - `order_by` on a field that holds a secret (such as `env`) is a `validation-error`.
 - The admin-only rule stops a user from rewriting the template, not from building a workspace from it and running code beside its mounts, secret files and service account. An admin must not put those in a template that ordinary users may use.
+- A privileged local template for driving a real browser is one such template: share it only with people already trusted with unsandboxed host access. [Use a browser](runbooks/use-a-browser) names the fields it needs.
 - `init_commands` are not admin-only. On a local provider they run in a shell on the server.
 - A GPU resource name under `kubernetes.io/`, or one that starts with `requests.`, is refused for everyone.
 - A CPU or memory of zero or less, and a `pvc_size` that is not a valid quantity, are refused when the template is written. A CPU or memory above 1024 cores or 64 TiB is refused when a workspace is built from it.

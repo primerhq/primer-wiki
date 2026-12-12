@@ -28,6 +28,7 @@ Four of the set are standing instructions for a session primer starts with them.
 | [runbooks/harvest-knowledge](runbooks/harvest-knowledge) | harvest what works from the person's past sessions, or find a skill and harvest one from a link, into `knowledge-<username>`: the items with their evidence (the skills with `kind: skill` and their verified mapping), the store kept lean, the digest, and its use |
 | [runbooks/harvest-memories](runbooks/harvest-memories) | harvest what primer has learned about a person from their sessions into `memories-<username>`: the items with their evidence, the store kept lean, and its use before acting |
 | [runbooks/manage-a-workspace](runbooks/manage-a-workspace) | create from a template, verify files and a session, then deliberately destroy the workspace |
+| [runbooks/use-a-browser](runbooks/use-a-browser) | drive a real browser in a workspace for a page a fetch cannot reach, with its logins kept there |
 | [runbooks/create-an-agent](runbooks/create-an-agent) | select a usable profile, approve a full agent definition and verify invocation |
 | [runbooks/create-and-run-a-graph](runbooks/create-and-run-a-graph) | approve a graph definition, run its nodes and verify the session output |
 | [runbooks/enable-collection-search](runbooks/enable-collection-search) | approve background vector backfill, prove semantic hits and deliberately disable |

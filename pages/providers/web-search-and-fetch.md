@@ -95,6 +95,7 @@ Reference: [`system__set_egress_policy`](reference/tools/system/set_egress_polic
 - A `set_` with an unknown id (a typo, or a row deleted since you listed them) or an empty list is a `validation-error`, and nothing is stored. Read the ids with the matching `get_` first.
 - A provider row the active config names cannot be deleted (409 `cascade_blocked`); the reserved rows `DuckDuckGo` and `local` cannot be created (409) or deleted (403).
 - A bad key is refused before any request, and retrying does not help: re-enter the key. The refusal names no part of the key.
+- Firecrawl migrated from the retired `/v1` API to `/v2`: search results now arrive as `data.web[]` instead of `data[]`, and scraping uses `/v2/scrape` (same response shape as before). Adapters written against the old `/v1/search` shape need updating.
 - `type=unavailable` from a `get_` means the setting row is missing: the server creates it at startup, so check the server logs.
 - A floor entry in the egress allowlist (metadata range `169.254.0.0/16`, IPv6 link-local `fe80::/10`, their IPv4-mapped forms, or the names `metadata.google.internal` / `metadata`) is refused with a `validation-error` naming it; `0.0.0.0/0` and `::/0` are refused too, and loopback is the one private range an admin may allow.
 

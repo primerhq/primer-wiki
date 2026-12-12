@@ -113,6 +113,7 @@ Reference: [`system__list_embedding_providers`](reference/tools/system/list_embe
 - The dimension is learned once, from the first chunk. Pointing a collection with data at a model of another size is a 422 `dimension-mismatch`; the fix is to delete its documents, re-create the collection with the right embedder, and re-ingest.
 - The `token` is write-only and masked on read; a mask sent back unchanged keeps the stored secret.
 - Deleting a provider a collection's search block names leaves the block pointing at nothing: update the collection first.
+- The `url` on an `openai` provider is the API base: do NOT include a `/v1/models` suffix. The platform appends the model path itself (and `/v1` where the server needs it); a URL ending in `/v1/models` makes model probes and embedding calls 404. Pass e.g. `http://localhost:1234/v1`, not `http://localhost:1234/v1/models`.
 
 ## Related
 [semantic search](providers/semantic-search), [knowledge collections](knowledge/collections).

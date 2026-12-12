@@ -101,6 +101,7 @@ The route surface also exposes the generated operations of the resource; they re
 - A resolved value never reaches a model, an answer or an error message: a failure that would have quoted it is scrubbed before it is reported.
 - A workspace's template env is re-resolved when the process re-attaches (a restart), as the workspace's owner. If the owner no longer holds read on a non-public secret the env names, the workspace fails to attach with a status that names the secret; re-share it with the owner or remove it from the template.
 - Anyone who can run commands in a workspace can use the secrets in its environment: a template env value the platform substitutes is in the shell's environment, and redaction of tool output is best-effort (an encoded or split value is not recognised). Share the workspace with people who should be able to use those secrets.
+- Platform-internal secrets such as `primer_postgres_password` must NOT be in `private` scope: the platform itself (internal builds — database connections, bootstrap, migrations) resolves them, and a private scope makes those builds fail closed once the creator loses read. Keep them at a scope the platform's internal builds can resolve.
 
 ## Related
 - [Sharing and access](start-here/sharing-and-access) - the access levels and the share flow this page uses.

@@ -1,7 +1,7 @@
 ---
 title: Maintain todos
 summary: "Keep one shared todo list in a workspace file: set it up, add, take, finish and tidy items, without two sessions overwriting each other."
-tools: [workspace__ls, workspace__read, workspace__write, workspace__edit, workspace__grep, workspace__exec, client__open_file, misc__get_datetime, workspaces__list_workspaces, workspaces__list_my_sessions, workspaces__message_session, workspaces__read_workspace_file, workspaces__write_workspace_file, system__describe_tool]
+tools: [workspace__ls, workspace__read, workspace__write, workspace__edit, workspace__grep, workspace__exec, client__open_file, misc__get_datetime, workspaces__list_workspaces, workspaces__list_my_sessions, workspaces__read_workspace_session_messages, workspaces__message_session, workspaces__read_workspace_file, workspaces__write_workspace_file, system__describe_tool]
 related: [runbooks/conventions, workspaces/in-session-file-tools, workspaces/agents-md, workspaces/files-and-log, runbooks/wire-a-trigger, runbooks/plan-a-large-task]
 runbook:
   kind: procedure
@@ -90,9 +90,17 @@ An item looks like one of these:
 
 Then tell the other agents in the workspace about it. The platform gives the root `agents.md` to every agent there at every turn ([agents.md](workspaces/agents-md)), so a short pointer is enough. Tell the person you are adding it. Ask first in prime, or in a workspace other people use. The root listing from the preconditions decides how to add it:
 
-- `agents.md` exists: read it, then add the two lines below at its end with `workspace__edit`.
-- Only `AGENTS.md` exists: add them there. A new `agents.md` would hide that file from every agent.
-- Neither exists: create `agents.md`:
+- `agents.md` exists: read it, then replace its last line with that line and the pointer, as in the first call below.
+- Only `AGENTS.md` exists: make the same edit there. A new `agents.md` would hide that file from every agent.
+- Neither exists: create `agents.md` with the second call below.
+
+The first call is for a file whose last line is "Run the tests with make test before you commit.". When the last line is in the file more than once, put the line before it in `old_string` too:
+
+```json
+{"name": "workspace__edit", "arguments": {"path": "agents.md", "old_string": "Run the tests with make test before you commit.", "new_string": "Run the tests with make test before you commit.\n\n## Todos\nThis workspace keeps a shared todo list in todos.md at its root. Read it when the person asks what is open, and record there any work that is agreed but not finished. How to change it is in the wiki page runbooks/maintain-todos, and in short at the top of the file."}}
+```
+
+The second call creates the file:
 
 ```json
 {"name": "workspace__write", "arguments": {"path": "agents.md", "content": "## Todos\nThis workspace keeps a shared todo list in todos.md at its root. Read it when the person asks what is open, and record there any work that is agreed but not finished. How to change it is in the wiki page runbooks/maintain-todos, and in short at the top of the file.\n"}}
@@ -123,9 +131,11 @@ What belongs on the list is work that is agreed but will not be finished in this
 | what | where it goes |
 |---|---|
 | the steps of the task you are on now | your own session's notes under `.state/sessions/` |
-| something to do at a set time, or again and again | a trigger ([wire a trigger](runbooks/wire-a-trigger)) |
+| a message at a set time, or a job that repeats | a trigger ([wire a trigger](runbooks/wire-a-trigger)) |
 | a large task with many steps | a plan file ([plan a large task](runbooks/plan-a-large-task)), with one item here that names it in `see` |
 | a fact or a preference of the person | their memories ([harvest memories](runbooks/harvest-memories)) |
+
+Work with a deadline is an item with `due`, even when the person says "remind me". Add the item, tell them that the list sends no reminder by itself, and offer step 8.
 
 First look for the same work already on the list. Then read the last line, `<!-- next id: T-1 -->`, and replace it with the item and the raised number in one `workspace__edit` ([reference](reference/tools/workspace/edit)). This adds two items at once:
 
@@ -165,10 +175,10 @@ To hand an item to another session, leave it open and send that session the numb
 ### 5. Finish, block or drop an item
 Every change of state is the same small edit. `old_string` is the start of the line as it stands now, and `new_string` is the start as it should be. The rest of the line stays.
 
-**Done.** Close an item only when its result exists and you checked it. Write the date and the proof, which is a file, a link, a commit or the check that passed:
+**Done.** Close an item only when its result exists and you checked it. Write today's date and the proof, which is a file, a link, a commit or the check that passed. In this example the item was taken on 23 December and finished on 28 December:
 
 ```json
-{"name": "workspace__edit", "arguments": {"path": "todos.md", "old_string": "- [~] T-2 (sess-42 2026-12-23) ", "new_string": "- [x] T-2 (2026-12-23, reports/march.md) "}}
+{"name": "workspace__edit", "arguments": {"path": "todos.md", "old_string": "- [~] T-2 (sess-42 2026-12-23) ", "new_string": "- [x] T-2 (2026-12-28, reports/march.md) "}}
 ```
 
 **Blocked.** Write the date and what it waits for, which can be another item's number:
@@ -196,7 +206,13 @@ Never delete an item to change its state, and never change an item that another 
 {"tool": "workspaces__list_my_sessions", "arguments": {"state": "ended", "limit": 200}}
 ```
 
-When the session id in the round brackets is in the answer, look for finished work first, then close the item with its proof or set it back to open. When the session has not ended, it still holds the item. Ask it with `workspaces__message_session`, and ask the person before you take the item over.
+When the session id in the round brackets is in the answer, find out how far it got. Look at the files the item names, and read the end of that session's transcript with `workspaces__read_workspace_session_messages` ([reference](reference/tools/workspaces/read_workspace_session_messages)). The `workspace_id` is the one in the answer you just got:
+
+```json
+{"tool": "workspaces__read_workspace_session_messages", "arguments": {"workspace_id": "invoice-parser", "session_id": "sess-42", "tail": true, "limit": 20}}
+```
+
+The transcript says what the session claimed. Check the result itself, then close the item with its proof, or set it back to open. When the session has not ended, it still holds the item. Ask it with `workspaces__message_session`, and ask the person before you take the item over.
 
 **Move the finished items out.** Do this when the person asks, or when more than 30 finished items make the list slow to read. One `workspace__exec` ([reference](reference/tools/workspace/exec)) appends them to `todos-done.md` and then removes them from `todos.md`:
 

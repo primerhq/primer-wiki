@@ -94,7 +94,7 @@ Then tell the other agents in the workspace about it. The platform gives the roo
 - Only `AGENTS.md` exists: make the same edit there. A new `agents.md` would hide that file from every agent.
 - Neither exists: create `agents.md` with the second call below.
 
-The first call is for a file whose last line is "Run the tests with make test before you commit.". When the last line is in the file more than once, put the line before it in `old_string` too:
+The first call is for a file whose last line is "Run the tests with make test before you commit.". When the last line is in the file more than once, start both `old_string` and `new_string` with the line before it, so that no line is lost:
 
 ```json
 {"name": "workspace__edit", "arguments": {"path": "agents.md", "old_string": "Run the tests with make test before you commit.", "new_string": "Run the tests with make test before you commit.\n\n## Todos\nThis workspace keeps a shared todo list in todos.md at its root. Read it when the person asks what is open, and record there any work that is agreed but not finished. How to change it is in the wiki page runbooks/maintain-todos, and in short at the top of the file."}}

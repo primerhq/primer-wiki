@@ -1,0 +1,177 @@
+---
+title: "Add a remote machine"
+summary: "Admin: join one of your own machines to primer with primer-runner and run its Docker workspaces from the platform."
+audience: admin
+order: 9
+tools: [workspaces__create_workspace_provider, workspaces__list_workspace_provider_choices, workspaces__get_remote_machine, workspaces__delete_workspace_provider]
+related: [workspaces/providers, workspaces/templates, workspaces/create-and-delete, workspaces/what-a-workspace-is]
+---
+## What it is
+A remote machine is a computer of yours that you join to primer with `primer-runner`. Primer then creates Docker workspaces on it, and they behave like any other workspace: same files, same sessions, same tools. The machine dials primer and keeps one connection, so it can sit behind a home router or a firewall with no open inbound port. This page joins a machine and keeps it running.
+
+## What you need
+- On the machine: Python 3.12. On Windows, Python 3.12.4 or newer. Older Windows releases ignore the folder permissions the join writes, so `primer-runner` refuses to start on them.
+- On the machine: Docker. The machine runs Docker workspaces; without Docker it offers nothing. Docker on Windows is not tested yet.
+- An admin on primer, to register the machine and make its join token.
+
+## Concepts
+- The machine holds its own key and settings in one folder, `~/.primer-runner` by default (`--folder` moves it). The folder is private to the owner: only the owner, SYSTEM and Administrators can read it on Windows, and only the owner on Linux and macOS.
+- `runner.yaml` in that folder says what primer may do on this machine. Only the runner reads it, and primer cannot change it. Its policy wins: whatever it forbids, primer cannot do on that machine, however a template asks.
+- The machine reports which workspace kinds it can run. Today that is `container` only: `local` and `kubernetes` answer `not available` with `Not supported by this version of primer-runner`. So a remote machine runs Docker workspaces from a `container` template.
+- The join token works once and lasts one hour. Primer stores only its hash. Making a new one removes the machine's current key and drops its live connection, so a machine that already joined goes offline until it joins again.
+
+## How to
+1. In the console, open the workspace providers page (the Workspace tab of the providers list) and choose New workspace. Set Provider backend to `Remote machine`, then a Machine name (1 to 80 characters, for example `office-pc`). The name is what primer calls the machine and shows when it is offline. This step needs an admin.
+2. Saving the new machine opens the join view by itself. It makes one join token and shows three commands and that token:
+   1. Install on the machine: `uv tool install "primer-ai[runner]"`.
+   2. Join it: `primer-runner join https://your-primer.example.com`. It asks for the token at a hidden prompt, or reads it from standard input. Never put the token on the command line: every user of the machine can see command arguments.
+   3. Start it: `primer-runner start`.
+3. Copy the join token and paste it at the prompt on the machine. The join view then shows `Connected.` once the machine reaches primer.
+4. Later, open the machine's panel with its Machine button in the provider list. It does not make a token; it shows the machine's status, the kinds it can run, and any workspaces left on it. Its `New join token` button makes another token, and asks first when the machine has joined before, because that drops its connection.
+5. On the machine, check what it offers: `primer-runner status`. It prints the machine name, the primer address, and each kind with whether it is available and, when not, why.
+6. Create a `container` template on the machine's provider and build workspaces from it, as you would for any Docker provider: [workspace templates](workspaces/templates).
+
+## Tool calls
+### Register the machine
+Adds a remote provider by its name alone. The join token and the machine's key live on a separate row, so saving this never touches them. Needs an admin.
+
+```json
+{"tool": "workspaces__create_workspace_provider", "arguments": {"entity": {"id": "office-pc", "provider": "remote", "config": {"kind": "remote", "machine_name": "office-pc"}}}}
+```
+
+Reference: [`workspaces__create_workspace_provider`](reference/tools/workspaces/create_workspace_provider)
+
+### Read the machine's status
+Answers whether the machine is online and what it reports (its runner version, OS and kinds). A non-remote provider is a `not-found`. Needs an admin.
+
+```json
+{"tool": "workspaces__get_remote_machine", "arguments": {"id": "office-pc"}}
+```
+
+Reference: [`workspaces__get_remote_machine`](reference/tools/workspaces/get_remote_machine)
+
+### List the providers you may use
+Answers each provider's id, kind, label and default image, without its configuration. A remote choice also carries the machine's kinds and whether it is online.
+
+```json
+{"tool": "workspaces__list_workspace_provider_choices", "arguments": {}}
+```
+
+Reference: [`workspaces__list_workspace_provider_choices`](reference/tools/workspaces/list_workspace_provider_choices)
+
+### Delete the provider
+Removes the provider once nothing points at it. Needs an admin.
+
+```json
+{"tool": "workspaces__delete_workspace_provider", "arguments": {"id": "office-pc"}}
+```
+
+Reference: [`workspaces__delete_workspace_provider`](reference/tools/workspaces/delete_workspace_provider)
+
+## runner.yaml
+Every key and its default. The two caps, `container.max_cpu_cores` and `container.max_memory_gb`, have no default: without the key there is no cap. `join` writes them with half the machine's cores and memory.
+
+| Key | Default | What it allows |
+| --- | --- | --- |
+| `primer_url` | the address you joined | Where primer is. `https://`, or `http://` only for a loopback host (`localhost`, `127.0.0.0/8`, `::1`). |
+| `root` | `<folder>/workspaces` | Where this machine's workspaces go. `~` expands. |
+| `max_workspaces` | `20` | How many workspaces the machine runs at once. The twenty-first is refused. |
+| `ca_file` | none | A certificate file to trust primer's TLS certificate, for a private certificate authority. |
+| `local.enabled` | `true` | Whether local workspaces may run. A remote machine does not offer them, so this stays `true` and does nothing. |
+| `local.allow_privileged` | `false` | Whether unwrapped (`privileged`) local templates may run. Off unless the owner turns it on. |
+| `container.enabled` | `true` | Whether Docker workspaces may run. Set it `false` to switch them off; the machine then reports `Switched off by the owner of this machine (container.enabled)`. |
+| `container.allowed_mounts` | `[]` | The only host folders a template may mount. Empty means no mount at all. A mount outside one is refused. |
+| `container.allowed_images` | `null` | `null` or empty allows any image; otherwise an exact list. An image outside it is refused. |
+| `container.max_cpu_cores` | none; `join` writes half the machine's cores | The cap on each Docker workspace's cores. Without the key there is no cap. With a cap, a template asking for less is kept; a higher ask becomes the cap. |
+| `container.max_memory_gb` | none; `join` writes half the machine's memory, in GiB | The cap on each Docker workspace's memory. Same rule as cores. |
+| `kubernetes.enabled` | `false` | Whether Kubernetes workspaces may run. Off by default: turning it on lends primer the machine user's cluster credentials. A remote machine does not offer them in this version. |
+
+A bad line is refused with one message that names the file and the key, never a validation dump. `~` expands in `root`, `ca_file` and every `allowed_mounts` entry.
+
+## Running it at start-up
+`primer-runner start` runs in the foreground. To keep it up, run it as a service: it restarts after a crash, and it comes back after a reboot on Linux (with the linger step below) or after a login on macOS. Run the service as the same user who ran `join`: the key and settings are that user's `~/.primer-runner`, and a root service would not find them. The runner exits with code `0` when primer ends it for good (its key removed, another runner took its place, a protocol mismatch) and non-zero on a crash, so the service files below restart it on a failure and not on a clean stop. A plain "always restart" would restart it for ever after a clean stop.
+
+`uv tool install` puts `primer-runner` on your user PATH, usually `~/.local/bin`. Set each file's path to wherever `command -v primer-runner` points on your machine.
+
+A systemd user unit (`~/.config/systemd/user/primer-runner.service`). A user unit starts when that user logs in and stops when they log out, so it does not survive a reboot on its own; `loginctl enable-linger` makes it start at boot instead:
+
+```ini
+[Unit]
+Description=primer-runner remote workspace machine
+
+[Service]
+ExecStart=%h/.local/bin/primer-runner start
+Restart=on-failure
+RestartSec=5
+
+[Install]
+WantedBy=default.target
+```
+
+The unit does not wait on a network target: the user manager has none, and the runner keeps trying by itself until it reaches primer. Then `loginctl enable-linger`, `systemctl --user daemon-reload` and `systemctl --user enable --now primer-runner`.
+
+A launchd file (`~/Library/LaunchAgents/dev.primer.runner.plist`). A LaunchAgent starts when that user logs in, not when the Mac boots, so the runner comes back on the next login after a reboot:
+
+```xml
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+  <key>Label</key>
+  <string>dev.primer.runner</string>
+  <key>ProgramArguments</key>
+  <array>
+    <string>/Users/you/.local/bin/primer-runner</string>
+    <string>start</string>
+  </array>
+  <key>RunAtLoad</key>
+  <true/>
+  <key>KeepAlive</key>
+  <dict>
+    <key>SuccessfulExit</key>
+    <false/>
+  </dict>
+</dict>
+</plist>
+```
+
+Then `launchctl bootstrap gui/$(id -u) ~/Library/LaunchAgents/dev.primer.runner.plist`. `SuccessfulExit` is `false`, so launchd restarts the runner on a crash but not after the clean exit code `0` it uses when primer ended it for good; a plain `KeepAlive` would restart it for ever.
+
+## When the machine is offline
+- A turn that starts while the machine is offline pauses its session instead of failing it, and resumes itself when the machine comes back. The workspace is not lost.
+- Deleting a workspace while its machine is offline answers `503 machine-offline` and changes nothing. `forget` drops the workspace row and its sessions anyway and leaves the files on the machine; use it when the machine is gone for good.
+- The console shows an offline notice on a workspace whose machine is away.
+- The machine reconnects on its own: it retries after 1, 2, 4 seconds up to 15, each spread randomly, and starts again at 1 second after a connection that lasted a minute.
+
+## Removing a machine and "forget"
+- To disconnect a machine and stop it from connecting: in the console, the machine's panel, `Disconnect this machine`. This removes its key and token and drops its live connection. The machine can join again only with a new token. The provider row stays, so its last seen and report are not lost.
+- To remove the provider row itself: move its templates and workspaces off it, then delete it. A delete is refused with `conflict` while a template or workspace still points at it.
+- To forget one workspace whose machine is gone: delete it with `forget` (above). The files stay on the machine; delete them there yourself.
+
+## Troubleshooting
+The exact messages, and what each means:
+- `primer-runner needs Python 3.12.4 or newer on Windows; this is <version>.` The machine's Python is too old for the folder permissions. Install Python 3.12.4 or newer.
+- `join takes primer's address and nothing else.` A token was put on the command line. Run `join` again without it; it asks for the token.
+- `<folder> already holds a joined machine. Add --again to replace its key.` The folder is already joined. Add `--again` to replace its key.
+- `primer did not accept the join token. A token works once, for one hour: create a new one in primer.` The token was used or expired. Make a new one in the console.
+- `primer answered <code> to the join. Is <url> primer's address?` The address is not primer. Check the URL.
+- `Joined as <name>. Start it with: primer-runner start --folder <folder>` The join worked. Run `start`.
+- `primer does not know this machine or its key. Create a join token for it in primer, then run: primer-runner join <primer-url> --again` The machine's key is gone. Make a token and join again with `--again`.
+- `Another primer-runner connected with this machine's key, so this one stops. Run only one for each machine. If you did not start the other one, create a new join token in primer: that removes the key.` Two runners share one key. Run one, or make a new token.
+- `This machine was disconnected in primer, which removed its key. To connect it again, create a join token, then run: primer-runner join <primer-url> --again` The machine was disconnected in the console. Make a token and join again.
+- `primer and this runner speak different versions of the connection. Upgrade the runner with: uv tool upgrade primer-ai` The versions differ. Upgrade the runner.
+- `Docker is not running on this machine` The machine reports `container` as not available and this is the reason. Start Docker on the machine.
+- `Switched off by the owner of this machine (container.enabled)` `container.enabled` is `false` in `runner.yaml`. Set it `true`.
+- `machine '<name>' is offline (last seen <time>)` A workspace was asked for while its machine was offline. Wait for the machine, or forget the workspace.
+- `This machine does not allow mounting <path> (container.allowed_mounts)` The template mounts a folder `runner.yaml` does not allow. Add it to `allowed_mounts`, or drop the mount.
+- `This machine already has <n> workspaces and allows at most <max> (max_workspaces)` The machine is full. Raise `max_workspaces` or delete a workspace.
+
+## Gotchas
+- The join token is shown once and works once. If you lose it, make a new one with the machine's `New join token` button; making one removes the current key and drops the machine's connection, so it stays offline until it joins again with the new token.
+- Run only one `primer-runner` per machine. A second one with the same key stops the first.
+- The machine runs Docker workspaces only. A `local` or `kubernetes` template on a remote machine's provider is refused: the machine reports those kinds as not available.
+- `runner.yaml` is the machine's own file. Primer cannot see or change it, and its policy wins over any template.
+- Docker on Windows is not tested yet.
+
+## Related
+[workspace providers](workspaces/providers), [workspace templates](workspaces/templates), [create and delete a workspace](workspaces/create-and-delete), [what a workspace is](workspaces/what-a-workspace-is).

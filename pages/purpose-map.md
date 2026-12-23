@@ -44,6 +44,7 @@ The platform is configured through Primer (an admin tells Primer to configure; P
 | the utility tools a flow needs (sleeping and watching files, ids, hashes and math) | [utilities/](utilities) |
 | how to search the web and fetch a page (or download one) | [web/](web) + [web/search-and-fetch](web/search-and-fetch) |
 | drive a real browser for a page a fetch cannot reach (click, fill, log in, past a bot wall) | [runbooks/use-a-browser](runbooks/use-a-browser) |
+| keep a todo list for a workspace (add, show, take, finish or drop an item) | [runbooks/maintain-todos](runbooks/maintain-todos) |
 
 The pages under [providers/](providers) are concept pages (what each provider kind is); the rows above are the flows an agent walks. The generated pages under [reference/tools](reference/tools) carry the exact, validating call for every tool a page cites.
 
@@ -61,6 +62,7 @@ One row per runbook as it lands (the authoring rule and the citation rule: [runb
 | read the status of every visible workspace and session (which are running, which are parked and why) | [runbooks/workspace-status](runbooks/workspace-status) |
 | manage a workspace (create from a template, files, sessions, deletion) | [runbooks/manage-a-workspace](runbooks/manage-a-workspace) |
 | drive a real browser in a workspace (find or create it, install once, the loop, logins, a bot-wall fallback) | [runbooks/use-a-browser](runbooks/use-a-browser) |
+| maintain a shared todo list in a workspace (the file and its line format, adding and taking items safely, tidying, reminders) | [runbooks/maintain-todos](runbooks/maintain-todos) |
 | create or edit an agent and verify its answer | [runbooks/create-an-agent](runbooks/create-an-agent) |
 | create and run a graph, collect its actual output | [runbooks/create-and-run-a-graph](runbooks/create-and-run-a-graph) |
 | enable or disable collection search and prove retrieval | [runbooks/enable-collection-search](runbooks/enable-collection-search) |

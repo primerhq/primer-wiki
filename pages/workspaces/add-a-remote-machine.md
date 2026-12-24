@@ -1,23 +1,30 @@
 ---
 title: "Add a remote machine"
-summary: "Admin: join one of your own machines to primer with primer-runner and run its Docker workspaces from the platform."
+summary: "Admin: join one of your own machines to primer with primer-runner and run local, Docker and Kubernetes workspaces there."
 audience: admin
 order: 9
 tools: [workspaces__create_workspace_provider, workspaces__list_workspace_provider_choices, workspaces__get_remote_machine, workspaces__delete_workspace_provider]
 related: [workspaces/providers, workspaces/templates, workspaces/create-and-delete, workspaces/what-a-workspace-is]
 ---
 ## What it is
-A remote machine is a computer of yours that you join to primer with `primer-runner`. Primer then creates Docker workspaces on it, and they behave like any other workspace: same files, same sessions, same tools. The machine dials primer and keeps one connection, so it can sit behind a home router or a firewall with no open inbound port. This page joins a machine and keeps it running.
+A remote machine is a computer of yours that you join to primer with `primer-runner`. Primer then creates workspaces there: in a plain folder on the machine, in Docker, or in a Kubernetes cluster the machine can reach. They behave like any other workspace: same files, same sessions, same tools. The machine dials primer and keeps one connection, so it can sit behind a home router or a firewall with no open inbound port. This page joins a machine and keeps it running.
 
 ## What you need
 - On the machine: Python 3.12. On Windows, Python 3.12.4 or newer. Older Windows releases ignore the folder permissions the join writes, so `primer-runner` refuses to start on them.
-- On the machine: Docker. The machine runs Docker workspaces; without Docker it offers nothing. Docker on Windows is not tested yet.
+- On the machine, at least one place for workspaces:
+  - Local workspaces: Git, and a sandbox. macOS has one; on Linux install `bubblewrap`, and user namespaces must be allowed. Windows does not offer local workspaces.
+  - Docker workspaces: Docker, running. Docker on Windows is not tested yet.
+  - Kubernetes workspaces: `kubectl`, a kubeconfig file and a namespace the machine may use. They stay off until the machine's owner turns them on.
 - An admin on primer, to register the machine and make its join token.
 
 ## Concepts
 - The machine holds its own key and settings in one folder, `~/.primer-runner` by default (`--folder` moves it). The folder is private to the owner: only the owner, SYSTEM and Administrators can read it on Windows, and only the owner on Linux and macOS.
 - `runner.yaml` in that folder says what primer may do on this machine. Only the runner reads it, and primer cannot change it. Its policy wins: whatever it forbids, primer cannot do on that machine, however a template asks.
-- The machine reports which workspace kinds it can run. Today that is `container` only: `local` and `kubernetes` answer `not available` with `Not supported by this version of primer-runner`. So a remote machine runs Docker workspaces from a `container` template.
+- The machine reports which workspace kinds it can run (`local`, `container`, `kubernetes`) and, for each it cannot, the reason. The kind of a template must be one the machine offers.
+- A local workspace is a folder on the machine, and its commands run as the user who runs `primer-runner`, inside the machine's sandbox. The sandbox hides that user's home folder, the runner's own key and settings, and the other workspaces. It does not limit CPU, memory or disk, so a size on a local template is refused. A machine without a working sandbox refuses ordinary local templates.
+- A `privileged` local template runs without the sandbox, with all the rights of that user. Two people must agree: an admin sets it on the template, and the machine's owner sets `local.allow_privileged`.
+- A Kubernetes workspace runs in the cluster, not on the machine. The machine uses only the kubeconfig its owner names in `runner.yaml`, never the user's default one, and reaches each pod with `kubectl port-forward`.
+- Permission to use a machine is permission to run code on it. A new machine is private: only admins can use it until they grant it to others.
 - The join token works once and lasts one hour. Primer stores only its hash. Making a new one removes the machine's current key and drops its live connection, so a machine that already joined goes offline until it joins again.
 
 ## How to
@@ -29,7 +36,23 @@ A remote machine is a computer of yours that you join to primer with `primer-run
 3. Copy the join token and paste it at the prompt on the machine. The join view then shows `Connected.` once the machine reaches primer.
 4. Later, open the machine's panel with its Machine button in the provider list. It does not make a token; it shows the machine's status, the kinds it can run, and any workspaces left on it. Its `New join token` button makes another token, and asks first when the machine has joined before, because that drops its connection.
 5. On the machine, check what it offers: `primer-runner status`. It prints the machine name, the primer address, and each kind with whether it is available and, when not, why.
-6. Create a `container` template on the machine's provider and build workspaces from it, as you would for any Docker provider: [workspace templates](workspaces/templates).
+6. Create a template on the machine's provider, of a kind the machine offers, and build workspaces from it as on any provider: [workspace templates](workspaces/templates).
+
+### Turn on Kubernetes
+1. In the cluster, give the machine a namespace of its own and an account that may work only there. Do not lend it an administrator's account: whoever may use the machine then works with that account's rights.
+2. On the machine, set these in `runner.yaml` and start the runner again:
+
+```yaml
+kubernetes:
+  enabled: true
+  kubeconfig: /home/you/.primer-runner/cluster.yaml
+  namespace: primer-workspaces
+  max_cpu_cores: 2
+  max_memory_gb: 4
+  max_disk_gb: 20
+```
+
+3. `primer-runner status` then shows `kubernetes` as available, or says what is missing.
 
 ## Tool calls
 ### Register the machine
@@ -69,24 +92,33 @@ Removes the provider once nothing points at it. Needs an admin.
 Reference: [`workspaces__delete_workspace_provider`](reference/tools/workspaces/delete_workspace_provider)
 
 ## runner.yaml
-Every key and its default. The two caps, `container.max_cpu_cores` and `container.max_memory_gb`, have no default: without the key there is no cap. `join` writes them with half the machine's cores and memory.
+Every key and its default. The runner reads the file when it starts. A cap has no default: without the key there is no cap. `join` writes the two Docker caps with half the machine's cores and memory.
 
 | Key | Default | What it allows |
 | --- | --- | --- |
 | `primer_url` | the address you joined | Where primer is. `https://`, or `http://` only for a loopback host (`localhost`, `127.0.0.0/8`, `::1`). |
-| `root` | `<folder>/workspaces` | Where this machine's workspaces go. `~` expands. |
+| `root` | `<folder>/workspaces` | The folder local workspaces are made in. `~` expands. It must not be the runner's own folder or hold it. |
 | `max_workspaces` | `20` | How many workspaces the machine runs at once. The twenty-first is refused. |
 | `ca_file` | none | A certificate file to trust primer's TLS certificate, for a private certificate authority. |
-| `local.enabled` | `true` | Whether local workspaces may run. A remote machine does not offer them, so this stays `true` and does nothing. |
-| `local.allow_privileged` | `false` | Whether unwrapped (`privileged`) local templates may run. Off unless the owner turns it on. |
+| `local.enabled` | `true` | Whether local workspaces may run. They still need a working sandbox. |
+| `local.allow_privileged` | `false` | Whether `privileged` local templates, which run without the sandbox, may run. |
 | `container.enabled` | `true` | Whether Docker workspaces may run. Set it `false` to switch them off; the machine then reports `Switched off by the owner of this machine (container.enabled)`. |
-| `container.allowed_mounts` | `[]` | The only host folders a template may mount. Empty means no mount at all. A mount outside one is refused. |
-| `container.allowed_images` | `null` | `null` or empty allows any image; otherwise an exact list. An image outside it is refused. |
+| `container.allowed_mounts` | `[]` | The only host folders a template may mount. Empty means no mount at all. A mount outside one is refused, and so is one that is, holds or lies in the runner's folder or `root`. |
+| `container.allowed_images` | `null` | `null` allows any image. A list allows exactly its images, and an empty list allows none. |
 | `container.max_cpu_cores` | none; `join` writes half the machine's cores | The cap on each Docker workspace's cores. Without the key there is no cap. With a cap, a template asking for less is kept; a higher ask becomes the cap. |
 | `container.max_memory_gb` | none; `join` writes half the machine's memory, in GiB | The cap on each Docker workspace's memory. Same rule as cores. |
-| `kubernetes.enabled` | `false` | Whether Kubernetes workspaces may run. Off by default: turning it on lends primer the machine user's cluster credentials. A remote machine does not offer them in this version. |
+| `kubernetes.enabled` | `false` | Whether Kubernetes workspaces may run. Turning it on lends primer the account in the kubeconfig. |
+| `kubernetes.kubeconfig` | none | The kubeconfig file to use. Required unless the runner itself runs inside the cluster. With local workspaces on, it must be in your home folder or the runner's folder, because local workspaces can read files elsewhere on the machine. Keep the key and certificate files it names there too. |
+| `kubernetes.context` | the file's current one | Which context of that file to use. |
+| `kubernetes.namespace` | none | The one namespace workspaces are made in. Required when Kubernetes is on. |
+| `kubernetes.image_pull_secrets` | `[]` | Names of pull secrets that exist in the namespace. |
+| `kubernetes.default_deny_egress` | `false` | Whether workspaces are cut off from the network by default. |
+| `kubernetes.allowed_images` | `null` | As for Docker. |
+| `kubernetes.max_cpu_cores`, `kubernetes.max_memory_gb` | none | The caps on each workspace, as for Docker. |
+| `kubernetes.max_disk_gb` | none | The cap on each workspace's volume, in GiB. |
+| `kubernetes.allow_cluster_options` | `false` | Whether a template may set a service account, tolerations, extra volumes, pod or container security settings, or a GPU resource name of its own. |
 
-A bad line is refused with one message that names the file and the key, never a validation dump. `~` expands in `root`, `ca_file` and every `allowed_mounts` entry.
+A bad line is refused with one message that names the file and the key, never a validation dump. `~` expands in `root`, `ca_file`, `kubernetes.kubeconfig` and every `allowed_mounts` entry.
 
 ## Running it at start-up
 `primer-runner start` runs in the foreground. To keep it up, run it as a service: it restarts after a crash, and it comes back after a reboot on Linux (with the linger step below) or after a login on macOS. Run the service as the same user who ran `join`: the key and settings are that user's `~/.primer-runner`, and a root service would not find them. The runner exits with code `0` when primer ends it for good (its key removed, another runner took its place, a protocol mismatch) and non-zero on a crash, so the service files below restart it on a failure and not on a clean stop. A plain "always restart" would restart it for ever after a clean stop.
@@ -141,7 +173,7 @@ Then `launchctl bootstrap gui/$(id -u) ~/Library/LaunchAgents/dev.primer.runner.
 - A turn that starts while the machine is offline pauses its session instead of failing it, and resumes itself when the machine comes back. The workspace is not lost.
 - Deleting a workspace while its machine is offline answers `503 machine-offline` and changes nothing. `forget` drops the workspace row and its sessions anyway and leaves the files on the machine; use it when the machine is gone for good.
 - The console shows an offline notice on a workspace whose machine is away.
-- The machine reconnects on its own: it retries after 1, 2, 4 seconds up to 15, each spread randomly, and starts again at 1 second after a connection that lasted a minute.
+- The machine reconnects on its own: it retries after 1, 2, 4 and 8 seconds and then every 15, each spread randomly, and starts again at 1 second after a connection that lasted a minute.
 
 ## Removing a machine and "forget"
 - To disconnect a machine and stop it from connecting: in the console, the machine's panel, `Disconnect this machine`. This removes its key and token and drops its live connection. The machine can join again only with a new token. The provider row stays, so its last seen and report are not lost.
@@ -163,13 +195,24 @@ The exact messages, and what each means:
 - `Docker is not running on this machine` The machine reports `container` as not available and this is the reason. Start Docker on the machine.
 - `Switched off by the owner of this machine (container.enabled)` `container.enabled` is `false` in `runner.yaml`. Set it `true`.
 - `machine '<name>' is offline (last seen <time>)` A workspace was asked for while its machine was offline. Wait for the machine, or forget the workspace.
-- `This machine does not allow mounting <path> (container.allowed_mounts)` The template mounts a folder `runner.yaml` does not allow. Add it to `allowed_mounts`, or drop the mount.
+- `This machine does not allow mounting <path> (container.allowed_mounts)` The template mounts a folder `runner.yaml` does not allow. Add it to `allowed_mounts`, or drop the mount. The runner's own folder and `root` are never allowed, nor a folder that holds one of them, such as the whole home folder.
+- `This machine has no working sandbox. Set one up (bubblewrap with user namespaces on Linux, sandbox-exec on macOS), or allow privileged workspaces (local.allow_privileged)` Local workspaces are not offered. On Linux install `bubblewrap`; some distributions also restrict user namespaces. Start the runner again afterwards: it tries the sandbox once, at its start.
+- `This machine cannot limit the CPU or memory of a local workspace; remove the sizes (local)` The template or the request sets a size. Remove it, or use a Docker template.
+- `This machine cannot run local workspaces: the primer-runtime package cannot be imported` or `The Kubernetes library is not installed on this machine (pip install 'primer-ai[runner]')` The runner was installed without its extra. Install it again with `uv tool install "primer-ai[runner]"`.
+- `This machine cannot use its workspaces folder: <error> (root)` or `The workspaces folder must belong to the runner's user and not be writable by others (root)` Local workspaces need a `root` folder that is the runner's user's own. Fix its owner and rights, or name another folder in `root`.
+- `kubectl is not installed on this machine` Install `kubectl` where the runner finds it, then start the runner again.
+- `The Kubernetes cluster does not answer`, `The cluster did not accept this machine's credentials (kubernetes.kubeconfig)` or `The kubeconfig cannot be used (kubernetes.kubeconfig, kubernetes.context)` The machine cannot work with the cluster. Try the same file on the machine with `kubectl --kubeconfig <file> get pods -n <namespace>`.
+- `The cluster does not let this machine's account work in namespace <namespace> (kubernetes.namespace)` The account lacks rights in that namespace. Give it rights there, or name the namespace it may use.
+- `This machine does not allow a template that sets <fields> (kubernetes.allow_cluster_options)` The template sets cluster options the owner has not allowed. Remove them, or let the owner allow them.
+- `This workspace was made elsewhere; set these in runner.yaml as they were (<settings>)` The folder, the cluster or the namespace in `runner.yaml` changed after the workspace was made. Set them back to use or delete the workspace.
 - `This machine already has <n> workspaces and allows at most <max> (max_workspaces)` The machine is full. Raise `max_workspaces` or delete a workspace.
 
 ## Gotchas
 - The join token is shown once and works once. If you lose it, make a new one with the machine's `New join token` button; making one removes the current key and drops the machine's connection, so it stays offline until it joins again with the new token.
 - Run only one `primer-runner` per machine. A second one with the same key stops the first.
-- The machine runs Docker workspaces only. A `local` or `kubernetes` template on a remote machine's provider is refused: the machine reports those kinds as not available.
+- Change `root`, the cluster or the namespace in `runner.yaml` only when the machine has no workspaces of that kind. The runner refuses to touch a workspace that was made elsewhere.
+- Local workspaces of one machine share its network. A program that listens on a port there without asking for a password can be reached from another workspace on the machine.
+- On macOS a program that detaches itself from the command that started it can keep running after its workspace is stopped or deleted, and after the runner has stopped. It stays in the sandbox, but it keeps the network and can make the workspace's folder again. End it in Activity Monitor or with `kill`. On Linux everything a workspace started ends with it.
 - `runner.yaml` is the machine's own file. Primer cannot see or change it, and its policy wins over any template.
 - Docker on Windows is not tested yet.
 

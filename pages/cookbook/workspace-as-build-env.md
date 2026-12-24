@@ -13,7 +13,7 @@ Use a throwaway workspace as a reproducible build environment: write the build r
 
 - Run it over MCP or from a session in any workspace, the default (prime) included: the create call carries no workspace precondition (the template must exist and be readable by the run's person), and the workspace tools reach the new workspace with the access of the person behind the run, who is its owner.
 - A container workspace provider. `workspaces__list_workspace_provider_choices` lists the provider ids and kinds you may use.
-- A build image that contains the primer workspace runtime: build it FROM `primer/workspace-runtime:1.1` with the toolchain, as step 1 shows.
+- A build image that contains the primer workspace runtime: build it FROM `ghcr.io/primerhq/primer-runtime:<your primer version>` with the toolchain, as step 1 shows.
 - A model profile for the agent. The `profile_id` is in [model profiles](providers/model-profiles).
 
 ## Steps
@@ -32,7 +32,7 @@ Response:
 {"id": "rust-build", "description": "Rust 1.83 toolchain on the workspace runtime, 4 cores, 8 GiB", "provider_id": "docker-1", "backend": {"kind": "container", "image": "example.com/build-rust:1.83", "cpu_cores": 4, "memory_bytes": 8589934592}}
 ```
 
-The image must contain the primer workspace runtime: build it FROM `primer/workspace-runtime:1.1` with the toolchain. Thread the template's `id` into the next step.
+The image must contain the primer workspace runtime: build it FROM `ghcr.io/primerhq/primer-runtime:<your primer version>` with the toolchain. Thread the template's `id` into the next step.
 
 ### 2. Create the build agent
 
@@ -153,7 +153,7 @@ While the delete runs the workspace reads `phase: terminating`. A teardown that 
 ## Gotchas
 
 - The template's `cpu_cores` and `memory_bytes` are the workspace's caps, not the agent's. A build that needs more than the template allows can fail: size the template for the heaviest build you run.
-- A bare toolchain image, like `rust:1.83-slim`, does not contain the workspace runtime, so step 3 fails after 30 seconds with `type=backend-error` and nothing is left behind. Build the image FROM `primer/workspace-runtime:1.1` instead.
+- A bare toolchain image, like `rust:1.83-slim`, does not contain the workspace runtime, so step 3 fails after 30 seconds with `type=backend-error` and nothing is left behind. Build the image FROM `ghcr.io/primerhq/primer-runtime:<your primer version>` instead.
 - For repeatable builds, pin the toolchain in the repo via `rust-toolchain.toml` rather than relying on the base image version.
 
 ## Related

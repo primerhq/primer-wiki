@@ -12,7 +12,7 @@ A remote machine is a computer of yours that you join to primer with `primer-run
 ## What you need
 - On the machine: Python 3.12. On Windows, Python 3.12.4 or newer. Older Windows releases ignore the folder permissions the join writes, so `primer-runner` refuses to start on them.
 - On the machine, at least one place for workspaces:
-  - Local workspaces: Git, and a sandbox. macOS has one; on Linux install `bubblewrap`, and user namespaces must be allowed. Windows does not offer local workspaces.
+  - Local workspaces: Git, and a sandbox. macOS has one; on Linux install `bubblewrap`, and user namespaces must be allowed. On Windows install Git for Windows from https://gitforwindows.org. Windows has no sandbox, so the local kind runs `privileged` templates only; the Windows machines section below says how.
   - Docker workspaces: Docker, running. Docker on Windows is not tested yet.
   - Kubernetes workspaces: `kubectl`, a kubeconfig file and a namespace the machine may use. They stay off until the machine's owner turns them on.
 - An admin on primer, to register the machine and make its join token.
@@ -23,6 +23,7 @@ A remote machine is a computer of yours that you join to primer with `primer-run
 - The machine reports which workspace kinds it can run (`local`, `container`, `kubernetes`) and, for each it cannot, the reason. The kind of a template must be one the machine offers.
 - A local workspace is a folder on the machine, and its commands run as the user who runs `primer-runner`, inside the machine's sandbox. The sandbox hides that user's home folder, the runner's own key and settings, and the other workspaces. It does not limit CPU, memory or disk, so a size on a local template is refused. A machine without a working sandbox refuses ordinary local templates.
 - A `privileged` local template runs without the sandbox, with all the rights of that user. Two people must agree: an admin sets it on the template, and the machine's owner sets `local.allow_privileged`.
+- Windows has no sandbox. A local workspace there runs with every right that Windows user has, so it can read and change everything that user can. Only `privileged` templates run, and only when `local.allow_privileged` is on. Use a dedicated Windows user for the machine, and give that user no more rights than the workspaces need. There is no terminal on Windows yet; the commands and the file tools work, a shell you attach does not.
 - A Kubernetes workspace runs in the cluster, not on the machine. The machine uses only the kubeconfig its owner names in `runner.yaml`, never the user's default one, and reaches each pod with `kubectl port-forward`.
 - Permission to use a machine is permission to run code on it. A new machine is private: only admins can use it until they grant it to others.
 - The join token works once and lasts one hour. Primer stores only its hash. Making a new one removes the machine's current key and drops its live connection, so a machine that already joined goes offline until it joins again.
@@ -53,6 +54,14 @@ kubernetes:
 ```
 
 3. `primer-runner status` then shows `kubernetes` as available, or says what is missing.
+
+### Windows machines
+1. Python 3.12.4 or newer, and Git for Windows from https://gitforwindows.org; the runner runs a workspace's commands with Git's `sh`, never WSL's bash.
+2. The runner's folder and the workspaces `root` must be inside the user's own profile, so that only that user can read the machine's key; the folder must stay a folder of that user.
+3. There is no sandbox, so only `privileged` templates run, and only when `local.allow_privileged` is on.
+4. A command can then read and change every file that Windows user can, a kubeconfig and the machine's own key included. Turn local workspaces on only when you would let everyone who may use the machine sign in as that user. Use a dedicated Windows user for the machine.
+5. Files over 260 characters need the Windows long path setting: set `LongPathsEnabled` (REG_DWORD) to `1` under `HKEY_LOCAL_MACHINE\SYSTEM\CurrentControlSet\Control\FileSystem`, then reboot.
+6. Deleting a workspace waits up to 5 seconds for a file another program holds open; a file still held leaves the workspace in place.
 
 ## Tool calls
 ### Register the machine
@@ -108,7 +117,7 @@ Every key and its default. The runner reads the file when it starts. A cap has n
 | `container.max_cpu_cores` | none; `join` writes half the machine's cores | The cap on each Docker workspace's cores. Without the key there is no cap. With a cap, a template asking for less is kept; a higher ask becomes the cap. |
 | `container.max_memory_gb` | none; `join` writes half the machine's memory, in GiB | The cap on each Docker workspace's memory. Same rule as cores. |
 | `kubernetes.enabled` | `false` | Whether Kubernetes workspaces may run. Turning it on lends primer the account in the kubeconfig. |
-| `kubernetes.kubeconfig` | none | The kubeconfig file to use. Required unless the runner itself runs inside the cluster. With local workspaces on, it must be in your home folder or the runner's folder, because local workspaces can read files elsewhere on the machine. Keep the key and certificate files it names there too. |
+| `kubernetes.kubeconfig` | none | The kubeconfig file to use. Required unless the runner itself runs inside the cluster. On macOS and Linux, with local workspaces on, it must be in your home folder or the runner's folder, because local workspaces can read files elsewhere on the machine. Keep the key and certificate files it names there too. |
 | `kubernetes.context` | the file's current one | Which context of that file to use. |
 | `kubernetes.namespace` | none | The one namespace workspaces are made in. Required when Kubernetes is on. |
 | `kubernetes.image_pull_secrets` | `[]` | Names of pull secrets that exist in the namespace. |
@@ -169,6 +178,17 @@ A launchd file (`~/Library/LaunchAgents/dev.primer.runner.plist`). A LaunchAgent
 
 Then `launchctl bootstrap gui/$(id -u) ~/Library/LaunchAgents/dev.primer.runner.plist`. `SuccessfulExit` is `false`, so launchd restarts the runner on a crash but not after the clean exit code `0` it uses when primer ended it for good; a plain `KeepAlive` would restart it for ever.
 
+On Windows, a Task Scheduler task that starts at sign-in. Run these four lines in PowerShell as the user who ran `join`, and make sure the path is the one `where.exe primer-runner` prints on your machine (`where` alone is another command in PowerShell):
+
+```powershell
+$action = New-ScheduledTaskAction -Execute "$env:USERPROFILE\.local\bin\primer-runner.exe" -Argument "start"
+$trigger = New-ScheduledTaskTrigger -AtLogOn -User "$env:USERDOMAIN\$env:USERNAME"
+$settings = New-ScheduledTaskSettingsSet -ExecutionTimeLimit ([TimeSpan]::Zero) -AllowStartIfOnBatteries -DontStopIfGoingOnBatteries
+Register-ScheduledTask -TaskName "primer-runner" -Action $action -Trigger $trigger -Settings $settings
+```
+
+The settings matter: without them Windows ends the task after 72 hours, does not start it on battery power, and stops it when the power is unplugged. On a Windows test machine these lines registered the task with those settings, and the task started `primer-runner.exe` when it was run by hand. Not tried there: the start at a real sign-in, and registering the task as a user who is not an administrator.
+
 ## When the machine is offline
 - A turn that starts while the machine is offline pauses its session instead of failing it, and resumes itself when the machine comes back. The workspace is not lost.
 - Deleting a workspace while its machine is offline answers `503 machine-offline` and changes nothing. `forget` drops the workspace row and its sessions anyway and leaves the files on the machine; use it when the machine is gone for good.
@@ -182,7 +202,6 @@ Then `launchctl bootstrap gui/$(id -u) ~/Library/LaunchAgents/dev.primer.runner.
 
 ## Troubleshooting
 The exact messages, and what each means:
-- `primer-runner needs Python 3.12.4 or newer on Windows; this is <version>.` The machine's Python is too old for the folder permissions. Install Python 3.12.4 or newer.
 - `join takes primer's address and nothing else.` A token was put on the command line. Run `join` again without it; it asks for the token.
 - `<folder> already holds a joined machine. Add --again to replace its key.` The folder is already joined. Add `--again` to replace its key.
 - `primer did not accept the join token. A token works once, for one hour: create a new one in primer.` The token was used or expired. Make a new one in the console.
@@ -204,6 +223,15 @@ The exact messages, and what each means:
 - `The Kubernetes cluster does not answer`, `The cluster did not accept this machine's credentials (kubernetes.kubeconfig)` or `The kubeconfig cannot be used (kubernetes.kubeconfig, kubernetes.context)` The machine cannot work with the cluster. Try the same file on the machine with `kubectl --kubeconfig <file> get pods -n <namespace>`.
 - `The cluster does not let this machine's account work in namespace <namespace> (kubernetes.namespace)` The account lacks rights in that namespace. Give it rights there, or name the namespace it may use.
 - `This machine does not allow a template that sets <fields> (kubernetes.allow_cluster_options)` The template sets cluster options the owner has not allowed. Remove them, or let the owner allow them.
+- `primer-runner needs Python 3.12.4 or newer on Windows; this is <version>. Older releases ignore the folder permissions the join writes, so the machine's key would not be owner-only.` Windows Python is too old. Install Python 3.12.4 or newer.
+- `<folder> is outside your user folder. On Windows the runner's folder must be inside <home>, so that only you can read the machine's key.` The join folder is outside the user's profile. Move it inside the profile and join again.
+- `Local workspaces need Git for Windows: install it from https://gitforwindows.org, then start the runner again` Git for Windows is missing. Install it, then start the runner again.
+- `Git for Windows did not run a command here; repair or reinstall it, then start the runner again` Git for Windows is broken. Repair or reinstall it, then start the runner again.
+- `The workspaces folder must be inside your user folder on Windows, so that only you can read it (root)` The `root` folder is outside the user's profile. Move it inside the profile and set `root` again.
+- `There is no sandbox on Windows: use a privileged template, and allow privileged workspaces (local.allow_privileged)` Windows has no sandbox. Use a `privileged` template and set `local.allow_privileged` on, or use a Docker or Kubernetes template.
+- `This machine does not allow privileged workspaces (local.allow_privileged)` `local.allow_privileged` is `false` in `runner.yaml`. Set it `true`.
+- `The workspace's folder is no longer a folder of the runner's user (root)` The workspaces folder is now a junction or not a folder of the runner's user. Restore a folder of the runner's user in its place.
+- `The workspace could not be removed completely: <file> could not be deleted; another program may have it open (root)` A file in the workspace is held open by another program. Close the program, then delete the workspace again.
 - `This workspace was made elsewhere; set these in runner.yaml as they were (<settings>)` The folder, the cluster or the namespace in `runner.yaml` changed after the workspace was made. Set them back to use or delete the workspace.
 - `This machine already has <n> workspaces and allows at most <max> (max_workspaces)` The machine is full. Raise `max_workspaces` or delete a workspace.
 

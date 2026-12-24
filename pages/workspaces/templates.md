@@ -61,7 +61,7 @@ Reference: [`workspaces__create_workspace_template`](reference/tools/workspaces/
 A container template sized to two cores and 4 GiB of memory.
 
 ```json
-{"tool": "workspaces__create_workspace_template", "arguments": {"entity": {"id": "py-docker", "description": "Python in a Docker container", "provider_id": "docker-1", "backend": {"kind": "container", "image": "ghcr.io/primerhq/primer-runtime:1.0.2", "cpu_cores": 2, "memory_bytes": 4294967296}}}}
+{"tool": "workspaces__create_workspace_template", "arguments": {"entity": {"id": "py-docker", "description": "Python in a Docker container", "provider_id": "docker-1", "backend": {"kind": "container", "cpu_cores": 2, "memory_bytes": 4294967296}}}}
 ```
 
 Reference: [`workspaces__create_workspace_template`](reference/tools/workspaces/create_workspace_template)

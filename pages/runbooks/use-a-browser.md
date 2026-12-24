@@ -192,7 +192,7 @@ Expected: `invoice-check` is absent from the listed sessions. A `get url` after 
 |---|---|
 | `type=not-found` | the named template or workspace does not exist. Recheck the Preconditions; if the template is missing, ask an admin for it (below). |
 | `type=forbidden` | the runner cannot read the privileged template, or lacks `full` access to the kept workspace. Ask whoever shares the template, or the workspace's owner, rather than retrying with a different id. |
-| a non-zero exit from an `agent-browser` command | read stderr in the result. A bind or path-resolution failure under a plain, non-privileged template is the sandbox refusing the browser's own daemon socket or Node's module resolution: use the browser template from the admin-only part, not an ordinary local one. |
+| a non-zero exit from an `agent-browser` command | read stderr in the result. A refused file, socket or path under a plain, non-privileged template is the sandbox: use the browser template from the admin-only part, not an ordinary local one. |
 | the page still shows a bot wall after the Camoufox switch | stop and report it. This runbook covers one engine switch, not a general bypass. |
 
 ## Related
@@ -217,4 +217,4 @@ Note the id of the row whose `kind` is `local`. Create the template on it, with 
 {"tool":"workspaces__create_workspace_template","arguments":{"entity":{"id":"browser","description":"A privileged local workspace for driving a real browser","provider_id":"local","backend":{"kind":"local","privileged":true},"env":{"AGENT_BROWSER_IDLE_TIMEOUT_MS":"600000","AGENT_BROWSER_SOCKET_DIR":"/tmp/ab-sock"}}}}
 ```
 
-Share it ([access policy](runbooks/access-policy)) only with the people who will use it. Everyone else keeps using an ordinary, sandboxed local template, which cannot run a browser at all: it refuses the daemon's own socket bind and, for a plain Node install, the module resolution a browser driver needs.
+Share it ([access policy](runbooks/access-policy)) only with the people who will use it. Everyone else keeps using an ordinary, sandboxed local template. A browser is not supported there.

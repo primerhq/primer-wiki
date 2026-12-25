@@ -1,13 +1,13 @@
 ---
-title: "Event waits, canvas input and experimental tool batches"
-summary: "Keep event filters within the caller's workspace and distinguish ordinary yields from experimental tool_wait batches."
+title: "Event waits, canvas input and tool batches"
+summary: "Keep event filters within the caller's workspace and distinguish ordinary yields from tool_wait batches."
 order: 5
 related: [triggers/waiting-for-events, human-in-the-loop/canvas, sessions/observe-a-session]
 ---
 
 ## What it is
 
-A wait returns event data into an agent's context, so its filters and result are an authorization boundary. A lifecycle event is not permission to read another person's private input, and an experimental tool batch is not a question or an approval to answer.
+A wait returns event data into an agent's context, so its filters and result are an authorization boundary. A lifecycle event is not permission to read another person's private input, and a tool batch is not a question or an approval to answer.
 
 ## Concepts
 
@@ -29,9 +29,9 @@ A wait returns event data into an agent's context, so its filters and result are
 
 See the exact worked calls on [waiting for events](triggers/waiting-for-events) and [canvas](human-in-the-loop/canvas). Standing event-log sink subscriptions have separate [admin operations](triggers); they do not change these restrictions on a run's wait.
 
-## Experimental tool batches
+## Tool calls that run as jobs
 
-`tool_calls_as_claims_enabled` defaults off. A `yielded` record with `kind: "tool_wait"` carries outstanding_task_ids and notifying_task_ids for a batch; it is not an ordinary yielding tool, question or approval. Standalone non-yielding agent batches have an executor, but the overall flag-on path remains unfinished: graph binding and cancel fan-out are unsupported, nested topology is deliberately cut, and there is no flag-on live-stack acceptance. Human task gates remain disabled; ask-user, channel, cancel, timeout and reconciliation decision surfaces are not an enabled task-gate workflow. Report such an unsupported park to the operator rather than submitting an ordinary approval response. Do not enable this development switch to implement a recipe.
+Several tool calls of one message can run as separate jobs (`tool_calls_as_claims_enabled`, on by default). A `yielded` record with `kind: "tool_wait"` carries the `outstanding_task_ids` and `notifying_task_ids` of one round; it is not a yielding tool, a question or an approval, so there is nothing to answer. A call of the round that needs an approval or an answer asks for it on its own, and a person decides it like any other.
 
 ## Gotchas
 

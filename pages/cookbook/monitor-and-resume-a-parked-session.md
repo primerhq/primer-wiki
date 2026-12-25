@@ -52,6 +52,7 @@ The last record says what the session waits on. A `yielded` record means it park
 | What you found | It means | The move |
 |---|---|---|
 | `status: running`, the last `yielded` `event_key` starts with `ask_user:` or `tool_approval:` | a person decides (an answer, an approval) | only a person decides it, in the console; a queued steer is never an answer. Tell the user which session is parked and what it asks |
+| `status: running`, the last `yielded` payload has `kind: "tool_wait"` | tool calls of one message run as jobs | nothing to do: the turn goes on when they end; a stop ends them |
 | `status: running`, the `event_key` starts with `timer:`, `watch:` or `trigger:` | it waits on something that needs no decision | nothing to do: it resumes when the event fires; cancel it if it should not |
 | `status: waiting`, the last record is `done` | the turn completed and the session rests | steer it to start the next turn |
 | `status: paused` (with `pause_requested: true` on the row when a pause landed mid-turn) | a pause was requested | resume it |
@@ -104,7 +105,7 @@ Response:
 {"id": "sess-a1b2", "interrupt_requested": true}
 ```
 
-`interrupt_requested: true` means the Stop was recorded; the session lands in `waiting` with its history intact (`paused` when a pause is pending, `pause_requested: true`), and the next message or steer continues it. `interrupt_requested: false` means nothing was running (the session was idle, paused or not started). It is refused (`type=conflict`) when the session has ended or is parked waiting on an approval, an answer or a timer: cancel it instead.
+`interrupt_requested: true` means the Stop was recorded; the session lands in `waiting` with its history intact (`paused` when a pause is pending, `pause_requested: true`), and the next message or steer continues it. `interrupt_requested: false` means nothing was running (the session was idle, paused or not started). It is refused (`type=conflict`) when the session has ended or is parked waiting on an approval, an answer or a timer: cancel it instead. A session whose tool calls run as jobs is not refused, even while one of them waits for an approval: the Stop ends the unfinished calls. A graph that also waits at a step of its own is refused until that step is answered.
 
 ### 6. Cancel the session
 

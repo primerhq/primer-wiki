@@ -125,7 +125,7 @@ The last `assistant_token` record is the end node's rendered output: `end_node_i
 - `initial_instructions` is not the graph's input. It is read, as JSON, only when the `begin` node sets an `input_schema` and no `graph_input` was sent.
 - A message to a graph session restarts the graph once the current run is over, or reopens it when it ended. The run takes its input from the stored `graph_input` only: the message is recorded in the transcript, not read as input.
 - A run that hits `max_iterations` ends `failed`. Its transcript carries an `error` record with `code: max_iterations_exceeded` and no `node_id`, and the final `done` record's payload carries `ended_reason: max_iterations_exceeded`. Point the cap at a node once with `on_max_iterations` instead of failing.
-- A Stop on a graph session takes effect only between graph events, not in the middle of a node. To end the run, cancel the session.
+- A Stop on a graph session takes effect only between graph events, not in the middle of a node. While a node's tool calls run as jobs the session is parked, and a Stop ends those calls at once, unless the graph also waits for you at a step of its own (`type=conflict` then). To end the run, cancel the session.
 - A graph session reads the stored graph when its run starts. Editing the graph mid-run reaches the next run, not the current step.
 - The run's state lives in the workspace, under the session. When you are done, delete the workspace with `workspaces__delete_workspace`.
 

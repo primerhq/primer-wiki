@@ -7,11 +7,12 @@ order: 160
 The platform has generated tools for provider, account, event and worker operations as well as curated tools. Their references are linked from the owning feature pages. This page records the human or deployment boundary that remains; a generated operation never removes the route's cookie requirement, ownership check or a person's decision.
 
 - **Human sign-in:** First registration, password login/logout, sign-out-everywhere and password changes, plus SSO login/link/callback, are the eight intentionally skipped operations. Complete them in the browser; they do not appear as target tools. See [accounts and tokens](start-here/accounts-and-tokens).
-- **Console-only workspace operations:** Eight operations serve the browser console, not an agent, so they are skipped and do not appear as target tools; the console still reaches them over REST:
+- **Console-only workspace operations:** Nine operations serve the browser console, not an agent, so they are skipped and do not appear as target tools; the console still reaches them over REST:
   - `GET /v1/workspaces/{workspace_id}/files/download` streams a file's raw bytes to the browser.
   - `GET /v1/workspaces/{workspace_id}/files/tree` lists the file panel's directory tree.
   - `POST /v1/workspaces/{workspace_id}/files/dir` creates a file panel directory.
   - `POST /v1/workspaces/{workspace_id}/files/move` renames or moves a file panel entry.
+  - `GET /v1/workspaces/{workspace_id}/todos` reads the to-do lists shown above the message box.
   - `GET /v1/workspaces/{workspace_id}/log` renders the state-repo history.
   - `GET /v1/workspaces/{workspace_id}/commit/{sha}` renders one state-repo commit.
   - `POST /v1/workspaces/{workspace_id}/sessions/{session_id}/attach` attaches the browser's presence to a session.

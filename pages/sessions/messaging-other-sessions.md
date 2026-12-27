@@ -32,7 +32,7 @@ related: [sessions/control-a-session, sessions/find-sessions, sessions/start-a-s
 - **Access level.** `read` on the target's workspace is not enough: a message needs `full`, and a lower level is refused with `forbidden`. The turn your message starts runs as the person behind your run, not as the target's creator.
 - **When to send.** Send a message only when the other session should act on it or needs to know it, and do not answer one that needs no action: every message starts or lengthens a turn in the other session. Nothing limits how often or how long sessions message each other: an exchange ends when a side stops answering, or a session is paused or stopped.
 - **Guards**, in the order they run; a refusal writes nothing:
-  - `bad-request`: the target is your own session, or the text is empty or over 32,000 characters.
+  - `bad-request`: the target is your own session, or the text is empty.
   - `not-found`: no such session in a workspace your person holds access to.
   - `forbidden`: your person holds only `read` on the target's workspace.
   - `conflict`: `if_idle` and the target is busy; an ended target that cannot reopen, or one an operator cancelled.

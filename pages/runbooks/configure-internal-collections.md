@@ -47,8 +47,8 @@ The two reads (`internal_collections__get_config`, `internal_collections__bootst
 ### 1. Choose the embedding model (no silent default)
 Read the option set on [providers/embedding-model-options](providers/embedding-model-options) - three tiers spanning memory cost (small, mid, large) with the measured numbers, plus the escape hatch to any HuggingFace model. Present the set to the user with `system__ask_user` ([reference](reference/tools/system/ask_user)) and wait for the choice:
 
-- a tier: its model id (the mid tier needs no registration - the seeded `huggingface` provider already carries `BAAI/bge-small-en-v1.5`);
-- "just pick one": the small tier is the documented safe pick - confirm it with the user, the pick is never silent (OQ-2);
+- a listed model: its model id (`BAAI/bge-small-en-v1.5` needs no registration - the seeded `huggingface` provider already carries it; any other takes the precondition's check -> test -> register path);
+- "just pick one": the seeded `BAAI/bge-small-en-v1.5`, in the small tier, is the documented safe pick - confirm it with the user, the pick is never silent;
 - a named model: the precondition's check -> test -> register path, then the provider + model ids it produced.
 
 Expected: a chosen `embedding_provider_id` + `embedding_model` pair, and the user's confirmation of it.

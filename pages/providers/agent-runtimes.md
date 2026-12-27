@@ -28,13 +28,9 @@ An agent runtime is an LLM provider that runs on a locally installed CLI instead
 5. Register a model profile per model you will use, and point agents at the profiles: [create and edit an agent](agents/create-and-edit).
 
 ## Set up on a runtime at first run
-The first-run wizard offers model servers only. For a runtime:
+In step 1 of the first-run wizard pick Claude Code, Codex or Antigravity. Give a CLI path only if the program is not on the PATH where primer runs. The wizard asks for the models before it saves, so a missing, old or logged-out program saves nothing. In step 2 set the context window, which `claude` and `agy` do not report. Finishing seeds the `primer` agent and makes the profile and its provider public, so every user can run agents on that login.
 
-1. Press "Skip to console" on its first step.
-2. Open Providers, the "Agent Runtimes" tab, and add the provider.
-3. Reload the page. The wizard opens at step 2 with the models the CLI serves: pick one, set its context window and finish. That creates the default profile and seeds the `primer` agent.
-
-Step 2 says when the CLI is missing, too old or logged out; fix it on that host and reload. If you made a model profile yourself first, the wizard starts at step 1 again: press "Skip to console" once more, then "Seed defaults" under System, Dashboard, or restart primer. Seeding makes that profile and its provider public, so every user can run agents on the CLI login.
+If you made a model profile yourself first, the wizard starts at step 1 again: press "Skip to console", then "Seed defaults" under System, Dashboard, or restart primer.
 
 ## Tool calls
 ### Check the host

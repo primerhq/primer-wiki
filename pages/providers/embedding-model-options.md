@@ -41,9 +41,9 @@ The config's reranker field is optional (the vector search runs without one). A 
 | `cross-encoder/ettin-reranker-150m-v1` | English | 2.7 GB | 43 s | Stronger than the 17m one. |
 | `BAAI/bge-reranker-v2-m3` | many | 4.9 GB | 98 s | |
 
-Without a GPU only the first answers a search in a few seconds: the others need a GPU or a smaller `top_n`. An install made before the seeded reranker changed keeps `cross-encoder/ms-marco-MiniLM-L-6-v2`; to use the new one, add it to the `huggingface-ce` provider's models and name it where the old one is named (a collection's search block, or the config's `cross_encoder` field).
+Without a GPU only the first answers a search in a few seconds: the others need a GPU or a smaller `top_n`. An install made before the seeded reranker changed keeps `cross-encoder/ms-marco-MiniLM-L-6-v2`. To use the new one, add it to the models of `huggingface-ce` with [`system__update_cross_encoder_provider`](reference/tools/system/update_cross_encoder_provider) (the console does not edit a built-in provider), then name it where the old one is named: a collection's search block, or the config's `cross_encoder` field.
 
-Register a reranker as a `cross_encoder_provider` the same way as an embedding provider, and name it in the config's `cross_encoder` field - it stays editable while the subsystem is active, so adding it later does not disturb the vectors.
+Register a reranker as a `cross_encoder_provider` the same way as an embedding provider, and name it in the config's `cross_encoder` field - it stays editable while the subsystem is active. A change there takes effect at the next [`internal_collections__bootstrap`](reference/tools/internal_collections/bootstrap), which keeps the vectors.
 
 ## How to choose
 - English text: the seeded small model. The large tier scores higher, at a peak of 3.1 GB against 1.8 GB and about nine times longer to index.

@@ -49,7 +49,7 @@ Start a planning session in your own workspace with `workspaces__create_workspac
 Wait for its end without polling with `system__wait_for_event` ([reference](reference/tools/system/wait_for_event)):
 
 ```json
-{"tool": "system__wait_for_event", "arguments": {"event_types": ["session.ended"], "fields": [{"path": "session_id", "op": "eq", "value": "<the planning session id>"}], "timeout_seconds": 3600}}
+{"tool": "system__wait_for_event", "arguments": {"event_types": ["session.ended"], "fields": [{"path": "session_id", "op": "eq", "value": "<the planning session id>"}]}}
 ```
 
 Read its final answer with `workspaces__read_workspace_session_messages` ([reference](reference/tools/workspaces/read_workspace_session_messages)):

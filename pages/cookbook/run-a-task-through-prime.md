@@ -132,7 +132,7 @@ An idle session starts its next turn with the message (`woken`); a busy one read
 Wait without polling with `system__wait_for_event`:
 
 ```json
-{"tool": "system__wait_for_event", "arguments": {"event_types": ["session.ended"], "fields": [{"path": "session_id", "op": "eq", "value": "sess-8b2f4e"}], "timeout_seconds": 3600}}
+{"tool": "system__wait_for_event", "arguments": {"event_types": ["session.ended"], "fields": [{"path": "session_id", "op": "eq", "value": "sess-8b2f4e"}]}}
 ```
 
 Response:
@@ -141,7 +141,7 @@ Response:
 {"event": {"event_type": "session.ended", "workspace_id": "invoice-parser", "session_id": "sess-8b2f4e", "payload": {"ended_reason": "completed"}}}
 ```
 
-Your turn parks, at no cost, until the event or the timeout (`{"timed_out": true, ...}`). Then collect the results from the files the session wrote ([files and log](workspaces/files-and-log)), mark the ledger `done` and tell the user where the results are.
+The call returns at once with a `wait_id`, and this answer arrives as a message when the session ends. Then collect the results from the files the session wrote ([files and log](workspaces/files-and-log)), mark the ledger `done` and tell the user where the results are.
 
 ## Verify
 

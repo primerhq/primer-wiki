@@ -6,13 +6,13 @@ tools: [system__ask_user]
 related: [human-in-the-loop/inform-user, channels/reply-binding, sessions/control-a-session]
 ---
 ## What it is
-`system__ask_user` pauses your turn and asks a person a question. The turn holds no result until the operator answers, the park times out, or the park is cancelled.
+`system__ask_user` pauses your turn and asks a person a question. The turn holds no result until the operator answers, a time limit you gave runs out, or the park is cancelled.
 
 ## Concepts
 - `prompt` carries the question, at most 8000 characters; newlines are preserved by the console panel.
 - `choices` is an optional list of 1 to 20 options, each a `{label}` (1 to 200 characters, unique across the list) with an optional one-line `description` (up to 500 characters). With `choices`, the answer comes back as `{response: {choices: [<label>, ...], other: <text> | null}}` instead of a free reply: `multiple` (default `false`) lets the operator pick any number of options, and `allow_other` (default `true`) keeps a write-your-own answer alongside them.
 - `response_schema` is an optional JSON Schema the answer must satisfy. The server checks the answer against it at POST time; a violation is shown to the operator inline and the turn stays parked. Omit it for a free-text answer. It is mutually exclusive with `choices`: a call carrying both is refused before it parks.
-- `timeout_seconds` is an optional per-call limit. Omitted, the park falls back to the global yield cap, 60 minutes by default.
+- `timeout_seconds` is an optional per-call limit. Omitted, the question has no time limit: it waits until somebody answers or stops it.
 - `files` are workspace-relative paths sent as media alongside the prompt.
 - The result is `{response: ...}` on a reply, `{answered: false, person_said: <text>}` when the person answers with their own message, `{timed_out: true, elapsed_seconds: ...}` when the limit passes, or `{cancelled: true, cancel_reason: ...}` when the park ends without an answer.
 - The question shows in the console - with the options as radios (or checkboxes when `multiple`) and a write-your-own box when `allow_other` - and goes to the workspace's bound channel: [reply binding](channels/reply-binding). On a channel the options are listed numbered, so the operator answers with the number (or comma-separated numbers when `multiple`), or with their own text when `allow_other`.
@@ -24,7 +24,7 @@ related: [human-in-the-loop/inform-user, channels/reply-binding, sessions/contro
 ## How to
 1. Put every question that matters in one `prompt`; one ask per turn.
 2. Add `choices` when the answer is a pick from a short list (with `multiple` for "any of", and `allow_other: false` when only the listed options count); add a `response_schema` when the answer must have a shape the options cannot express - never both; leave both out for free text.
-3. Set `timeout_seconds` when the answer must not wait the full 60 minutes; otherwise omit it.
+3. Set `timeout_seconds` only when the work must go on without an answer; otherwise omit it.
 4. Call the tool; the turn parks while the operator reads the question.
 5. Read the result: continue on `{response: ...}`, decide on a timeout whether to retry or proceed, and stop asking on a cancel. With `choices`, `response` is `{choices: [...], other: ...}` - the picked labels (in the order you listed them) plus the operator's own text when they wrote one.
 

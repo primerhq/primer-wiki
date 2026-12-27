@@ -1,6 +1,6 @@
 ---
 title: Maintain todos
-summary: "Keep todo lists in .todo files, one shared list per workspace and one per session: set up, add, take, finish and tidy items, without two sessions overwriting each other."
+summary: "Keep todo lists in .todo files, one per workspace and one per session: add, take, finish and tidy items without two sessions overwriting each other."
 tools: [workspace__ls, workspace__read, workspace__write, workspace__edit, workspace__grep, workspace__exec, client__open_file, misc__get_datetime, workspaces__list_workspaces, workspaces__list_my_sessions, workspaces__read_workspace_session_messages, workspaces__message_session, workspaces__read_workspace_file, workspaces__write_workspace_file, system__describe_tool]
 related: [runbooks/conventions, workspaces/in-session-file-tools, workspaces/agents-md, workspaces/files-and-log, runbooks/wire-a-trigger, runbooks/plan-a-large-task]
 runbook:

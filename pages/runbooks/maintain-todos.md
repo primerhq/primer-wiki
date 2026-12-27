@@ -131,6 +131,8 @@ Expected: exit code 0. Then replace the old file name in the `agents.md` pointer
 {"name": "workspace__edit", "arguments": {"path": "agents.md", "old_string": "This workspace keeps a shared todo list in todos.md at its root.", "new_string": "This workspace keeps a shared todo list in workspace.todo at its root."}}
 ```
 
+A reminder or review trigger made for the old list still names `todos.md` in its payload. Tell the person, and with their yes change it to `workspace.todo` ([runbooks/wire-a-trigger](runbooks/wire-a-trigger)).
+
 When the workspace root is a git repository, ask the person whether the lists belong in it. If not, add `workspace.todo` and `todos/` to `.git/info/exclude`.
 
 ### 2. Read the list

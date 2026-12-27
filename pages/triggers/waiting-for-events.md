@@ -26,7 +26,7 @@ A wait does not hold your turn. `system__wait_for_event` waits for a platform ev
 
 - **Through the door.** A waiting tool called through `system__call_tool` behaves the same, and its answer is the `call_tool` result carrying the `wait_id`.
 - **Sessions only.** Only a workspace session can wait. With no session, `system__wait_for_event` and the subscribe tools answer `unsupported-surface`. MCP clients do not see the waiting tools at all: they poll.
-- **Time limits.** `system__wait_for_event` and `workspace_ext__watch_files` end after 60 minutes unless `timeout_seconds` says otherwise. No other wait has a time limit unless the call or the policy names one: subscriptions, questions, approvals, client tools, MCP tasks and graph runs wait until answered or stopped.
+- **Time limits.** No wait has a time limit unless the call or the policy names one. A wait on an event, a file or a trigger lasts until it happens or the wait is cancelled, and questions, approvals, client tools, MCP tasks and graph runs wait until answered or stopped.
 - **While you wait.** Your turn is free: the session can take other work, and a message from a person or another session starts a turn as usual. A person can cancel a wait from the console when they rank at or above the session.
 
 ### `system__wait_for_event`
@@ -47,7 +47,7 @@ A wait does not hold your turn. `system__wait_for_event` waits for a platform ev
 ## How to
 1. Pick the tool from the table. For a platform event, use `system__wait_for_event`.
 2. Write the narrowest filter: one event type and an `eq` matcher on the id you care about.
-3. Set `timeout_seconds` when 60 minutes is too long or too short.
+3. Set `timeout_seconds` only when you must act even if the event never comes.
 4. Call the tool. You get a `wait_id`; carry on or end your turn.
 5. Read the answer: act on `event`, decide on `timed_out` whether to wait again, and stop on `cancelled`.
 
@@ -72,7 +72,7 @@ Reference: [`system__wait_for_event`](reference/tools/system/wait_for_event)
 `trigger.fired` names the trigger in `entity_id`, and the answer is the event itself.
 
 ```json
-{"tool": "system__wait_for_event", "arguments": {"event_types": ["trigger.fired"], "fields": [{"path": "entity_id", "op": "eq", "value": "tr-3f9a1c0b7d42"}], "timeout_seconds": 3600}}
+{"tool": "system__wait_for_event", "arguments": {"event_types": ["trigger.fired"], "fields": [{"path": "entity_id", "op": "eq", "value": "tr-3f9a1c0b7d42"}]}}
 ```
 
 ### Wait for a document push (needs an admin)

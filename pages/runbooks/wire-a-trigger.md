@@ -45,7 +45,7 @@ All cited tools require the user role. The trigger's access and each target's ac
 |---|---|---|
 | [`trigger__create`](reference/tools/trigger/create) | required | caller becomes the trigger's access owner and run-as saver |
 | [`trigger__update`](reference/tools/trigger/update) | required | full on trigger and full on its subscription targets; an accepted edit records its saver as run-as owner |
-| [`trigger__delete`](reference/tools/trigger/delete) | required | owner on trigger and accessible subscription targets; removes its subscriptions too |
+| [`trigger__delete`](reference/tools/trigger/delete) | required | owner on trigger and accessible subscription targets; removes its subscriptions too, waking waiting sessions |
 | [`trigger__create_subscription`](reference/tools/trigger/create_subscription), [`trigger__update_subscription`](reference/tools/trigger/update_subscription), [`trigger__delete_subscription`](reference/tools/trigger/delete_subscription) | none | full on trigger and target workspace; a save stamps the caller as subscription owner |
 | [`trigger__fire_now`](reference/tools/trigger/fire_now) | none | full on trigger and targets; runs at the saved owners' current role ceiling |
 

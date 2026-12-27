@@ -104,7 +104,8 @@ Reference: [`llm_providers__get_llm_provider_model_settings`](reference/tools/ll
 - Deleting a profile an agent uses, or that an aggregate names as a member, returns a 409; free the agent or remove the membership first.
 - A single profile's `config.extended` is checked on save against its provider's settings catalogue: an unknown key, a value the wire does not take, or a reserved `body` field is a 422 (`invalid_model_setting`) naming the key (an unknown key lists the wire's accepted keys). Saving a profile after changing its provider re-checks the settings against the new wire.
 - Aggregated profiles carry no `config` (a 422 on save if set): each member's own settings apply to the calls that member serves.
-- `reasoning` maps per provider and per model. A model with no such control gets none, and a refused level is retried once without the profile's settings.
+- `reasoning` maps per provider and per model. Where primer knows the model, a level it does not take is sent as the nearest one it does (`medium` on Qwen4 goes as `high`). A model with no such control gets none, and a refused level is retried once without the profile's settings.
+- For a model on a vLLM server, also behind an OpenAI-compatible gateway, the provider's `flavor` should be `vllm`: see [LLM providers](providers/llm).
 
 ## Related
 [LLM providers](providers/llm), [create and edit an agent](agents/create-and-edit).

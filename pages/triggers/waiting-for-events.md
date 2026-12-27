@@ -26,7 +26,7 @@ A wait does not hold your turn. `system__wait_for_event` waits for a platform ev
 
 - **Through the door.** A waiting tool called through `system__call_tool` behaves the same, and its answer is the `call_tool` result carrying the `wait_id`.
 - **Sessions only.** Only a workspace session can wait. With no session, `system__wait_for_event` and the subscribe tools answer `unsupported-surface`. MCP clients do not see the waiting tools at all: they poll.
-- **Time limits.** `system__wait_for_event` takes `timeout_seconds`. Without it, and for the subscribe tools, which take none, the wait ends at the global cap: 60 minutes by default. The timeout arrives as a message.
+- **Time limits.** `system__wait_for_event` and `workspace_ext__watch_files` end after 60 minutes unless `timeout_seconds` says otherwise. No other wait has a time limit unless the call or the policy names one: subscriptions, questions, approvals, client tools, MCP tasks and graph runs wait until answered or stopped.
 - **While you wait.** Your turn is free: the session can take other work, and a message from a person or another session starts a turn as usual. A person can cancel a wait from the console when they rank at or above the session.
 
 ### `system__wait_for_event`
@@ -41,8 +41,8 @@ A wait does not hold your turn. `system__wait_for_event` waits for a platform ev
 ### The subscribe tools
 - `workspace_ext__subscribe_to_trigger` takes the trigger's `id`, never its slug. The trigger must exist and be enabled (`trigger_not_found_or_disabled` otherwise). It saves a one-shot `parked_session` subscription for this call; the next fire delivers the result as a message and deletes it ([subscriptions](triggers/subscriptions)).
 - `workspace_ext__subscribe_to_channel_event` takes the `id` of an enabled `channel` trigger and an optional `event_matcher`. Every field you set must hold: `event_type` (required: `message.posted`, `command.invoked`, `component.acted`, `reaction.added`, `reaction.removed`, `message.edited`, `member.joined`, `bot.installed`, `bot.removed` or `room.created`), `surface`, `room_external_ids`, `command_name`, `mentions_bot`, `sender_roles_any`, `sender_ids_any` and `text_pattern`. Leave the matcher out to wake on any event of the trigger. An unsafe `text_pattern` answers `validation-error`.
-- The answer is `{ok, fire_context, payload}` on the fire (`fire_context` has the trigger, `fired_at`, `scheduled_for` and `fire_id`, and a channel event under `event`; with no template the payload is the fire context), `{timed_out: true, elapsed_seconds, trigger_id}` at the cap, or `{cancelled: true, cancel_reason}`.
-- The fire runs at no more than its owners' rank. If the trigger's owner ranks below the person who started your session, the fire is refused (`steer_outranks_fire`) and your wait runs to its cap.
+- The answer is `{ok, fire_context, payload}` on the fire (`fire_context` has the trigger, `fired_at`, `scheduled_for` and `fire_id`, and a channel event under `event`; with no template the payload is the fire context), or `{cancelled: true, cancel_reason}`.
+- The fire runs at no more than its owners' rank. If the trigger's owner ranks below the person who started your session, the fire is refused (`steer_outranks_fire`) and your wait stays until you cancel it.
 
 ## How to
 1. Pick the tool from the table. For a platform event, use `system__wait_for_event`.
@@ -119,11 +119,11 @@ Reference: [`system__list_waits`](reference/tools/system/list_waits), [`waits__g
 Reference: [`system__cancel_wait`](reference/tools/system/cancel_wait), [`waits__post_cancel_wait`](reference/tools/waits/post_cancel_wait)
 
 ## Gotchas
-- After a subscribe tool times out or is cancelled, its one-shot subscription stays on the trigger until a fire reaches it, which deletes it and wakes nothing: the trigger's next fire, or for `workspace_ext__subscribe_to_channel_event` the next event its matcher matches. A disabled trigger keeps it until the trigger is deleted.
+- After a subscribe wait is cancelled, its one-shot subscription stays on the trigger until a fire reaches it, which deletes it and wakes nothing: the trigger's next fire, or for `workspace_ext__subscribe_to_channel_event` the next event its matcher matches. A disabled trigger keeps it until the trigger is deleted.
 - A wait for `session.ended` on an interactive session is refused before it is created: such a session rests between turns and never ends by itself. Wait on its `session.replied` instead; on an autonomous session the `session.ended` wait is created as usual.
 - An event that happened before your call does not wake you. Check the current state first, then wait.
 - A wait on `session.*` with no matcher wakes on the first event of any session. Always add an `eq` matcher.
-- Deleting a trigger also deletes the waits on it. The wait ends at its cap and the timeout arrives as a message.
+- Deleting a trigger also deletes its subscriptions, so end a wait on it with `system__cancel_wait`.
 
 ## Related
 [ask the user](human-in-the-loop/ask-user), [sleep and watch files](utilities/sleep-and-watch-files), [messaging other sessions](sessions/messaging-other-sessions), [subscriptions](triggers/subscriptions), [start a session](sessions/start-a-session).

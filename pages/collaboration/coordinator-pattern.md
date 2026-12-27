@@ -63,7 +63,7 @@ What exists before you watch anything:
 Reference: [`workspace__ls`](reference/tools/workspace/ls)
 
 ## Gotchas
-- The watch is bounded: omitting `timeout_seconds` falls back to the global yield cap (60 minutes by default). A coordination longer than one watch still re-calls `watch_files`; the wait is durable, so a process restart does not lose it.
+- The watch is bounded: omitting `timeout_seconds` means 60 minutes. A coordination longer than one watch still re-calls `watch_files`; the wait is durable, so a process restart does not lose it.
 - A response file that never appears means the sub-agent session is not working: the watch only times out. Read the sub-agent's session state and nudge it with a message before you re-issue the task ([messaging other sessions](sessions/messaging-other-sessions)).
 - Two sessions writing the same file race between their reads and writes: the one-response-file-per-sub-agent shape exists to keep that from happening. A sub-agent that must append re-reads just before it writes.
 - The changes answer says WHAT changed, not what the new content is: read the file after the resume before you act on it.

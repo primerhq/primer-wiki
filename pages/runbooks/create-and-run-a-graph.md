@@ -182,7 +182,7 @@ For nested invocation, verify the actual `output` tool result and the parent ses
 | conflict | duplicate id or `in_use_by` graph/session/subscription references; remove intended references, never bypass the guard |
 | template_error, or a validation-error on the Begin input | the input/template contract disagrees; send the input as `graph_input` with the exact keys of the stored Begin input schema |
 | max_iterations_exceeded, tool_turn_cap or failed | the run did not complete; inspect session error/ended detail and report the cause |
-| bad-request | nested invocation has no workspace-session context, a missing graph or excessive invocation depth; use the supported execution mode |
+| bad-request | nested invocation has no workspace-session context or names a missing graph; use the supported execution mode |
 | an invoked error result | rejection, timeout, cancellation or a failed child graph; do not turn it into a successful empty output |
 
 ## Related

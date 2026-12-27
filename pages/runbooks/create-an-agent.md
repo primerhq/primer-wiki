@@ -173,7 +173,7 @@ The invocation must return a real answer for the supplied prompt. A subagent sha
 | validation-error | inspect the named field; verify profile use, nonblank description, id and scoped grants before a new intentional write |
 | conflict | duplicate id or `in_use_by` references block the write; keep the existing row or remove intended references first |
 | tool-turn-cap | the invoked agent hit its tool-round cap; `partial_output` is diagnostic, not a completed answer |
-| provider-error or bad-request | provider/stream failure or invocation-depth limit; stop and report the named cause; do not label an empty output successful |
+| provider-error or bad-request | provider/stream failure, or the run cannot be built; stop and report the named cause; do not label an empty output successful |
 
 ## Related
 

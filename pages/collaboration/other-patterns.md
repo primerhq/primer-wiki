@@ -77,7 +77,7 @@ Runs the child graph in this session; its state nests under yours:
 Reference: [`workspace_ext__invoke_graph`](reference/tools/workspace_ext/invoke_graph)
 
 ## Gotchas
-- Messaging has guards with exact answers: a hop limit (two agents answering each other stop at 8 hops from a person), a rate limit (20 messages per 10 minutes per session), and the rule that a message parked against `ask_user` or an approval is never the answer. Decide up front which side ends the exchange.
+- Nothing limits how long two sessions answer each other, so decide up front which side ends the exchange. A message to a session parked on `ask_user` or an approval is never the answer.
 - A graph target never reads a message: each graph run takes its input only from the session's stored `graph_input`, so a message to a graph session restarts it, it does not feed it.
 - A trigger fire into a session whose creator ranks above the fire's owners fails with `steer_outranks_fire`; check the subscription points at a session the fire may drive.
 - A rejected or timed-out approval lands differently on the two delegation surfaces. In an invoked graph it fails the child graph: the answer to your call is an error result, not the child's output.

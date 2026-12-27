@@ -122,7 +122,7 @@ Send a working session a follow-up with `workspaces__message_session`:
 Response:
 
 ```json
-{"message_id": "msg-41c2", "session_id": "sess-8b2f4e", "workspace_id": "invoice-parser", "delivery": "queued", "hops": 1, "target_state": "running", "target_parked_on": null, "restarts_graph": false, "note": "Queued: the session is in a turn; it reads your message when that turn ends."}
+{"message_id": "msg-41c2", "session_id": "sess-8b2f4e", "workspace_id": "invoice-parser", "delivery": "queued", "target_state": "running", "target_parked_on": null, "restarts_graph": false, "note": "Queued: the session is in a turn; it reads your message when that turn ends."}
 ```
 
 An idle session starts its next turn with the message (`woken`); a busy one reads it at its next turn boundary (`queued`), behind any older messages, and the `note` says which. The session sees it as coming from you.

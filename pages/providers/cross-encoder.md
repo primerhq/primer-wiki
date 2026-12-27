@@ -13,7 +13,7 @@ A `CrossEncoderProvider` row is a reranker: it re-scores and re-orders the candi
 - Hugging Face runs local sentence-transformers rerankers. `config` is an optional `token`, needed only for gated repositories; public rerankers such as `BAAI/bge-reranker-v2-m3` need none.
 - The row lists its `models`, at least one, each a `name` plus an optional `max_pair_length`: a cap on the (query + document) token length the model consumes per pair. Absent, the model's own default applies.
 - A collection's search block names the provider, one of its models and `top_n`, the number of candidates it scores (default 100); `batch_size` defaults to 32. Left unset, a collection runs raw vector search. The block is validated against your configured providers at runtime.
-- The id `huggingface-ce` is reserved: bootstrap seeds the local reranker under it, a create with that id is a 409, and its delete is a 403.
+- The id `huggingface-ce` is reserved: bootstrap seeds the local reranker under it (`cross-encoder/ettin-reranker-17m-v1`, English, on a new install), a create with that id is a 409, and its delete is a 403. [Embedding model options](providers/embedding-model-options) lists measured rerankers, their languages and their cost.
 - `limits` is the shape of the other provider families: a required `max_concurrency` plus the timeout and retry defaults.
 - `system__test_cross_encoder_provider` checks a draft's models on the Hub before you register them and stores nothing: the answer is a per-model `ok` and `status`, and a draft that cannot be a row is an answer (`{ok: false, error: ...}`), not a tool error. `provider` may be left out: `huggingface` is the only kind.
 - `system__fetch_cross_encoder_provider_models` lists what the server offers; it differs from the row's permitted models.
@@ -98,6 +98,7 @@ Reference: [`system__list_cross_encoder_providers`](reference/tools/system/list_
 
 ## Gotchas
 - Every tool on this page needs an admin; a run below the floor is a `forbidden`.
+- Each search scores `top_n` candidates (100 by default). Without a GPU a large reranker can take over a minute: lower `top_n` or use a GPU.
 - The reserved id `huggingface-ce` is the local reranker bootstrap seeds: it cannot be created (409) or deleted (403).
 - `huggingface` is the only kind; a draft that names any other provider answers `ok: false` with an `invalid draft` error.
 - Deleting a provider a collection's search block names leaves the block pointing at nothing: update the collection first.

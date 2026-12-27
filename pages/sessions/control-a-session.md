@@ -96,9 +96,9 @@ Any integer from 0 to 1,000,000 is available; lower numbers run first among elig
 ## Gotchas
 - A success answer to interrupt is not a Stop. Read `interrupt_requested`.
 - A pause does not cut the running turn short: the turn finishes first, and the session then reads `paused`. To stop it now and keep it stopped, interrupt it, then pause it.
-- Interrupt refuses (`conflict`) an ended session and a parked one (waiting on an approval, an answer or a timer) or one resuming from a park: there is no turn to stop. Cancel it instead.
+- Interrupt refuses (`conflict`) an ended session and a parked one (waiting on an approval, an answer or a timer): there is no turn to stop. Cancel it instead.
 - A Stop lands at the turn's next wait for the model. A tool call already running is cancelled and answered `interrupted: stopped by user (the call may have run, and its result was not recorded)`; a call whose tool cannot be cut short (file writes, session starts) is waited for up to 5 seconds first. Calls that had not started are answered `not run: stopped by user`.
-- A graph session stops between graph events, not mid-node. A subagent running inside the turn gets the same Stop.
+- A Stop reaches every level of the turn (a graph's nodes, child graphs and subagents), also while a park is resumed.
 - A session may stop itself. An autonomous session that does rests `waiting` until something wakes it; a parent waiting for it to end waits on.
 - The model does not see the partial text of the round you stopped; the completed rounds stay in its history.
 - Steering a session parked on an approval queues it; the park waits for the decision ([approval policies](approvals/policies)). Parked on `system__ask_user`, the owner's steer answers ([ask the user](human-in-the-loop/ask-user)).

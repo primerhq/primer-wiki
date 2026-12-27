@@ -131,7 +131,7 @@ Every move is confirmed by the next poll. After a steer or a resume, `status` re
 
 - A pause does not cut the running turn short: the turn in flight finishes first (or a Stop cuts it short), and the session then reads `paused` with `pause_requested: true` still set. To stop it now and keep it stopped, interrupt it, then pause it.
 - A steer to a busy or paused session is queued, not delivered now. A steer from the owner to a session parked on `ask_user` resolves that park (the steer's text is the answer); a steer from another session or another person is never the answer, and no steer answers an approval: a decision goes through the console or a bound channel.
-- A steer from inside a workspace session is a message from that session: the target sees a user message that starts with `[from session <your session id> (agent <your agent id>)]`, and the limits of `workspaces__message_session` apply (hop limit, rate limit).
+- A steer from inside a workspace session is a message from that session: the target sees a user message that starts with `[from session <your session id> (agent <your agent id>)]`, and the guards of `workspaces__message_session` apply.
 - Deleting the workspace ends every open session in it (`ended_reason: workspace_lost`), so cancel the session before you delete it.
 
 ## Related

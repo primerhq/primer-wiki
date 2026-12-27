@@ -15,7 +15,7 @@ Four read-only tools tell you what a session is doing: `workspaces__list_workspa
   - Poll with `after_seq`: pass the last `seq` you saw and get only newer records.
   - `tail: true` returns the newest `limit` records instead of the oldest.
   - An `error` record carries `payload.code` and `payload.message`; branch on the code. One with `fatal: false` is a notice: the turn went on.
-  - A `user_input` record sent by another session carries `payload.peer` (the sender's session, workspace, agent or graph, and the hop count).
+  - A `user_input` record sent by another session carries `payload.peer` (the sender's session, workspace, agent or graph).
 - **`workspace_tap`** drains events for every session in a workspace since a cursor: `{events, next_cursor}`. Pass `next_cursor` back as `cursor` on the next call; the `cursor` field inside each event is not a resume token. An empty `events` with the same `next_cursor` means nothing new. `wait_seconds` (up to 30) long-polls when the drain would be empty. Each event has `session_id`, `agent_id` or `graph_id`, `class` (the record kind, or `graph_transition`), `ts` and `payload`.
 - **`selector`** narrows the tap: `sessions` is a predicate on the session rows, `events` a predicate on each event, both in the storage predicate shape (`{"left": {"kind": "field", "name": ...}, "op": "=", "right": {"kind": "value", "value": ...}}`).
 - **Why a session is parked.** The full row's `parked_event_key` starts with the kind of wait:

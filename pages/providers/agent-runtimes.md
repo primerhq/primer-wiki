@@ -34,7 +34,7 @@ The first-run wizard offers model servers only. For a runtime:
 2. Open Providers, the "Agent Runtimes" tab, and add the provider.
 3. Reload the page. The wizard opens at step 2 with the models the CLI serves: pick one, set its context window and finish. That creates the default profile and seeds the `primer` agent.
 
-Step 2 says when the CLI is missing, too old or logged out; fix it on that host and reload. If you made a model profile yourself first, the wizard starts at step 1 again: press "Seed defaults" under System, Dashboard, or restart primer. Seeding makes that profile and its provider public, so every user can run agents on the CLI login.
+Step 2 says when the CLI is missing, too old or logged out; fix it on that host and reload. If you made a model profile yourself first, the wizard starts at step 1 again: press "Skip to console" once more, then "Seed defaults" under System, Dashboard, or restart primer. Seeding makes that profile and its provider public, so every user can run agents on the CLI login.
 
 ## Tool calls
 ### Check the host

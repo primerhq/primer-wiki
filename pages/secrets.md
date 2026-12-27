@@ -6,7 +6,7 @@ tools: [system__list_secrets, system__create_secret, system__update_secret, syst
 related: [start-here/sharing-and-access, agents/prompts-and-parts]
 ---
 ## What it is
-A secret is a named value the platform keeps sealed: a write carries the value in plaintext and the platform seals it before anything is stored, and no read of any kind returns it. Every read serves the mask `***` and the value's fingerprint, the first 8 hex characters of its SHA-256, so you can tell two values apart without seeing either. A run gets the value through a `${secret:NAME}` placeholder, which the platform substitutes on the caller's behalf; the substituted value never appears in an answer, a tool output or an error message.
+A secret is a named value the platform keeps sealed: a write carries it in plaintext, the platform seals it before storing, and no read returns it. Every read serves the mask `***` and the value's fingerprint, the first 8 hex characters of its SHA-256, so you can tell two values apart without seeing either. A run gets the value through a `${secret:NAME}` placeholder, which the platform substitutes on the caller's behalf; the substituted value never appears in an answer, a tool output or an error message.
 
 ## Concepts
 - The `name` is unique across the install: a letter or underscore, then up to 63 more letters, digits or underscores. It is the identity a `${secret:NAME}` placeholder names. The `id` is optional on create and is assigned `secret-<hex>`; the `name` is what you share.
@@ -23,6 +23,8 @@ A credential field names a secret by holding the whole value as `${secret:NAME}`
 | A prompt or a graph input | the exec command and web fetch headers | the run |
 | An LLM provider | `api_key` and the other credential fields | an admin |
 | An embedding or cross-encoder provider | `api_key` and the other credential fields | an admin |
+| A semantic search provider | the Postgres `password` | an admin |
+| A speech provider | the `api_key` | an admin |
 | A toolset | `headers`, `env` values and the OAuth `client_secret` | any user for http/sse, an admin for stdio/python/internal URLs |
 | A workspace template or overrides | the `env` values | the owner |
 | A channel or channel provider | the tokens and the signing secrets | an admin |
@@ -32,12 +34,12 @@ A credential field names a secret by holding the whole value as `${secret:NAME}`
 | A webhook trigger | the HMAC secret | the trigger's owner |
 | A workspace provider | the Kubernetes `token` and container `tls_key` | an admin |
 
-Every stored row resolves a reference as the person who last wrote it, the `secret_referrer`, looked up live with their current role; a disabled or deleted person, or one who lost `read`, makes the build fail closed naming the secret. A prompt or a graph input resolves it as the run's person each call. A row with no recorded referrer keeps today's behaviour and resolves as nobody. A workspace template alone resolves as the workspace's owner.
+Every stored row resolves a reference as the person who last wrote it, the `secret_referrer`, looked up live with their current role; a disabled or deleted person, or one who lost `read`, makes the build fail closed naming the secret. A prompt or a graph input resolves it as the run's person each call. A row with no recorded referrer resolves as nobody (a workspace template as the workspace's owner). An admin who saves a search or speech provider, or switches search on, is recorded where the recorded person cannot use the secrets.
 - **Write-time check.** Saving a reference needs the writer to be able to use the secret (at least `read`; an admin always may). A refused save answers a `422` `secret_not_usable` naming the field and the secret, never the value. An environment-only name, a `PRIMER_SECRET_<NAME>` with no row, passes.
 - **Read shape.** A reference is a name, not a value, so a read serves it as itself, unmasked; a literal keeps the mask. An update that sends the reference back keeps it, like a mask keeps a stored literal.
-- **Invalidation.** Changing, deleting or unsharing a secret refreshes every provider, toolset, channel and other row build that references it, so the next use resolves again and fails closed when the secret is gone or no longer usable.
+- **Invalidation.** Changing, deleting or unsharing a secret refreshes every provider, toolset, channel and other row build that references it, so the next use resolves anew and fails closed when the secret is gone or unusable.
 
-Worked examples sit on the owning feature pages, [LLM providers](providers/llm#name-a-secret) for a provider `api_key` and [MCP toolsets](toolsets/mcp-toolsets#name-a-secret) for an http `Authorization` header. The console's Secrets page also lists, per secret, the rows that reference it (a `GET /v1/secrets/{secret_id}/references` read, console-only).
+Worked examples sit on the owning feature pages, [LLM providers](providers/llm#name-a-secret) for a provider `api_key` and [MCP toolsets](toolsets/mcp-toolsets#name-a-secret) for an http `Authorization` header. The console's Secrets page also lists the rows that reference each secret (`GET /v1/secrets/{secret_id}/references`, console-only).
 
 ## How to
 1. Create the secret with the value in plaintext. The answer is the mask and the fingerprint, never the value.
@@ -95,7 +97,6 @@ The route surface also exposes the generated operations of the resource; they re
 | [`secrets__put_access`](reference/tools/secrets/put_access) | Change who Secret is shared with (owners only). | user |
 
 ## Gotchas
-- The value is write-only everywhere: a create that carries the mask, and a write that carries a sealed value, is a `validation-error` on `value`.
 - The `name` is the identity the placeholder uses; renaming changes what `${secret:NAME}` names. Keep the name stable and rotate the value instead.
 - The `fingerprint` changes with the value, so a row's fingerprint is how you prove a rotation landed.
 - A resolved value never reaches a model, an answer or an error message: a failure that would have quoted it is scrubbed before it is reported.

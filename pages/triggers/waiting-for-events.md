@@ -120,7 +120,7 @@ Reference: [`system__cancel_wait`](reference/tools/system/cancel_wait), [`waits_
 
 ## Gotchas
 - After a subscribe wait is cancelled, its one-shot subscription stays on the trigger until a fire reaches it, which deletes it and wakes nothing: the trigger's next fire, or for `workspace_ext__subscribe_to_channel_event` the next event its matcher matches. A disabled trigger keeps it until the trigger is deleted.
-- A wait for `session.ended` on a session that has already ended answers at once with `{already_ended: true, session_id, ended_reason}`; a session that is not there, or that you may not read, answers `not-found`.
+- A wait for the end of a session that has ended answers at once: `{already_ended: true, session_id, ended_reason}`.
 - A wait for `session.ended` on an interactive session is refused before it is created: such a session rests between turns and never ends by itself. Wait on its `session.replied` instead; on an autonomous session the `session.ended` wait is created as usual.
 - An event that happened before your call does not wake you. Check the current state first, then wait.
 - A wait on `session.*` with no matcher wakes on the first event of any session. Always add an `eq` matcher.

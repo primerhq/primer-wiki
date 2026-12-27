@@ -41,7 +41,7 @@ Reference: [`system__invoke_agent`](reference/tools/system/invoke_agent).
 
 - It is not a handoff. The caller keeps the conversation and gets one text back; the switch tools hand the session itself over.
 - A vague prompt earns a vague answer. There is no shared history to fall back on, and nothing re-asks.
-- `system__invoke_agent` and `workspace_ext__invoke_graph` raise the same depth counter, and nothing limits how far: agents and graphs that call each other need a condition that ends it.
+- `system__invoke_agent` and `workspace_ext__invoke_graph` raise the same depth counter, and nothing limits how far: agents and graphs that call each other need a condition that ends it. One exception: a graph that has to wait for a reply inside more than about 40 nested `invoke_graph` calls cannot be stored, so that call fails with `park_too_deep`.
 - The cap error is an error, not a result. `partial_output` is the subagent's text so far, not its answer; treat the call as not finished.
 - An `ask_user` inside a subagent parks the whole chain. The operator answers under the caller's session, and the answer comes back to the subagent as that call's result.
 - The subagent's `max_tool_turns` is its own, not the caller's. A caller with a generous cap can still trip a subagent with a small one.

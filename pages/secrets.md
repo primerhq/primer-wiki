@@ -6,7 +6,7 @@ tools: [system__list_secrets, system__create_secret, system__update_secret, syst
 related: [start-here/sharing-and-access, agents/prompts-and-parts]
 ---
 ## What it is
-A secret is a named value the platform keeps sealed: a write carries it in plaintext, the platform seals it before storing, and no read returns it. Every read serves the mask `***` and the value's fingerprint, the first 8 hex characters of its SHA-256, so you can tell two values apart without seeing either. A run gets the value through a `${secret:NAME}` placeholder, which the platform substitutes on the caller's behalf; the substituted value never appears in an answer, a tool output or an error message.
+A secret is a named value the platform keeps sealed: a write carries it in plaintext, the platform seals it before storing, and no read returns it. Every read serves the mask `***` and the value's fingerprint, the first 8 hex characters of its SHA-256, so you can tell two values apart without seeing either. A run gets the value through a `${secret:NAME}` placeholder, which the platform substitutes on the caller's behalf; a tool output, an error, a log record or an event shows `[REDACTED]` in its place.
 
 ## Concepts
 - The `name` is unique across the install: a letter or underscore, then up to 63 more letters, digits or underscores. It is the identity a `${secret:NAME}` placeholder names. The `id` is optional on create and is assigned `secret-<hex>`; the `name` is what you share.

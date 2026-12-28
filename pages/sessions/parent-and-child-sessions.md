@@ -9,7 +9,7 @@ related: [sessions/start-a-session, sessions/messaging-other-sessions, sessions/
 A session that another session starts is that session's **child**. A parent hears nothing by itself: it subscribes to its children's events with `system__wait_for_event`, goes on with other work or ends its turn, and each event arrives later as a message that starts a turn.
 
 ## Concepts
-- **Who is a child.** `workspaces__create_workspace_session` called from a session makes the new session its child: `child` defaults to `true`, and `false` starts an independent session. A child can work in any workspace the person behind your run holds `full` access to, and can have children of its own, at any depth. Its row names you as `parent_session_id`. When a parent is deleted, its children have no parent.
+- **Who is a child.** `workspaces__create_workspace_session` called from a session makes the new session its child: `child` defaults to `true`, and `false` starts an independent session. A child can work in any workspace the person behind your run holds `full` access to, and can have children of its own, at any depth. Its row names you as `parent_session_id`.
 - **The child knows its parent.** Its system prompt names your session id, asks it to message you with `workspaces__message_session` when it needs a decision, and says not to message you only to say it has finished.
 - **Which event means what.** The event's `session_id` is the child, and `payload.parent_session_id` is the parent.
 
@@ -103,13 +103,27 @@ Use the `wait_id` the subscribe call returned; `system__list_waits` shows it aga
 
 Reference: [`system__cancel_wait`](reference/tools/system/cancel_wait)
 
+### Act on a whole group
+`with_children: true` on those four tools also takes everything below the session; you need full access to all of it. Pause, not Stop, keeps a group still: a message wakes a stopped session, not a paused one.
+
+```json
+{"tool": "workspaces__pause_workspace_session", "arguments": {"session_id": "sess-8b1d04e7a2c9", "child": true, "with_children": true}}
+```
+
+### Delete a session with sessions below it
+`children: cascade` deletes them all, `keep` moves the direct ones up; without `children` the delete is refused as `has-children`. You cannot cascade a group you are in.
+
+```json
+{"tool": "workspace_sessions__delete_session", "arguments": {"workspace_id": "ws-docs", "session_id": "sess-8b1d04e7a2c9", "children": "cascade"}}
+```
+
 ## Gotchas
 - A child that waits on a person (`ask_user`, an approval) sends none of the three events until it goes on. `workspaces__list_my_sessions` with `child: true` shows what it waits on in `parked_on`.
 - A child that ends a turn to wait for something of its own sends these events too, an autonomous one also `session.ended` (it reopens when its wait fires): read what it said before you call it done.
 - A subscription on `payload.parent_session_id` matches your direct children, not theirs.
 - Inside a graph node `repeat` is refused: wait for one child at a time.
 - A child cannot repeat on your session while you repeat on your children (`conflict`): the two would wake each other for ever. It waits once, or you message it.
-- Cancelling or ending your session does not stop its children.
+- Cancelling or ending your session does not stop its children: cancel them with `with_children`.
 
 ## Related
 [start a session](sessions/start-a-session), [messaging other sessions](sessions/messaging-other-sessions), [find sessions](sessions/find-sessions), [waiting for events](triggers/waiting-for-events).

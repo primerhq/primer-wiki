@@ -35,7 +35,7 @@ Call `system__describe_tool` ([reference](reference/tools/system/describe_tool))
 Call `system__create_llm_provider` ([reference](reference/tools/system/create_llm_provider)). The provider type and its config fields are documented on [providers/llm](providers/llm); the body:
 
 ```json
-{"tool": "system__create_llm_provider", "arguments": {"entity": {"id": "lmstudio-1", "provider": "openresponses", "config": {"url": "http://127.0.0.1:1234/v1", "flavor": "lmstudio"}, "limits": {"max_concurrency": 1}}}}
+{"tool": "system__create_llm_provider", "arguments": {"entity": {"id": "lmstudio-1", "provider": "openresponses", "config": {"url": "http://127.0.0.1:1234/v1"}, "limits": {"max_concurrency": 1}}}}
 ```
 
 The example is the local OpenAI-compatible wire; every backend names its own config fields (the CLI runtimes take a `binary_path`, the key-less ones no credential): read [providers/llm](providers/llm) for the type you register, and send its fields in `config` with the id you picked.

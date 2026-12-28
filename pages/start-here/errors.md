@@ -21,6 +21,7 @@ The error types, and the next move for each:
 - `conflict` - the state moved under the call (a version it read was replaced, a guard it needed is gone). Re-read the current state and retry against it.
 - `bad-request` - the request's shape is wrong: a missing piece the surface needs (a live session id for a yielding tool, a workspace root for a file path). Send the shape the tool expects.
 - `unsupported-surface` - the tool was called where it cannot run (a session message tool outside a workspace session). Call it from the surface it needs.
+- `not-a-child` - a session tool was called with `child: true` on a session that is not below yours. List your children with `workspaces__list_my_sessions` and `child: true`, or call without `child`, with the `workspace_id` the tool then asks for.
 - `rate-limited` - too many calls in a short time (canvas events sent for one session within a minute, for one). Nothing was recorded: wait, then send it again.
 - `tool-error` - a failure with no more specific type. The `message` is the only detail: read it, and treat a repeat as a defect to report.
 - `workspace-unreachable` - the run's workspace runtime did not answer a read of its files (a workspace-backed graph run: its turn log or node state). Nothing about the arguments is wrong and the data is presumably intact: retry once the workspace is reachable (restarting it usually does it).

@@ -13,7 +13,7 @@ Run one task from the management plane. The user's side is two sentences: they a
 
 - You run in a session in the default workspace (prime). Being in prime grants no reach: you create workspaces and reach the sessions of other workspaces with the access of the person behind your run. A workspace that person holds no access to answers `not-found`, exactly like an unknown id.
 - A clear goal. When the request is vague, ask once with `system__ask_user` before you start.
-- Your own session id, for `parent_session_id` and for messages that come back: it is the item with `self: true` in `workspaces__list_my_sessions`.
+- Your own session id, for messages that come back: it is the item with `self: true` in `workspaces__list_my_sessions`.
 - The seeded primer calls `workspaces__message_session` and the file tools (`workspace__write`) directly, as below; every other call goes through `system__call_tool`. An agent whose list does not hold `workspaces__message_session` calls it through `system__call_tool` too.
 
 ## Steps
@@ -55,7 +55,7 @@ An id is lowercase letters, digits and hyphens. The workspace is usable at once,
 Start a build session on a brief that stands alone. The session is primer seeded with the build runbook (`base_runbook` `runbooks/build-platform-objects`), started with `workspaces__create_workspace_session`:
 
 ```json
-{"tool": "workspaces__create_workspace_session", "arguments": {"workspace_id": "invoice-parser", "binding": {"kind": "agent", "agent_id": "primer"}, "name": "Build the invoice parser", "base_runbook": "runbooks/build-platform-objects", "initial_instructions": "Goal: turn the PDF invoices in inbox/ into invoices.csv. Write the script as parse.py. Done means parse.py runs clean and invoices.csv has one row per PDF.", "autonomous": true, "parent_session_id": "sess-0p3r8a"}}
+{"tool": "workspaces__create_workspace_session", "arguments": {"workspace_id": "invoice-parser", "binding": {"kind": "agent", "agent_id": "primer"}, "name": "Build the invoice parser", "base_runbook": "runbooks/build-platform-objects", "initial_instructions": "Goal: turn the PDF invoices in inbox/ into invoices.csv. Write the script as parse.py. Done means parse.py runs clean and invoices.csv has one row per PDF.", "autonomous": true}}
 ```
 
 Response:
@@ -64,7 +64,7 @@ Response:
 {"id": "sess-8b2f4e", "workspace_id": "invoice-parser", "status": "running"}
 ```
 
-The brief is all the session sees besides the workspace: the goal, the inputs, where results go and what done means. `autonomous: true` ends the session when its agent finishes, so step 8 can wait for the end. Leave it out for a session you will keep talking to. The session runs as the person behind your run, at their rank.
+The brief is all the session sees besides the workspace: the goal, the inputs, where results go and what done means. `autonomous: true` ends the session when its agent finishes, so step 8 can wait for the end. Leave it out for a session you will keep talking to. The session runs as the person behind your run, at their rank. It is your child: its row names you as `parent_session_id`, and you can subscribe to its events ([parent and child sessions](sessions/parent-and-child-sessions)).
 
 ### 4. Write the ledger
 

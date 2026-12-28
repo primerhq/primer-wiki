@@ -17,7 +17,7 @@ The platform has generated tools for provider, account, event and worker operati
   - `GET /v1/workspaces/{workspace_id}/commit/{sha}` renders one state-repo commit.
   - `POST /v1/workspaces/{workspace_id}/sessions/{session_id}/attach` attaches the browser's presence to a session.
   - `DELETE /v1/workspaces/{workspace_id}/sessions/{session_id}/attach` detaches that presence again.
-  - `GET /v1/sessions/{session_id}/descendants` lists everything below a session with counts, for its panel (an agent reads its own with `workspaces__list_my_sessions`).
+  - `GET /v1/sessions/{session_id}/descendants` lists everything below a session with counts, for its panel (an agent reads its direct children with `workspaces__list_my_sessions`).
   - `GET /v1/workspaces/{workspace_id}/session_tree` returns the session trees the workspace list draws.
 - **Console-only self-repair operations:** Two operations serve the browser console's Self-repair section, not an agent, so they are skipped and do not appear as target tools; the console still reaches them over REST:
   - `GET /v1/self_repair/patches` lists the applied patches with their state (the agent reads them from `diagnostics__installation`).

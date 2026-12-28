@@ -104,7 +104,7 @@ Use the `wait_id` the subscribe call returned; `system__list_waits` shows it aga
 Reference: [`system__cancel_wait`](reference/tools/system/cancel_wait)
 
 ### Act on a whole group
-`with_children: true` on those four tools also takes everything below the session; you need full access to all of it. Pause, not Stop, keeps a group still: a message wakes a stopped session, not a paused one.
+`with_children: true` on `interrupt_workspace_session`, `pause_workspace_session`, `resume_workspace_session` or `cancel_workspace_session` also takes everything below the session; you need full access to all of it. Pause, not Stop, keeps a group still: a message wakes a stopped session, not a paused one. Resume lifts pauses; a paused one whose last turn failed tries again.
 
 ```json
 {"tool": "workspaces__pause_workspace_session", "arguments": {"session_id": "sess-8b1d04e7a2c9", "child": true, "with_children": true}}

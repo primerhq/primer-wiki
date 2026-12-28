@@ -116,7 +116,7 @@ Reference: [`system__cancel_wait`](reference/tools/system/cancel_wait), [`waits_
 - A trigger that is switched off ends no wait on it: the wait lasts until the trigger is on again and fires, or until you cancel it.
 - Without `repeat`, a wait for the end or the reply of a session that has ended answers at once: `{already_ended: true, session_id, ended_reason}`.
 - A wait that names a session with `eq` on `session_id` ends when that session is deleted, with `{gone: true, session_id}`.
-- A wait for `session.ended` alone on an interactive session is refused: such a session never ends by itself.
+- Two sessions cannot each repeat on the other (`conflict`): they would wake each other for ever. Longer rings are not caught.
 - An event from before your call does not wake you and is not replayed. Check the current state first, then wait.
 - A wait on `session.*` with no matcher wakes on the first event of any session. Always add an `eq` matcher.
 - Deleting a trigger ends the waits on it with `cancelled: true`.

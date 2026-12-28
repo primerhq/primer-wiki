@@ -21,7 +21,7 @@ A session that another session starts is that session's **child**. A parent hear
 
 - **An event only says that something happened.** Read what the child said with `workspaces__read_workspace_session_messages`.
 - **The `child` flag.** `child: true` on a session tool means "a session below mine", a child or anything under it: no `workspace_id` is needed, and any other session is refused as `not-a-child`. It works on `workspaces__get_workspace_session`, `read_workspace_session_messages`, `message_session`, `steer_workspace_session`, `interrupt_workspace_session`, `pause_workspace_session`, `resume_workspace_session`, `cancel_workspace_session` and `restart_workspace_session`. On `workspaces__list_my_sessions` and `workspaces__find_sessions` it lists your **direct** children in every workspace, each with its `child_count`.
-- **What a subscription covers.** An admin run hears children in every workspace. Any other run hears only those in its own workspace, unless the subscription matches on `workspace_id`: make one more subscription for each other workspace.
+- **What a subscription covers.** You hear your children in every workspace that the person behind your run can read.
 
 ## How to
 1. Start each child with a brief, and `autonomous: true` for a job that ends when it is done.
@@ -58,16 +58,10 @@ For children that rest and are messaged again, listen for all three types. An au
 
 The call returns at once with a `wait_id`. Each match arrives as `[wait <wait_id> fired, still active] wait_for_event (call ...): {"event": {...}}`.
 
-For children in another workspace, when your run is not an admin, add a match on that workspace:
-
-```json
-{"tool": "system__wait_for_event", "arguments": {"event_types": ["session.ended"], "fields": [{"path": "payload.parent_session_id", "op": "eq", "value": "sess-3f9a1c8d2b7e"}, {"path": "workspace_id", "op": "eq", "value": "ws-api"}], "repeat": true, "description": "My child sessions in ws-api"}}
-```
-
 Reference: [`system__wait_for_event`](reference/tools/system/wait_for_event)
 
 ### Hear from one child
-Match its `session_id`, and `workspace_id` too when it is in another workspace and your run is not an admin. Without `repeat` the wait fires once, and a child that has already ended answers `{already_ended: true, ...}` at once.
+Match its `session_id`. Without `repeat` the wait fires once, and a child that has already ended answers `{already_ended: true, ...}` at once.
 
 ```json
 {"tool": "system__wait_for_event", "arguments": {"event_types": ["session.replied", "session.turn_failed", "session.ended"], "fields": [{"path": "session_id", "op": "eq", "value": "sess-8b1d04e7a2c9"}]}}
@@ -92,7 +86,7 @@ The latest records of the child, in whichever workspace it is.
 Reference: [`workspaces__read_workspace_session_messages`](reference/tools/workspaces/read_workspace_session_messages)
 
 ### Message a child again
-A resting child starts its next turn with the message, and an ended one reopens. An autonomous child ends again when it is done, so either subscription hears it; a resting child's reply reaches only the one with all three types.
+A resting child starts its next turn with the message, and an ended one reopens (a cancelled one stays ended). An autonomous child ends again when it is done, so either subscription hears it; a resting child's reply reaches only the one with all three types.
 
 ```json
 {"tool": "workspaces__message_session", "arguments": {"session_id": "sess-8b1d04e7a2c9", "child": true, "text": "Also check the retry path, then update reports/parser-review.md."}}

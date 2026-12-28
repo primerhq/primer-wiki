@@ -63,7 +63,7 @@ Match the session's id. Only an autonomous session ends by itself ([start a sess
 Reference: [`system__wait_for_event`](reference/tools/system/wait_for_event)
 
 ### Hear of every reply of a session
-`session.replied` fires once per reply. An interactive session never ends by itself, so a wait on its `session.ended` alone is refused: wait on its replies, adding `session.ended` to hear of a cancel or a delete. For sessions you started, one subscription covers them all: [parent and child sessions](sessions/parent-and-child-sessions).
+`session.replied` fires once per reply. An interactive session never ends by itself, so a wait on its `session.ended` alone is refused: wait on its replies, adding `session.ended` to hear of a cancel or a delete. For sessions you started: [parent and child sessions](sessions/parent-and-child-sessions).
 
 ```json
 {"tool": "system__wait_for_event", "arguments": {"event_types": ["session.replied"], "fields": [{"path": "session_id", "op": "eq", "value": "sess-3f9a1c8d2b7e"}], "repeat": true, "description": "Every reply of the reviewer"}}
@@ -118,8 +118,7 @@ Reference: [`system__cancel_wait`](reference/tools/system/cancel_wait), [`waits_
 - A wait that names a session with `eq` on `session_id` ends when that session is deleted, with `{gone: true, session_id}`.
 - Two sessions cannot each repeat on the other (`conflict`): they would wake each other for ever. Longer rings are not caught.
 - An event from before your call does not wake you and is not replayed. Check the current state first, then wait.
-- A wait on `session.*` with no matcher wakes on the first event of any session. Always add an `eq` matcher.
-- Two sessions that each repeat on the other's replies keep waking each other.
+- A wait on `session.*` with no matcher wakes on the first event of any session. Add an `eq` matcher.
 - Deleting a trigger ends the waits on it with `cancelled: true`.
 
 ## Related

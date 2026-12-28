@@ -114,6 +114,7 @@ Reference: [`system__cancel_wait`](reference/tools/system/cancel_wait)
 - A child that ends a turn to wait for something of its own sends these events too, an autonomous one also `session.ended` (it reopens when its wait fires): read what it said before you call it done.
 - A subscription on `payload.parent_session_id` matches your direct children, not theirs.
 - Inside a graph node `repeat` is refused: wait for one child at a time.
+- A child cannot repeat on your session while you repeat on your children (`conflict`): the two would wake each other for ever. It waits once, or you message it.
 - Cancelling or ending your session does not stop its children.
 
 ## Related

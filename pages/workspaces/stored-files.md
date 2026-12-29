@@ -22,6 +22,7 @@ Stored files are files kept with a workspace in the [object store](providers/obj
 - **Access** is the workspace's own. Listing, reading and links need `read`; everything else needs `full`. A workspace you hold no access to answers `not-found`. Every call asks again, so a removed access counts at once.
 - **Paths** are relative, such as `reports/may.pdf`, and at most 1024 bytes. Folders need no making: a folder is there while a file is in it. A path cannot be a file and a folder at the same time.
 - **Links** look like `/files/<workspace_id>/<path>`, on this primer server. A link opens for anyone who is signed in and may read the workspace; a person who is not signed in is asked to sign in first. Images, audio, video and plain text open in the browser, and PDF files do too when primer is reached over HTTPS or on the same machine. Everything else, HTML included, is downloaded.
+- **In the console** people see, upload, move and delete the same files under Platform > Stored Files. A folder has its own address there: `/console/platform/files/<workspace_id>/<folder>`.
 - **Size.** A copy passes the bytes on without showing them to you, so size and type do not matter to it. The built-in database store takes files up to 64 MiB; the other stores have no limit here. In a container, a copy to the disk of more than 1 MiB needs `sh`, `cat` and `mv` in the image.
 
 ## How to

@@ -1,18 +1,19 @@
 ---
 title: "Subscriptions"
-summary: "A subscription says what a trigger fire does: start an agent or graph session, steer a session or deliver a result to a waiting one."
+summary: "A subscription says what a trigger fire does: start an agent or graph session, steer a session, resume failed ones or deliver a result to a waiting one."
 order: 2
 tools: [trigger__list_subscriptions, trigger__get_subscription, trigger__create_subscription, trigger__update_subscription, trigger__delete_subscription]
 related: [triggers/triggers, triggers/waiting-for-events, sessions/start-a-session]
 ---
 ## What it is
-A subscription says what a trigger's fire does. Every enabled subscription of a trigger acts on every fire: it starts a session, steers a session, or wakes a session that waits on the trigger. Manage subscriptions with `trigger__list_subscriptions`, `trigger__get_subscription`, `trigger__create_subscription`, `trigger__update_subscription` and `trigger__delete_subscription`.
+A subscription says what a trigger's fire does. Every enabled subscription of a trigger acts on every fire: it starts a session, steers a session, resumes sessions that failed, or wakes a session that waits on the trigger. Manage subscriptions with `trigger__list_subscriptions`, `trigger__get_subscription`, `trigger__create_subscription`, `trigger__update_subscription` and `trigger__delete_subscription`.
 
 ## Concepts
-- **The four kinds** (`config.kind`):
+- **The five kinds** (`config.kind`):
   - `agent_fresh_session` (`workspace_id`, `agent_id`) starts a new session of the agent. The rendered payload is its first message. The session is autonomous: it ends after its turn.
   - `graph_fresh_session` (`workspace_id`, `graph_id`) starts a new graph session. The rendered payload must be a JSON object: it becomes the `graph_input` (`graph_input_invalid` otherwise).
   - `session_append` (`session_id`) puts the rendered payload into an existing session as a user message.
+  - `resume_failed` (`session_id` or `workspace_id`, exactly one) restarts the sessions that ended `failed`, or whose workspace was lost and is back: the named session and every session below it, or all of the workspace. It adds no message: each one goes on with the work it had.
   - `parked_session` belongs to one waiting session. `workspace_ext__subscribe_to_trigger` and `workspace_ext__subscribe_to_channel_event` make it, and its fire deletes it ([waiting for events](triggers/waiting-for-events)); deleting it or its trigger wakes the session with `cancelled: true`. Never create one: the tools refuse it (`parked_session_only_from_yield`).
 
 Both fresh-session kinds may also name a `parent_session_id`: the fired session is that session's child ([parent and child sessions](sessions/parent-and-child-sessions)). Saving refuses a missing session, or one in a workspace the owner lacks `full` access to. A parent gone at fire time still fires the session, without one, with a logged warning. A stored `report_to_session_id` is read as `parent_session_id`.
@@ -74,6 +75,13 @@ The template renders a JSON object, so the graph gets it as `graph_input`.
 {"tool": "trigger__create_subscription", "arguments": {"trigger_id": "tr-3f9a1c0b7d42", "config": {"kind": "session_append", "session_id": "sess-3f9a1c8d2b7e"}, "payload_template": "A new build finished at {{ fired_at }}. Read reports/build.md.", "parallelism": "queue"}}
 ```
 
+### Resume what failed on every fire
+`resume_failed` on a `scheduled` trigger picks failed work up again without a person. It takes no `payload_template`.
+
+```json
+{"tool": "trigger__create_subscription", "arguments": {"trigger_id": "tr-3f9a1c0b7d42", "config": {"kind": "resume_failed", "session_id": "sess-3f9a1c8d2b7e"}}}
+```
+
 ### Change or disable a subscription
 `trigger__update_subscription` changes `payload_template`, `parallelism`, `enabled` and `description`; an explicit `null` clears the template.
 
@@ -98,6 +106,8 @@ Reference: [`trigger__delete_subscription`](reference/tools/trigger/delete_subsc
 - An update makes you the owner and checks your access to the target again, as a create does. That is how a subscription disabled on upgrade is turned back on ([triggers](triggers/triggers)).
 - `parallelism` is exactly `skip` or `queue`: any other value answers `validation-error` and nothing is stored.
 - A `session_append` fire never reopens a session an operator cancelled (`skipped_session_ended`). A session that ended any other way is reopened by the message. A missing session is `skipped_session_missing`.
+- A `resume_failed` fire leaves cancelled, finished, paused and working sessions alone. It answers `skipped_nothing_failed` when nothing failed, `skipped_not_resumable` while a lost workspace is not back, and `resume_refused` when you may drive none of the failed sessions. A `payload_template` on it answers `validation-error`.
+- A session that waits to ask a failing model again has not failed: it goes on by itself.
 - The session a fire starts carries `trigger_id`, `subscription_id`, `fire_id` and `fired_at` in its `metadata`.
 
 ## Related

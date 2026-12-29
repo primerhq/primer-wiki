@@ -36,7 +36,7 @@ Four of the set are standing instructions for a session primer starts with them.
 | [runbooks/ingest-a-knowledge-base](runbooks/ingest-a-knowledge-base) | store and import text, reread bodies and verify real retrieval |
 | [runbooks/onboard-a-channel](runbooks/onboard-a-channel) | approve its source, bind incoming work and replies, prove real message delivery |
 | [runbooks/wire-a-trigger](runbooks/wire-a-trigger) | approve a source, bind delivery, prove the worker answer and deliberate cleanup |
-| [runbooks/configure-artifact-storage](runbooks/configure-artifact-storage) | probe a provider, select new writes and prove old/new bytes before cleanup |
+| [runbooks/configure-object-store](runbooks/configure-object-store) | probe a provider, select new writes and prove old/new bytes before cleanup |
 | [runbooks/diagnose-and-repair](runbooks/diagnose-and-repair) | diagnose and repair an unexpected platform error: the facts and the evidence, a root cause or a stop, the verified fix with its record, the restart and health, the remote step per the stored preference |
 | [runbooks/author-a-runbook](runbooks/author-a-runbook) | write a new runbook: choose the kind, write the block and body per the conventions, check the tools, red-team the draft, save it to the user's runbooks collection |
 | [runbooks/adversarial-verification](runbooks/adversarial-verification) | red-team any work product: the claim ledger, a separate verifier that sees the claims, their evidence and the work itself, the evidence bar, at most 3 rounds |

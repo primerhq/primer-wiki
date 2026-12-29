@@ -47,8 +47,8 @@ The following operations belong to this feature family. The role shown is the mi
 | [`semantic_search_providers__test_semantic_search_provider_saved`](reference/tools/semantic_search_providers/test_semantic_search_provider_saved) | Test a saved SSP's reachability using its stored (unredacted) config. No schema/filesystem mutation. Returns {ok: true} or {ok: false, error}. | admin |
 | [`ssp__get_access`](reference/tools/ssp/get_access) | Who SemanticSearchProvider is shared with. | user |
 | [`ssp__put_access`](reference/tools/ssp/put_access) | Change who SemanticSearchProvider is shared with (owners only). | user |
-| [`artifact_storage_providers__find`](reference/tools/artifact_storage_providers/find) | Find ArtifactStorageProvider with predicate. | admin |
-| [`artifact_storage_providers__list_artifact_storage_types`](reference/tools/artifact_storage_providers/list_artifact_storage_types) | Provider-type metadata for the catalog's artifact-storage form. | user |
-| [`artifact_storage_providers__put_active_artifact_storage_config`](reference/tools/artifact_storage_providers/put_active_artifact_storage_config) | Select the artifact store used for new writes. | admin |
-| [`artifact_storage_providers__test_artifact_storage_draft`](reference/tools/artifact_storage_providers/test_artifact_storage_draft) | Test a draft artifact-storage provider with a live round trip. | admin |
-| [`artifact_storage_providers__test_saved_artifact_storage_provider`](reference/tools/artifact_storage_providers/test_saved_artifact_storage_provider) | Test a saved artifact-storage provider with a live round trip. | admin |
+| [`object_store_providers__find`](reference/tools/object_store_providers/find) | Find ObjectStoreProvider with predicate. | admin |
+| [`object_store_providers__list_object_store_types`](reference/tools/object_store_providers/list_object_store_types) | Provider-type metadata for the catalog's object-store form. | user |
+| [`object_store_providers__put_active_object_store_config`](reference/tools/object_store_providers/put_active_object_store_config) | Select the object store used for new writes. | admin |
+| [`object_store_providers__test_object_store_draft`](reference/tools/object_store_providers/test_object_store_draft) | Test a draft object-store provider with a live round trip. | admin |
+| [`object_store_providers__test_saved_object_store_provider`](reference/tools/object_store_providers/test_saved_object_store_provider) | Test a saved object-store provider with a live round trip. | admin |

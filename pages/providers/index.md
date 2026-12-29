@@ -48,6 +48,7 @@ The following operations belong to this feature family. The role shown is the mi
 | [`ssp__get_access`](reference/tools/ssp/get_access) | Who SemanticSearchProvider is shared with. | user |
 | [`ssp__put_access`](reference/tools/ssp/put_access) | Change who SemanticSearchProvider is shared with (owners only). | user |
 | [`object_store_providers__find`](reference/tools/object_store_providers/find) | Find ObjectStoreProvider with predicate. | admin |
+| [`object_store_providers__list_object_store_problems`](reference/tools/object_store_providers/list_object_store_problems) | Problems with the object stores. | admin |
 | [`object_store_providers__list_object_store_types`](reference/tools/object_store_providers/list_object_store_types) | Provider-type metadata for the catalog's object-store form. | user |
 | [`object_store_providers__put_active_object_store_config`](reference/tools/object_store_providers/put_active_object_store_config) | Select the object store used for new writes. | admin |
 | [`object_store_providers__test_object_store_draft`](reference/tools/object_store_providers/test_object_store_draft) | Test a draft object-store provider with a live round trip. | admin |

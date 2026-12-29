@@ -38,6 +38,7 @@ The platform is configured through Primer (an admin tells Primer to configure; P
 | what channels are and how they connect (providers, rooms, bindings, replies) | [channels/](channels) |
 | a worked example to adapt (a recipe for a bot or an automation on this platform) | [cookbook/](cookbook) |
 | what graphs are, and how to create and run one | [graphs/](graphs) + [graphs/what-a-graph-is](graphs/what-a-graph-is) |
+| keep a result for the user and give them a link to it (a report, an image, an export) | [workspaces/stored-files](workspaces/stored-files) |
 | how to show the user something, or ask them a question mid-turn (the canvas, the open file, asking a person) | [human-in-the-loop/](human-in-the-loop) + [human-in-the-loop/ask-user](human-in-the-loop/ask-user) |
 | what collections are (the knowledge stores, their documents, searching them) | [knowledge/](knowledge) + [knowledge/collections](knowledge/collections) |
 | what triggers are, and how to fire one now | [triggers/](triggers) + [triggers/fire-now](triggers/fire-now) |

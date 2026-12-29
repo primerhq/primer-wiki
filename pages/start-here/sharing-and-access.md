@@ -68,7 +68,7 @@ Some things are not shared like your own entities: an admin decides who may **us
 - **Models and providers.** A model profile and the providers behind your agents (the LLM provider, workspace providers, channel providers and the embedding, reranking and vector store providers a collection's search uses) carry a use grant. A new one is private to admins until an admin grants use to chosen users or makes it public. You can name a profile in an agent or graph only if you may use it; one you may not use answers as if it did not exist.
 - **A run uses them as the person it runs as.** If an agent runs for someone who may not use its profile, the turn does not run: the session pauses with the reason `model profile 'X' is not available to the person this turn runs as` (`model_profile_unusable`), and resumes once an admin grants use. Nothing is lost.
 - **Tools follow the same person.** A run only gets the tools its person may use: a toolset you cannot read is left out and the model is told `not available to you`, unless its owner marked single tools public, in which case just those tools are offered (`some tools not available to you`).
-- **Global settings.** Settings every feature already uses (web search and fetch, speech, artifact storage, canvas, MCP exposure) can be read by every user with secrets masked. Only an admin changes them.
+- **Global settings.** Settings every feature already uses (web search and fetch, speech, object store, canvas, MCP exposure) can be read by every user with secrets masked. Only an admin changes them.
 
 ## How to
 

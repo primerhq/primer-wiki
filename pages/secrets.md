@@ -29,7 +29,7 @@ A credential field names a secret by holding the whole value as `${secret:NAME}`
 | A workspace template or overrides | the `env` values | the owner |
 | A channel or channel provider | the tokens and the signing secrets | an admin |
 | A web search or fetch provider | the `api_key` | an admin |
-| An artifact storage provider | the access keys | an admin |
+| An object store provider | the access keys | an admin |
 | An OIDC (SSO) provider | the `client_secret` | an admin |
 | A webhook trigger | the HMAC secret | the trigger's owner |
 | A workspace provider | the Kubernetes `token` and container `tls_key` | an admin |

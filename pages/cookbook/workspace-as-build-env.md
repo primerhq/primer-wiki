@@ -112,7 +112,7 @@ Response:
 {"commits": [{"sha": "9f8e7d6c5b4a39281706f5e4d3c2b1a098765432", "subject": "status[sess-7d2e]: -> ended", "committed_at": "2026-10-24T14:05:11Z", "session_id": "sess-7d2e", "agent_id": "rust-builder", "op": "status_change"}]}
 ```
 
-Newest first, up to `limit` commits (50 by default). Each commit records a change to the workspace's state, its transcript included, and its trailers name the session, the agent, the `op` and the `tool` call that made it. The log is not the artifact store: the files the build wrote live in the workspace, and step 7 reads one back.
+Newest first, up to `limit` commits (50 by default). Each commit records a change to the workspace's state, its transcript included, and its trailers name the session, the agent, the `op` and the `tool` call that made it. The log is not the object store: the files the build wrote live in the workspace, and step 7 reads one back.
 
 ### 7. Read the result artifact
 

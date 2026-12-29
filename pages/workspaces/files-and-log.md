@@ -88,6 +88,7 @@ Reference: [`workspaces__get_workspace_log`](reference/tools/workspaces/get_work
 - `content` is the whole file. There is no append and no partial edit from outside a session.
 - An `encoding` other than `text` or `base64` is a `bad-request`.
 - A path that escapes the workspace root is a `bad-request`.
+- These files have no link. To give the user one, keep the file as a [stored file](workspaces/stored-files).
 - From outside, you cannot write under `.state/shared/`. A session coordinates there with its own `workspace__write`.
 - The console-only log route (`GET /v1/workspaces/{workspace_id}/log`) with `with_files: true` includes per-file line counts. The commit route (`GET /v1/workspaces/{workspace_id}/commit/{sha}`) reads a commit header and patches; full patches require an admin, while other readers receive the header with `files_hidden: true`. Container and Kubernetes workspaces need runtime protocol 1.6 or newer for these details. An older runtime keeps file counts unknown and answers `not-implemented` (HTTP 501) for a diff; rebuild the runtime image to enable it. Oversized inspection output is refused rather than silently truncated.
 - The log covers the `.state` repository only: the platform's commits of session state, not your project's own git history.

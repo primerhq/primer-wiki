@@ -191,6 +191,7 @@ The settings matter: without them Windows ends the task after 72 hours, does not
 
 ## When the machine is offline
 - A turn that starts while the machine is offline pauses its session instead of failing it, and resumes itself when the machine comes back. The workspace is not lost.
+- A turn that loses its machine midway waits for it and then goes on; the session shows `No answer, retrying`. A command that was running is cut off, and the agent is told so. Stop or Cancel ends the wait.
 - Deleting a workspace while its machine is offline answers `503 machine-offline` and changes nothing. `forget` drops the workspace row and its sessions anyway and leaves the files on the machine; use it when the machine is gone for good.
 - The console shows an offline notice on a workspace whose machine is away.
 - The machine reconnects on its own: it retries after 1, 2, 4 and 8 seconds and then every 15, each spread randomly, and starts again at 1 second after a connection that lasted a minute.

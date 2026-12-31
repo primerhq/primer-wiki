@@ -7,7 +7,7 @@ order: 160
 The platform has generated tools for provider, account, event and worker operations as well as curated tools. Their references are linked from the owning feature pages. This page records the human or deployment boundary that remains; a generated operation never removes the route's cookie requirement, ownership check or a person's decision.
 
 - **Human sign-in:** First registration, password login/logout, sign-out-everywhere and password changes, plus SSO login/link/callback, are the eight intentionally skipped operations. Complete them in the browser; they do not appear as target tools. See [accounts and tokens](start-here/accounts-and-tokens).
-- **Console-only workspace operations:** Eleven operations serve the browser console, not an agent, so they are skipped and do not appear as target tools; the console still reaches them over REST:
+- **Console-only workspace operations:** Twelve operations serve the browser console, not an agent, so they are skipped and do not appear as target tools; the console still reaches them over REST:
   - `GET /v1/workspaces/{workspace_id}/files/download` streams a file's raw bytes to the browser.
   - `GET /v1/workspaces/{workspace_id}/files/tree` lists the file panel's directory tree.
   - `POST /v1/workspaces/{workspace_id}/files/dir` creates a file panel directory.
@@ -19,6 +19,7 @@ The platform has generated tools for provider, account, event and worker operati
   - `DELETE /v1/workspaces/{workspace_id}/sessions/{session_id}/attach` detaches that presence again.
   - `GET /v1/sessions/{session_id}/descendants` lists everything below a session with counts, for its panel (an agent reads its direct children with `workspaces__list_my_sessions`).
   - `GET /v1/workspaces/{workspace_id}/session_tree` returns the session trees the workspace list draws.
+  - `GET /v1/sessions/{session_id}/tap` streams a session and every session below it live (an agent follows one workspace with `workspaces__workspace_tap`).
 - **Console-only self-repair operations:** Two operations serve the browser console's Self-repair section, not an agent, so they are skipped and do not appear as target tools; the console still reaches them over REST:
   - `GET /v1/self_repair/patches` lists the applied patches with their state (the agent reads them from `diagnostics__installation`).
   - `GET /v1/self_repair/status` returns the installation summary and the last requested restart (the agent reads the facts from `diagnostics__installation`).

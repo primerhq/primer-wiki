@@ -83,9 +83,9 @@ shared sign-in and needs full access. There is no action that ends every
 person's sign-in: deleting the toolset, or changing its URL or OAuth settings,
 does, whichever way it is done: the console or the REST API, or the
 `system__delete_toolset` tool. A
-toolset created again under the same id needs everyone to connect again. A changed
-encryption key also requires every connected sign-in to reconnect. This includes setting `PRIMER_ENCRYPTION_KEY` after the deployment
-previously used the session-secret fallback.
+toolset created again under the same id needs everyone to connect again. Setting
+or changing the encryption key [the described way](start-here/admin#how-stored-secrets-are-encrypted)
+keeps every sign-in.
 
 ## Tool calls
 
@@ -180,15 +180,17 @@ another person's runs still need that person's own sign-in.
 - Tokens, pending PKCE verifiers, and dynamically registered client secrets are
   encrypted. A static client secret typed into the toolset remains in the
   toolset row under the normal masking and origin-binding rules.
-- `PRIMER_ENCRYPTION_KEY` must be the same random value on every API and worker
-  process. Generate it with `secrets.token_urlsafe(48)`. HKDF does not stretch a
-  weak password.
-- Without `PRIMER_ENCRYPTION_KEY`, Primer warns and derives the encryption key
-  from the session secret. Changing either key material makes old token rows
-  unreadable and requires reconnecting.
-- A single process whose key differs from the others' (a misconfigured worker)
-  fails only its own calls as `needs_sign_in` and logs an ERROR naming the
-  toolset; it leaves the sign-in in place for the processes that can read it. Fix that process's `PRIMER_ENCRYPTION_KEY` rather than reconnecting.
+- [The encryption key](start-here/admin#how-stored-secrets-are-encrypted) must be
+  the same on every API and worker process. A key set by hand is a long random
+  value, not a password: `secrets.token_urlsafe(48)` makes one.
+- Without an encryption key, Primer warns and encrypts sign-ins with a key it
+  derives from the session secret. Changing the session secret then makes them
+  unreadable, and everybody connects again.
+- A process given another key than the others refuses to start. One left running
+  while the key was changed fails only its own calls as `needs_sign_in` and logs
+  an ERROR naming the toolset; the sign-in stays in place for the processes that
+  can read it. Restart it with the same key as the others (`PRIMER_ENCRYPTION_KEY`
+  or the key file) rather than reconnecting.
 
 ## Additional operation reference
 

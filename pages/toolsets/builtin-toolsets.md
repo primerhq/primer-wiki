@@ -5,10 +5,10 @@ order: 1
 related: [toolsets/list-and-describe-tools, start-here/calling-tools]
 ---
 ## What it is
-A built-in toolset is a group of tools that ships inside primer. Two kinds ship: the eleven curated toolsets named in the table below, and the per-resource toolsets the app compiles from the reviewed REST routes at startup. You reach every one of them through `system__call_tool`, or call a tool directly when your agent's `tools` list grants its scoped id (`<toolset>__<tool>`).
+A built-in toolset is a group of tools that ships inside primer. Two kinds ship: the twelve curated toolsets named in the table below, and the per-resource toolsets the app compiles from the reviewed REST routes at startup. You reach every one of them through `system__call_tool`, or call a tool directly when your agent's `tools` list grants its scoped id (`<toolset>__<tool>`).
 
 ## Concepts
-The eleven curated toolsets:
+The twelve curated toolsets:
 
 | Toolset | What it is for | Pages | Needs a workspace session | Pauses the turn |
 |---|---|---|---|---|
@@ -22,6 +22,7 @@ The eleven curated toolsets:
 | `crud` | Create and update agents, graphs, triggers and Python toolsets. Every write in it ships an approval gate, seeded disabled (no tool is approval-gated by default). | [agents](agents/create-and-edit), [graphs](graphs/create-and-edit), [triggers](triggers/triggers), [Python toolsets](toolsets/python-toolsets) | none | none |
 | `canvas` | The session canvas toolset, on by default now that the canvas panel ships (an operator can switch it off with the setting `canvas.agent_tools_enabled`). | [the canvas](human-in-the-loop/canvas) | every tool | `canvas__canvas_wait` |
 | `stored_files` | Files kept with a workspace apart from its disk: list, read, write, move, delete and link them, and copy them to and from the disk. | [stored files](workspaces/stored-files) | none | none |
+| `artifacts` | Web pages made from files: make, publish, share, take back and delete them. | [artifacts](human-in-the-loop/artifacts), [what a page can do](human-in-the-loop/artifact-pages) | none | none |
 | `diagnostics` | The self-repair surface: the installation facts, the in-memory logs, metrics and traces, the verified patch store over the installed code, the process restart, and the GitHub remote step. | [the diagnostics toolset](toolsets/diagnostics) | none | none |
 
 The per-resource toolsets are the other half of the built-in surface. The app compiles one of them per API resource from the reviewed REST routes it declares, at startup. Each carries the resource's id, its tools are the resource's operations named `<resource>__<operation>`, and it joins the same catalogue, allowlist, approval and exposure rules as the curated toolsets above, so `system__call_tool` reaches it the same way (ask `system__list_toolset_tools` for its tools, or `system__describe_tool` for one tool's arguments). Every generated toolset id, one per resource:

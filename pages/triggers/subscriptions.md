@@ -106,7 +106,7 @@ Reference: [`trigger__delete_subscription`](reference/tools/trigger/delete_subsc
 - An update makes you the owner and checks your access to the target again, as a create does. That is how a subscription disabled on upgrade is turned back on ([triggers](triggers/triggers)).
 - `parallelism` is exactly `skip` or `queue`: any other value answers `validation-error` and nothing is stored.
 - A `session_append` fire never reopens a session an operator cancelled (`skipped_session_ended`). A session that ended any other way is reopened by the message. A missing session is `skipped_session_missing`.
-- A `resume_failed` fire leaves cancelled, finished, paused and working sessions alone. It answers `skipped_nothing_failed` when nothing failed, `skipped_not_resumable` when the failed sessions changed meanwhile or their workspace is gone, and `resume_refused` when you may drive none of the failed sessions. A `payload_template` on it answers `validation-error`.
+- A `resume_failed` fire leaves cancelled, finished, paused and working sessions alone, and a graph that ended because an approval was refused, cancelled or not given in time. It answers `skipped_nothing_failed` when nothing failed, `skipped_not_resumable` when the failed sessions changed meanwhile or their workspace is gone, and `resume_refused` when you may drive none of the failed sessions. A `payload_template` on it answers `validation-error`.
 - A session that waits to ask a failing model again has not failed: it goes on by itself.
 - The session a fire starts carries `trigger_id`, `subscription_id`, `fire_id` and `fired_at` in its `metadata`.
 

@@ -243,6 +243,7 @@ The exact messages, and what each means:
 - Change `root`, the cluster or the namespace in `runner.yaml` only when the machine has no workspaces of that kind. The runner refuses to touch a workspace that was made elsewhere.
 - Local workspaces of one machine share its network. A program that listens on a port there without asking for a password can be reached from another workspace on the machine.
 - On macOS a program that detaches itself from the command that started it can keep running after its workspace is stopped or deleted, and after the runner has stopped. It stays in the sandbox, but it keeps the network and can make the workspace's folder again. End it in Activity Monitor or with `kill`. On Linux everything a workspace started ends with it.
+- Primer passes a machine's work to the primer process that holds its connection, also when there is only one. Primer can serve HTTPS itself, and then checks that process's certificate: set `PRIMER_TLS_CERT_FILE` and `PRIMER_TLS_KEY_FILE` (PEM, the key without a passphrase) on each, `PRIMER_TLS_CA_FILE` for a private authority, and always `PRIMER_ADVERTISE_URL` to `https://` and a name the certificate carries (its default is an IP address). Restart primer after a certificate is renewed.
 - `runner.yaml` is the machine's own file. Primer cannot see or change it, and its policy wins over any template.
 - Docker on Windows is not tested yet.
 

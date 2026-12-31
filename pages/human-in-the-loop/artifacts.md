@@ -24,7 +24,8 @@ Use the [canvas](human-in-the-loop/canvas) instead for something the user answer
 | shared with as `read`, or `read` access to the workspace | yes | no | no |
 
 - **Visibility** says who else opens it: `restricted` nobody, `authenticated` everybody who is signed in, `public` anybody on the internet.
-- **Going public needs a person.** You can only ask. The owner says yes on a card in the session, and until then the page stays as it is. New versions of a public page are public at once, also those of other people who may change it.
+- **Going public needs a person.** You can only ask. The owner says yes on a card in the session or on the page's own view in the console, and until then the page stays as it is. New versions of a public page are public at once, also those of other people who may change it.
+- **In the console** the user finds their pages under Platform, Artifacts. There they can do by hand all that the tools below do. Their profile lists the pages they allowed to use primer as them, and takes that back.
 - **When the workspace is deleted** the page stays with its owner, and the people of the workspace lose it.
 
 ## How to
@@ -122,6 +123,7 @@ Reference: [`artifacts__delete_artifact`](reference/tools/artifacts/delete_artif
 - A page you may not open answers `not-found`, the same as one that does not exist.
 - A link to `url` before the first publish opens nothing. Use `preview_url` until then.
 - A public page shows its content to everybody, but what it does with tools and agents works only for people who are signed in.
+- A page loads nothing from other sites, except scripts and styles from a few well-known ones. An admin adds more under System, Trusted sites.
 - An admin whose primer is behind a proxy has to let the proxy pass `/a/` on.
 
 ## Related

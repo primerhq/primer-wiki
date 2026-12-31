@@ -12,7 +12,7 @@ Plain text is the normal answer. Use a part when it says more than a sentence wo
 ## Concepts
 - **Where parts are drawn:** in the answers of a session, in the console. In a file, a document or a person's message a tag stays text.
 - **Outside the console** (Slack, Telegram, Discord, a webhook's reply) a part arrives as plain text with the same content.
-- **Nothing in a tag runs.** A value is text, a number, `true`, `false`, or a list or object of those. An expression such as `{total / 2}` or `{rows.map(...)}` is shown as it was written. Work the value out first.
+- **Nothing in a tag runs** (a live block, below, is the one thing that does). A value is text, a number, `true`, `false`, or a list or object of those. An expression such as `{total / 2}` or `{rows.map(...)}` is shown as it was written. Work the value out first.
 - **Text goes in quotes, everything else in braces:** `label="Passed"`, `value={12}`, `data={[...]}`.
 - **Markdown works between the tags**, and so do other parts, except in `Stat` and `Reply`: their text is shown as it is.
 - **A tag in a code block stays code.**
@@ -85,6 +85,27 @@ A badge stands in a line of text: `The build is <Badge tone="good">green</Badge>
 <Reply>Merge it</Reply> <Reply>Show me the changes first</Reply>
 ```
 Each one is a button (a child's is plain text in Multiplexed Chat). A press puts its text in the person's message box, below what is already there, and never sends it: they can change it first. Write it as the person would say it. The text on the button is exactly what goes in the box.
+
+### Live blocks
+A code fence marked `jsx live` holds one React component. The console runs it in a sealed frame and shows the result where the fence stands, with a button to read the code. Use it for what the person wants to try: a calculator, a converter, a what-if.
+
+```jsx live
+function App() {
+  const [hours, setHours] = useState(8);
+  return (
+    <Card title="Cost of a run">
+      <label>Hours <input type="number" value={hours} onChange={(e) => setHours(Number(e.target.value))} /></label>
+      <Stat label="Total" value={"$" + (hours * 1.2).toFixed(2)} />
+    </Card>
+  );
+}
+```
+
+- **What it can be:** `export default` a component, a function called `App`, or one element. React's hooks and the parts on this page are there without an import, and `import` works for `react` only. Here the parts hold JSX, not markdown, and `Reply` is only its words.
+- **It is sealed:** it cannot fetch or act in primer, has no cookies or storage, and loads no picture or font by address. Put the data in the code. It is not a place for secrets.
+- **Style** with `style={{...}}` and the theme's colours, such as `var(--text)` and `var(--accent)`; do not count on class names. Plain buttons and inputs already look right.
+- **Limits:** it starts once the answer is complete, in answers only. Scrolled far away it starts over. Over 50,000 characters it stays code. One that never finishes, or freezes the tab, waits for a Run next time.
+- **Elsewhere** (a file, Slack, a webhook) it is a code block.
 
 ## Gotchas
 - **State the result in text too.** The person may read the answer in a channel, or copy it.

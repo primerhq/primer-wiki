@@ -74,7 +74,7 @@ Adds a remote provider by its name alone. The join token and the machine's key l
 Reference: [`workspaces__create_workspace_provider`](reference/tools/workspaces/create_workspace_provider)
 
 ### Read the machine's status
-Answers whether the machine is online and what it reports (its runner version, OS and kinds). A non-remote provider is a `not-found`. Needs an admin.
+Answers whether the machine is online, what it reports (its runner version, OS and kinds) and whether its key is post-quantum (`post_quantum_key`). A non-remote provider is a `not-found`. Needs an admin.
 
 ```json
 {"tool": "workspaces__get_remote_machine", "arguments": {"id": "office-pc"}}
@@ -239,6 +239,7 @@ The exact messages, and what each means:
 ## Gotchas
 - The join token is shown once and works once. If you lose it, make a new one with the machine's `New join token` button; making one removes the current key and drops the machine's connection, so it stays offline until it joins again with the new token.
 - Run only one `primer-runner` per machine. A second one with the same key stops the first.
+- A machine that joined with an older `primer-runner` has an older kind of key (`post_quantum_key` is `false`). On the machine run `uv tool upgrade primer-ai` and start the runner again: it replaces the key by itself. After going back to an older primer or runner, the machine has to join again.
 - Change `root`, the cluster or the namespace in `runner.yaml` only when the machine has no workspaces of that kind. The runner refuses to touch a workspace that was made elsewhere.
 - Local workspaces of one machine share its network. A program that listens on a port there without asking for a password can be reached from another workspace on the machine.
 - On macOS a program that detaches itself from the command that started it can keep running after its workspace is stopped or deleted, and after the runner has stopped. It stays in the sandbox, but it keeps the network and can make the workspace's folder again. End it in Activity Monitor or with `kill`. On Linux everything a workspace started ends with it.

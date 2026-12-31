@@ -14,7 +14,7 @@ A workspace provider (`WorkspaceProvider`) is a registered compute backend that 
 - A `local` config has one field, `root_path` (`~/.primer/workspaces` by default): each workspace gets its own folder under it, on the server's disk.
 - A `container` config has:
   - `runtime`: `docker`, `podman` or `containerd`;
-  - `connection`: `{"kind": "socket", "socket_path": ...}`, or `{"kind": "remote", "url": ...}` with optional mTLS `tls_ca`, `tls_cert` and `tls_key`;
+  - `connection`: `{"kind": "socket", "socket_path": ...}`, or `{"kind": "remote", "url": ...}` with optional `tls_ca`, `tls_cert` and `tls_key` (PEM text). On a `tcp://`, `http://` or `https://` url, any of them makes a Docker connection TLS and checks the daemon's certificate and name against `tls_ca`, else the system's CAs. `tls_cert` with `tls_key`, always both, is what primer shows the daemon. An `ssh://` url ignores all three;
   - `reachability`, how the platform reaches the runtime inside each container: `{"kind": "host_port", "bind_host": "127.0.0.1"}` or `{"kind": "bridge_network", "network_name": ...}`;
   - `image_pull_secrets`, optional.
 - A `kubernetes` config has:

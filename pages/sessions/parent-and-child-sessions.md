@@ -22,6 +22,7 @@ A session that another session starts is that session's **child**. A parent hear
 - **An event only says that something happened.** Read what the child said with `workspaces__read_workspace_session_messages`.
 - **The `child` flag.** `child: true` on a session tool means "a session below mine", a child or anything under it: no `workspace_id` is needed, and any other session is refused as `not-a-child`. It works on `workspaces__get_workspace_session`, `read_workspace_session_messages`, `message_session`, `steer_workspace_session`, `interrupt_workspace_session`, `pause_workspace_session`, `resume_workspace_session`, `cancel_workspace_session` and `restart_workspace_session`. On `workspaces__list_my_sessions` and `workspaces__find_sessions` it lists your **direct** children in every workspace, each with its `child_count`.
 - **What a subscription covers.** You hear your children in every workspace that the person behind your run can read.
+- **What a person sees.** In the console, `Multiplexed Chat` in the menu of a session with sessions below it shows its output and theirs in one list. What is typed there goes to the session at the top.
 
 ## How to
 1. Start each child with a brief, and `autonomous: true` for a job that ends when it is done.

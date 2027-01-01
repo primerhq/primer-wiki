@@ -3,12 +3,12 @@ title: "Artifacts"
 summary: "Make a web page from files, publish it at an address of its own, and say who may open it."
 order: 5
 tools: [artifacts__create_artifact, artifacts__update_draft, artifacts__publish_artifact, artifacts__unpublish_artifact, artifacts__activate_version, artifacts__list_artifacts, artifacts__get_artifact, artifacts__set_artifact_access, artifacts__delete_artifact]
-related: [human-in-the-loop/artifact-pages, human-in-the-loop/canvas, workspaces/stored-files]
+related: [human-in-the-loop/artifact-pages, workspaces/stored-files]
 ---
 ## What it is
 An artifact is a web page you make from files: a report, a dashboard, a small tool. It opens at `/a/<slug>` on this primer server, for the people you choose, long after the session has ended. It can call tools and run agents and graphs as the person who looks at it. How to write such a page is in [what an artifact page can do](human-in-the-loop/artifact-pages).
 
-Use the [canvas](human-in-the-loop/canvas) instead for something the user answers in this session, and a [stored file](workspaces/stored-files) for a PDF, an image or any other single file.
+Use [Ask the user](human-in-the-loop/ask-user) instead for something the user answers in this session, and a [stored file](workspaces/stored-files) for a PDF, an image or any other single file.
 
 ## Concepts
 - **Draft and versions.** Files go into the draft, which only people who may change the page can open. Publishing makes the draft the next version, which people see from then on. The newest 20 versions are kept, and the one people saw before the last publish.
@@ -127,4 +127,4 @@ Reference: [`artifacts__delete_artifact`](reference/tools/artifacts/delete_artif
 - An admin whose primer is behind a proxy has to let the proxy pass `/a/` on.
 
 ## Related
-[What an artifact page can do](human-in-the-loop/artifact-pages), [canvas](human-in-the-loop/canvas), [stored files](workspaces/stored-files).
+[What an artifact page can do](human-in-the-loop/artifact-pages), [stored files](workspaces/stored-files).

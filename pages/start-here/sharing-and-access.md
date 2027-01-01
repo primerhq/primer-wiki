@@ -7,7 +7,7 @@ order: 60
 ---
 ## What it is
 
-Agents, graphs, toolsets, workspace templates, channels, collections, triggers and workspaces belong to the users who own them. Each one is private until an owner shares it with chosen users or makes it public. Everything inside a workspace (its files, sessions, canvas, pending questions and approvals, and events) follows the workspace. These tools read and change that sharing.
+Agents, graphs, toolsets, workspace templates, channels, collections, triggers and workspaces belong to the users who own them. Each one is private until an owner shares it with chosen users or makes it public. Everything inside a workspace (its files, sessions, pending questions and approvals, and events) follows the workspace. These tools read and change that sharing.
 
 ## Concepts
 
@@ -34,14 +34,14 @@ Agents, graphs, toolsets, workspace templates, channels, collections, triggers a
 | Channel | see it (a channel trigger that fires from it needs `read` on it) | edit it | delete it, share it |
 | Collection | list, read, grep and search its documents | write, move, delete and import documents | delete it, share it, turn search on or off |
 | Trigger | see it and its subscriptions, park on it | edit it, fire it now, manage its subscriptions and channel bindings | delete it, share it, rotate its webhook token |
-| Workspace | read its files, open its sessions and their transcripts, its canvas, log and events | write files, steer its sessions, click its canvas, rename it, bind its replies | delete it, change its sharing, flip its terminal switch (details below) |
+| Workspace | read its files, open its sessions and their transcripts, log and events | write files, steer its sessions, rename it, bind its replies | delete it, change its sharing, flip its terminal switch (details below) |
 
 The platform wiki (the `system` collection) is public and read-only for everyone. A trigger on a channel needs `read` on that channel when you save it, and a trigger without a channel is admin-only. A trigger still runs as whoever saved it last.
 
 ## Sharing a workspace
 
-- **What `read` lets a peer do.** Browse and read the files, open every session and its transcript, the canvas, the workspace log and its events; their own runs can read the files and wait on its events. Writing a file, starting, steering, stopping or answering a session, a canvas click and the terminal answer 403 `access_denied` over REST and `forbidden` from a tool.
-- **What `full` adds.** Write files, start a session, and steer, stop or answer any session in the workspace, whoever started it (an approval's approver rule still applies on top), click its canvas, rename it and bind its replies. The terminal also needs the workspace's terminal switch for anyone but an admin.
+- **What `read` lets a peer do.** Browse and read the files, open every session and its transcript, the workspace log and its events; their own runs can read the files and wait on its events. Writing a file, starting, steering, stopping or answering a session, and the terminal, answer 403 `access_denied` over REST and `forbidden` from a tool.
+- **What `full` adds.** Write files, start a session, and steer, stop or answer any session in the workspace, whoever started it (an approval's approver rule still applies on top), rename it and bind its replies. The terminal also needs the workspace's terminal switch for anyone but an admin.
 - **What `owner` adds.** Delete the workspace, change its sharing, and flip the terminal switch.
 - **A session has no sharing of its own.** Share the workspace it lives in. A tool that names a workspace or session you cannot read answers `not-found`, exactly as an unknown id, wherever your run lives: a run in prime reaches no more than its person can.
 - **Who a steered turn runs as.** Each turn runs as the person whose message started it. When a peer steers a session you started, that turn runs with the peer's access, not yours: your private toolsets, collections and sign-ins are not lent to it, and the session's `turn_person` names the peer while `initiated_by` still names you. Answering an approval starts no turn: the parked turn keeps its person. A peer's answer to a parked question - or the result a peer provides for a tool its session waits on - re-attributes the resumed turn to them, as a steer does. A channel reply runs as the session's creator, a trigger fire as its owner.
@@ -68,7 +68,7 @@ Some things are not shared like your own entities: an admin decides who may **us
 - **Models and providers.** A model profile and the providers behind your agents (the LLM provider, workspace providers, channel providers and the embedding, reranking and vector store providers a collection's search uses) carry a use grant. A new one is private to admins until an admin grants use to chosen users or makes it public. You can name a profile in an agent or graph only if you may use it; one you may not use answers as if it did not exist.
 - **A run uses them as the person it runs as.** If an agent runs for someone who may not use its profile, the turn does not run: the session pauses with the reason `model profile 'X' is not available to the person this turn runs as` (`model_profile_unusable`), and resumes once an admin grants use. Nothing is lost.
 - **Tools follow the same person.** A run only gets the tools its person may use: a toolset you cannot read is left out and the model is told `not available to you`, unless its owner marked single tools public, in which case just those tools are offered (`some tools not available to you`).
-- **Global settings.** Settings every feature already uses (web search and fetch, speech, object store, canvas, MCP exposure) can be read by every user with secrets masked. Only an admin changes them.
+- **Global settings.** Settings every feature already uses (web search and fetch, speech, object store, MCP exposure) can be read by every user with secrets masked. Only an admin changes them.
 
 ## How to
 

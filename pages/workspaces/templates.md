@@ -10,10 +10,10 @@ A workspace template (`WorkspaceTemplate`) is a reusable recipe: which provider 
 
 ## Concepts
 - A template holds: `id` (optional on create; the platform picks one), `description` (required), `provider_id`, `backend` (it must match the provider's kind), `files`, `env`, `init_commands`, `resources`, and rarely `state_path`, `tmp_path` and `strict_write_locking`.
-- Finding a `provider_id`: `workspaces__list_workspace_providers` needs an admin, because a provider row holds its connection. Anyone may call `workspaces__list_workspace_provider_choices`: it answers `items` of `{id, kind, label, default_image}`, sorted by id, and never a provider's configuration.
+- Finding a `provider_id`: `workspaces__list_workspace_providers` needs an admin, because a provider row holds its connection. Anyone may call `workspaces__list_workspace_provider_choices`: it answers `items` of `{id, kind, label, default_image, browser_image}`, sorted by id, and never a provider's configuration.
 - The `backend` block, by kind:
   - Local (`{"kind": "local"}`) runs on the server itself, in the provider's root folder. It has no image and no size.
-  - Docker (`"kind": "container"`) takes `backend.image` (`ghcr.io/primerhq/primer-runtime:<your primer version>` when omitted), `backend.cpu_cores` and `backend.memory_bytes`. It has no disk setting. A custom image must be built `FROM` that image.
+  - Docker (`"kind": "container"`) takes `backend.image` (`ghcr.io/primerhq/primer-runtime:<your primer version>` when omitted), `backend.cpu_cores` and `backend.memory_bytes`. It has no disk setting. A custom image must be built `FROM` that image. For agents that open web pages, name the provider's `browser_image`, the same image with a browser ([use a browser](runbooks/use-a-browser)).
   - Kubernetes (`"kind": "kubernetes"`) requires `backend.image`. `backend.entrypoint` is optional (the pod starts `["python", "-m", "primer_runtime.server"]` without one) and `backend.args` is appended. The size is `resources.cpu_cores` and `resources.memory_bytes` (requests equal limits), the disk is `backend.pvc_size`, a quantity such as `10Gi`, and the placement fields are `node_selector`, `tolerations`, `gpu` (`{count, resource_name}`, a count of 1 to 64), `service_account_name` and `image_pull_policy` (`Always`, `IfNotPresent` or `Never`).
 - `files` seed the workspace. Each has a `path`, a `source` and an optional octal `mode`. The source `kind` is `inline` (`content`), `url` (`url`, optional `sha256`), `document` (`collection_id`, `document_id`) or `secret` (`name`, a host secret).
 - A `url` source is fetched by the platform at create. A private, loopback, link-local or metadata address is refused, on every redirect too, unless the operator allowed private sources. The whole fetch must finish within 60 seconds, and a `sha256` that does not match fails the create. A `user:password@` in the URL is sent as Basic auth and is masked on every read.
@@ -40,7 +40,7 @@ A workspace template (`WorkspaceTemplate`) is a reusable recipe: which provider 
 
 ## Tool calls
 ### List the providers you may use
-Answers each provider's id, kind, label and default image, without its configuration.
+Answers each provider's id, kind, label, default image and image with a browser, without its configuration.
 
 ```json
 {"tool": "workspaces__list_workspace_provider_choices", "arguments": {}}

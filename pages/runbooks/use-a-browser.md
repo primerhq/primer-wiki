@@ -1,22 +1,22 @@
 ---
 title: Use a browser
 summary: Drive a real browser inside a workspace to click, fill and read a page a fetch cannot reach, with its logins kept in the workspace.
-tools: [workspaces__list_workspace_templates, workspaces__get_workspace_template, workspaces__list_workspaces, workspaces__create_workspace, workspace__exec, workspace__write, client__open_file, workspaces__create_workspace_template, workspaces__list_workspace_provider_choices, system__describe_tool]
-related: [purpose-map, web/search-and-fetch, workspaces/templates, workspaces/in-session-file-tools, human-in-the-loop/open-file, runbooks/conventions]
+tools: [workspaces__list_workspace_templates, workspaces__get_workspace_template, workspaces__list_workspaces, workspaces__create_workspace, workspace__exec, workspace__write, client__open_file, workspaces__create_workspace_template, workspaces__list_workspace_provider_choices, system__describe_tool, system__ask_user]
+related: [purpose-map, web/search-and-fetch, workspaces/templates, workspaces/in-session-file-tools, human-in-the-loop/open-file, human-in-the-loop/ask-user, runbooks/conventions]
 runbook:
   kind: procedure
   does: "Drive a real browser inside a workspace to click, fill or read a page a fetch cannot reach."
   inputs:
     - "a privileged local browser template an admin has shared with the runner"
     - "the page or site, and what to do there"
-    - "a saved login, when the site needs one"
+    - "a person to sign in by hand, when the site needs it"
   outputs:
     - "the result, with the screenshot paths"
   invokes: []
 ---
 
 ## Goal
-Open a real, scriptable browser inside a workspace for a page that a fetch tool cannot read or act on: a page that needs a click, a filled form, a login, or that hides its content behind a bot check. Keep one browser open at a time, close it when the task is done, and keep its logins and saved state inside the workspace, never on the shared host.
+Open a real, scriptable browser inside a workspace for a page that a fetch tool cannot read or act on: a page that needs a click, a filled form, a login, or that hides its content behind a bot check. Close the browser when the task is done, and keep its logins and saved state inside the workspace, never on the shared host.
 
 ## Preconditions
 Every check below is a read; finish it before any write.
@@ -45,6 +45,7 @@ Expected: zero or one row owned by the runner. Zero means Step 1 below creates i
 
 ## Roles and gates
 - runner: `user`. Reading the privileged template needs `read` access, which only an admin's share grants ([workspace templates](workspaces/templates)). Creating the kept workspace needs the ordinary create access every user has. Using it, exec, write and opening a file for the person, needs `full` access on that workspace, the same as any workspace.
+- Watching the browser live needs `full` access. Taking control of it, which a person who signs in does, needs what the terminal needs: an admin, or `full` access on a workspace whose terminal an owner or admin turned on for users ([sharing and access](start-here/sharing-and-access)).
 - `workspace__exec`, `workspace__write` and `client__open_file` are core session and client tools, not a policy-gated toolset's tool: they carry no approval policy ([in-session file tools](workspaces/in-session-file-tools), [open a file for the user](human-in-the-loop/open-file)). The one write behind a gateable toolset is `workspaces__create_workspace`; its shipped gate is `none` today. Read the live policy before relying on that with `system__describe_tool` ([reference](reference/tools/system/describe_tool)):
 
 | scoped write | shipped gate | who approves / card |
@@ -96,55 +97,55 @@ Make it runnable, then download Chrome for Testing through it, so it lands under
 
 After it succeeds, add one line to `agents.md` ([agents.md](workspaces/agents-md)) that agent-browser, the browser and the `bin/agent-browser` wrapper are installed, so a later task in this workspace skips the install.
 
-### 3. Open, act and screenshot, one browser per task
-Name the task's session and open the page:
+### 3. Open, act and screenshot
+Your session has its own browser: primer names it after the session (`AGENT_BROWSER_SESSION`), so leave `--session` out. A browser under another name is not the one a person sees in the console. Open the page:
 
 ```json
-{"name":"workspace__exec","arguments":{"command":"bin/agent-browser --session invoice-check open https://example.com/invoices","description":"open the page for this task"}}
+{"name":"workspace__exec","arguments":{"command":"bin/agent-browser open https://example.com/invoices","description":"open the page for this task"}}
 ```
 
 Read what is on the page before acting on it:
 
 ```json
-{"name":"workspace__exec","arguments":{"command":"bin/agent-browser --session invoice-check snapshot -i","description":"read the page's interactive elements","access":"read"}}
+{"name":"workspace__exec","arguments":{"command":"bin/agent-browser snapshot -i","description":"read the page's interactive elements","access":"read"}}
 ```
 
 Act on a ref the snapshot named, for example a click:
 
 ```json
-{"name":"workspace__exec","arguments":{"command":"bin/agent-browser --session invoice-check click @e14","description":"open the invoice the task needs"}}
+{"name":"workspace__exec","arguments":{"command":"bin/agent-browser click @e14","description":"open the invoice the task needs"}}
 ```
 
 Save what the page shows, and let the person see it. `screenshot` does not create its destination folder, so make it first:
 
 ```json
-{"name":"workspace__exec","arguments":{"command":"mkdir -p screenshots/invoice-check && bin/agent-browser --session invoice-check screenshot screenshots/invoice-check/01-invoice.png","description":"save a screenshot of the result","writes":["screenshots/"]}}
+{"name":"workspace__exec","arguments":{"command":"mkdir -p screenshots/invoice-check && bin/agent-browser screenshot screenshots/invoice-check/01-invoice.png","description":"save a screenshot of the result","writes":["screenshots/"]}}
 ```
 
 ```json
 {"name":"client__open_file","arguments":{"path":"screenshots/invoice-check/01-invoice.png"}}
 ```
 
-Close the browser once the task is done, before starting the next task's session:
+Close the browser once the task is done:
 
 ```json
-{"name":"workspace__exec","arguments":{"command":"bin/agent-browser --session invoice-check close","description":"close the browser at the end of the task"}}
+{"name":"workspace__exec","arguments":{"command":"bin/agent-browser close","description":"close the browser at the end of the task"}}
 ```
 
-Keep one browser open at a time in the workspace: open the next task's session only after the previous one closed.
-
-### 4. Log in without a password on a command line
-A tool argument and a shell command both end up in the transcript or the process list, so the password itself never goes through either. The person types the whole line directly into the console's attached terminal for this workspace, not through a tool call ([not-agent-callable](not-agent-callable)): `auth save` takes the login page's URL and the username as arguments, and the password only from standard input (`--password-stdin`), so the person reads their own keystrokes into a shell variable first and pipes it in, never typing the password itself as part of the command:
-
-```bash
-read -rs PW && printf '%s' "$PW" | bin/agent-browser auth save acme --url https://example.com/login --username alice --password-stdin; unset PW
-```
-
-Once it is saved, sign in for a task:
+### 4. A sign-in is done by the person
+Never ask for a password and never type one: a tool argument and a shell command both end up in the transcript. Open the login page, then ask with `system__ask_user` ([reference](reference/tools/system/ask_user)):
 
 ```json
-{"name":"workspace__exec","arguments":{"command":"bin/agent-browser --session invoice-check auth login acme","description":"sign in with the saved credential"}}
+{"name":"system__ask_user","arguments":{"prompt":"This site needs a sign-in. Press Open browser on this card, sign in on the page, then press Hand back."}}
 ```
+
+The person signs in on the live page and hands back, which answers the question. Look at the page again before you go on:
+
+```json
+{"name":"workspace__exec","arguments":{"command":"bin/agent-browser snapshot -i","description":"read the page after the sign-in","access":"read"}}
+```
+
+Primer then saves the cookies and page storage, so a later browser in this workspace starts signed in. The sign-ins belong to the workspace: its agents and everyone with `full` access on it can use them. **Clear sign-ins** in the browser pop-up removes them. When the person can only watch, they need the access above; do not ask for the password instead.
 
 ### 5. When the page shows a bot wall, switch to Camoufox
 A page that fails with `navigator.webdriver` visible, or that otherwise answers differently to Chrome than to a real browser, needs a stealthier engine. Install Camoufox once, into its own virtual environment (an unmanaged install into the host's own Python refuses). Camoufox needs Python 3.11 or newer; `python3.11` below is a worked example, use whichever interpreter on the host satisfies that:
@@ -159,16 +160,20 @@ Ask Camoufox itself for the binary it installed, rather than guessing a cache pa
 {"name":"workspace__exec","arguments":{"command":".venv-cam/bin/python -c \"from camoufox.utils import launch_options; print(launch_options(headless=True)['executable_path'])\"","description":"ask Camoufox for its installed binary's path","access":"read"}}
 ```
 
-Open through the wrapper with the Firefox engine and that path:
+Close the open browser first, since its engine is chosen when it starts, then open through the wrapper with the Firefox engine and that path:
 
 ```json
-{"name":"workspace__exec","arguments":{"command":"bin/agent-browser --engine firefox --executable-path \"<path the previous command printed>\" --session invoice-check open https://example.com/invoices","description":"open the page through Camoufox"}}
+{"name":"workspace__exec","arguments":{"command":"bin/agent-browser close","description":"close the Chrome browser before switching engine"}}
+```
+
+```json
+{"name":"workspace__exec","arguments":{"command":"bin/agent-browser --engine firefox --executable-path \"<path the previous command printed>\" open https://example.com/invoices","description":"open the page through Camoufox"}}
 ```
 
 The rest of the loop, snapshot, act, screenshot, close, stays the same.
 
 ### 6. Note what worked, per site
-After the task, add one line to `agents.md` ([agents.md](workspaces/agents-md)) so the next task does not repeat the discovery: the site, the engine that worked (`chrome` or `firefox`), the Camoufox binary's path when Step 5 ran, and the vault entry's name when Step 4 saved one, never the password itself. For example: `example.com/invoices: engine firefox (Camoufox), vault entry acme, binary path <printed in Step 5>`.
+After the task, add one line to `agents.md` ([agents.md](workspaces/agents-md)) so the next task does not repeat the discovery: the site, the engine that worked (`chrome` or `firefox`), the Camoufox binary's path when Step 5 ran, and whether it needed a sign-in, never the password. For example: `example.com/invoices: engine firefox (Camoufox), needs a sign-in, binary path <printed in Step 5>`.
 
 ## Verification
 - The task's last screenshot exists:
@@ -179,13 +184,13 @@ After the task, add one line to `agents.md` ([agents.md](workspaces/agents-md)) 
 
 Expected: `found`, confirming the file the person was shown actually exists, not just that the call answered.
 
-- The browser is closed, so nothing is left running for the next task to collide with. `close` ends the session's daemon, so it drops out of the active list rather than merely losing its page:
+- The browser is closed. `close` ends the session's daemon, so it drops out of the active list rather than merely losing its page:
 
 ```json
-{"name":"workspace__exec","arguments":{"command":"bin/agent-browser session list","description":"confirm the task's session is no longer active","access":"read"}}
+{"name":"workspace__exec","arguments":{"command":"bin/agent-browser session list","description":"confirm the session's browser is no longer active","access":"read"}}
 ```
 
-Expected: `invoice-check` is absent from the listed sessions. A `get url` after `close` is not a valid check here: it would start a fresh browser instead of reporting that none is open.
+Expected: your session (the value of `AGENT_BROWSER_SESSION`) is not listed. A `get url` after `close` is not a valid check here: it would start a fresh browser instead of reporting that none is open.
 
 ## Refusal and failure
 | result | meaning and next move |
@@ -200,6 +205,7 @@ Expected: `invoice-check` is absent from the listed sessions. A `get url` after 
 - [workspace templates](workspaces/templates): the template this runbook builds its workspace from.
 - [in-session file tools](workspaces/in-session-file-tools): the exec and write tools every step uses.
 - [open a file for the user](human-in-the-loop/open-file): showing the person a screenshot.
+- [ask the user](human-in-the-loop/ask-user): the question that brings a person to the browser.
 - [runbook conventions](runbooks/conventions): the structure this page follows.
 
 ## Admin only: create the browser template
@@ -211,10 +217,10 @@ A privileged local template runs every command unwrapped, with the host's own ac
 {"tool":"workspaces__list_workspace_provider_choices","arguments":{}}
 ```
 
-Note the id of the row whose `kind` is `local`. Create the template on it, with the idle timeout and a short socket directory agent-browser needs (a workspace-rooted path can be longer than the Unix domain socket limit), and, only on a host behind a TLS-intercepting proxy, its CA bundle variables. The call below uses `local`, the built-in provider's id, as a worked example; use whatever the previous call returned:
+Note the id of the row whose `kind` is `local`. Create the template on it, with the idle timeout and, only on a host behind a TLS-intercepting proxy, its CA bundle variables. Primer gives each command its session name, sign-in file and a short socket folder, so the template sets none of them. The call below uses `local`, the built-in provider's id, as a worked example; use whatever the previous call returned:
 
 ```json
-{"tool":"workspaces__create_workspace_template","arguments":{"entity":{"id":"browser","description":"A privileged local workspace for driving a real browser","provider_id":"local","backend":{"kind":"local","privileged":true},"env":{"AGENT_BROWSER_IDLE_TIMEOUT_MS":"600000","AGENT_BROWSER_SOCKET_DIR":"/tmp/ab-sock"}}}}
+{"tool":"workspaces__create_workspace_template","arguments":{"entity":{"id":"browser","description":"A privileged local workspace for driving a real browser","provider_id":"local","backend":{"kind":"local","privileged":true},"env":{"AGENT_BROWSER_IDLE_TIMEOUT_MS":"600000"}}}}
 ```
 
 Share it ([access policy](runbooks/access-policy)) only with the people who will use it. Everyone else keeps using an ordinary, sandboxed local template. A browser is not supported there.

@@ -59,7 +59,7 @@ def weekly_report(team: str, ctx) -> str:
 - When primer stops in the middle of a turn, the turn runs again, and the tool with it. Code that writes should be safe to run twice.
 - Calls from inside calls end at five with `too-deep`: a tool that runs an agent that uses the same tool, and so on.
 - `ctx.files` raises `no-workspace` when the tool was called without a workspace, for example over MCP.
-- In a workspace that runs in a container, on Kubernetes or on a remote machine, the calls raise `not-available`. Everything else in the tool works there.
+- A workspace in a container, on Kubernetes or on a remote machine runs a program of primer's. When that program is older than these calls, they raise `not-available`, and everything else in the tool works. Use a current image for the workspace, or update the program on the machine.
 
 ## Related
 [Python toolsets](toolsets/python-toolsets), [run an agent from a turn](agents/invoke-an-agent), [approval policies](approvals/policies), [files and log](workspaces/files-and-log).

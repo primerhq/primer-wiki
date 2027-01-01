@@ -89,7 +89,7 @@ Response:
 {"id": "sess-a1b2", "status": "running", "pause_requested": false}
 ```
 
-A `paused`, `waiting` or never started session goes `running` and is queued for its next turn; the pause flag is cleared. A session already running is answered as it is, with nothing changed. An ended session is refused (`type=conflict`), and so is one whose status changed under the call: read the session and try again.
+A `paused`, `waiting` or never started session goes `running` and is queued for its next turn; the pause flag is cleared. On a session already running it takes back a pause not taken yet and lets a turn that waits to retry try again now; otherwise nothing changes. An ended session is refused (`type=conflict`), and so is one whose status changed under the call: read the session and try again.
 
 ### 5. Stop a running turn
 

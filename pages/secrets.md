@@ -25,7 +25,7 @@ A credential field names a secret by holding the whole value as `${secret:NAME}`
 | An embedding or cross-encoder provider | `api_key` and the other credential fields | an admin |
 | A semantic search provider | the Postgres `password` | an admin |
 | A speech provider | the `api_key` | an admin |
-| A toolset | `headers`, `env` values and the OAuth `client_secret` | any user for http/sse, an admin for stdio/python/internal URLs |
+| A toolset | `headers`, `env` values and the OAuth `client_secret` | any user for http, sse and python, an admin for stdio and internal URLs |
 | A workspace template or overrides | the `env` values | the owner |
 | A channel or channel provider | the tokens and the signing secrets | an admin |
 | A web search or fetch provider | the `api_key` | an admin |
@@ -34,12 +34,12 @@ A credential field names a secret by holding the whole value as `${secret:NAME}`
 | A webhook trigger | the HMAC secret | the trigger's owner |
 | A workspace provider | the Kubernetes `token` and container `tls_key` | an admin |
 
-Every stored row resolves a reference as the person who last wrote it, the `secret_referrer`, looked up live with their current role; a disabled or deleted person, or one who lost `read`, makes the build fail closed naming the secret. A prompt or a graph input resolves it as the run's person each call. A row with no recorded referrer resolves as nobody (a workspace template as the workspace's owner). An admin who saves a search or speech provider, or switches search on, is recorded where the recorded person cannot use the secrets.
+Every stored row resolves a reference as the person who last wrote it, the `secret_referrer`, looked up live with their current role; a disabled or deleted person, or one who lost `read`, makes the build fail closed naming the secret. A prompt or a graph input resolves it as the run's person each call. A row with no recorded referrer resolves as nobody (a workspace template as the workspace's owner). An admin who saves a search or speech provider, or switches search on, is recorded where the recorded person cannot use the secrets. A Python toolset's `env` is unchecked at a save and read at each call as the person it runs for.
 - **Write-time check.** Saving a reference needs the writer to be able to use the secret (at least `read`; an admin always may). A refused save answers a `422` `secret_not_usable` naming the field and the secret, never the value. An environment-only name, a `PRIMER_SECRET_<NAME>` with no row, passes.
 - **Read shape.** A reference is a name, not a value, so a read serves it as itself, unmasked; a literal keeps the mask. An update that sends the reference back keeps it, like a mask keeps a stored literal.
 - **Invalidation.** Changing, deleting or unsharing a secret refreshes every row build that references it, so the next use resolves anew and fails closed when the secret is gone or unusable.
 
-Worked examples sit on the owning feature pages, [LLM providers](providers/llm#name-a-secret) for a provider `api_key` and [MCP toolsets](toolsets/mcp-toolsets#name-a-secret) for an http `Authorization` header. The console's Secrets page also lists the rows that reference each secret (`GET /v1/secrets/{secret_id}/references`, console-only).
+Worked examples are on [LLM providers](providers/llm#name-a-secret) and [MCP toolsets](toolsets/mcp-toolsets#name-a-secret). The console's Secrets page lists the rows that reference each secret (`GET /v1/secrets/{secret_id}/references`, console-only).
 
 ## How to
 1. Create the secret with the value in plaintext. The answer is the mask and the fingerprint, never the value.

@@ -18,7 +18,7 @@ Web search and web fetch each route through one active setting per deployment. T
 - The `get_` tools also return the provider ids a `set_` may name, up to 200 by id.
 - The rows `DuckDuckGo` (search) and `local` (fetch) are seeded at bootstrap: a create with either id is a 409, and its delete is a 403. A row the active config names cannot be deleted at all (409): change the active config first.
 - A new choice takes effect in every server process within 5 seconds: each process caches the setting for up to 5 seconds, and the `set_` tools do not clear that cache.
-- The egress allowlist setting stores the internal addresses the agent web tools (`http_request`, `web_fetch`'s local adapter, `download`) may reach, beside the env baseline (`AppConfig.egress_allow`, `PRIMER_EGRESS_ALLOW`), which the setting does not change. Each entry is a CIDR, a single IP or an exact host name; the effective allowlist is the union of both.
+- The egress allowlist setting stores the internal addresses the agent web tools (`http_request`, `web_fetch`'s local adapter, `download`) and the code of [Python tools](toolsets/python-toolsets) may reach, beside the env baseline (`AppConfig.egress_allow`, `PRIMER_EGRESS_ALLOW`), which the setting does not change. Each entry is a CIDR, a single IP or an exact host name; the effective allowlist is the union of both.
 - The floor refuses a stored entry that covers `169.254.0.0/16` or `fe80::/10` (their IPv4-mapped forms included) or the names `metadata.google.internal` and `metadata`; loopback is not under the floor. The env baseline keeps its behaviour.
 - A new egress choice takes effect in every server process within 5 seconds: each process refreshes the setting every 5 seconds; the REST PUT applies it in its own process at once, and a `set_` tool call waits for that refresh like everywhere else.
 - A provider key with surrounding whitespace, a control character or a non-ASCII character (typically a pasted trailing newline) is refused before any request: the tool answers `web-search not available: <provider> api_key has surrounding whitespace or a control/non-ASCII character; re-enter it` (or the same under `web-fetch not available`). The fix is to re-enter the key, not to retry; an `aggregated` setting may still succeed through its next provider.
@@ -72,7 +72,7 @@ Reference: [`system__get_web_fetch_active_config`](reference/tools/system/get_we
 Reference: [`system__set_web_fetch_active_config`](reference/tools/system/set_web_fetch_active_config)
 
 ### Get the egress allowlist setting
-`system__get_egress_policy` reads the stored egress allowlist (the internal targets the web tools may reach, beside the env baseline; empty until a set stores one). Needs an admin.
+`system__get_egress_policy` reads the stored egress allowlist (the internal targets the web tools and the Python tools may reach, beside the env baseline; empty until a set stores one). Needs an admin.
 
 ```json
 {"tool": "system__get_egress_policy", "arguments": {}}

@@ -18,10 +18,10 @@ An MCP toolset is a stored `Toolset` row with `provider: "mcp"` that makes the t
 - The tools are named `<toolset id>__<tool>` (`docs-mcp__search_docs`). Grant them in an agent's `tools` list, or call them through `system__call_tool` with the scoped id as `tool`. Every MCP tool runs at the `user` floor; to gate one, add an [approval policy](approvals/policies). A server tool that runs as an MCP task parks the turn until the task ends or the server no longer knows it.
 - Who may write what:
   - Any user may create or change an `http` or `sse` toolset.
-  - Creating or changing a `stdio` toolset needs an admin, either way round: turning an http toolset into stdio, or editing a stdio one. A Python body needs an admin too.
+  - Creating or changing a `stdio` toolset needs an admin, either way round: turning an http toolset into stdio, or editing a stdio one. For a Python body see [Python toolsets](toolsets/python-toolsets).
   - Changing the `url` or the `oauth` block of a toolset that signs in with OAuth needs an admin, and the change signs it out.
   - Changing the URL while you send a masked secret back needs an admin.
-- The approval gate. A fresh install gates `system__create_toolset` and `system__update_toolset` with a rule on the body: an `http`, `sse` or `internal` body runs at once, anything else (`stdio`, `python`) parks for an admin's approval, whatever your rank.
+- The approval gate of `system__create_toolset` and `system__update_toolset` ships disabled. While it is on, an `http`, `sse` or `internal` body runs at once, and anything else (`stdio`, `python`) parks for an admin's approval, whatever your rank.
 - The status: `mode` is `none`, `header`, `oauth_browser` or `oauth_client_credentials`; `state` is `connected`, `needs_sign_in`, `error` or `not_applicable`, with a `reason` and an `expires_at`.
 
 ## How to
@@ -107,7 +107,7 @@ Reference: [`system__delete_toolset`](reference/tools/system/delete_toolset)
 - The tool does not probe the server, so a create with a wrong URL succeeds. Check with `system__list_toolset_tools` before you grant the tools.
 - An update replaces the whole row. Read it, change it, send it all.
 - A masked secret sent back unchanged keeps the stored value only for the same origin (scheme, host and port). Move the URL to another origin and the update answers `validation-error` ("re-enter the secret"): send the real value. A create that carries a mask, such as a row copied under a new id, is refused the same way.
-- A user-role run's `stdio` write parks first and is then refused `forbidden` once approved. Nothing is stored either way: ask an admin.
+- A user-role run's `stdio` write is refused with `forbidden`, and while the gate is on only after it parked and was approved. Nothing is stored either way: ask an admin.
 - `system__delete_toolset` answers `conflict` while an approval policy names the toolset. Deleting an OAuth toolset forgets its sign-in, so one created again under the same id needs an admin to connect it.
 - An operator can limit which commands a `stdio` toolset may start (`mcp_stdio_allowed_commands`). A command outside the list fails when the toolset lists or runs.
 - At the start of a turn, a server that is down, needs a sign-in or does not list within 60 seconds is left out of that turn, and the system message says why. A cold `stdio` start counts against those 60 seconds. See [tools and grants](agents/tools-and-grants).

@@ -2,7 +2,7 @@
 title: "Rich answers"
 summary: "Put cards, charts, tables and suggested replies in an answer: every part the console draws, with one example each."
 order: 8
-related: [human-in-the-loop/artifacts, human-in-the-loop/canvas, sessions/messaging-other-sessions]
+related: [human-in-the-loop/artifacts, sessions/messaging-other-sessions]
 ---
 ## What it is
 The console draws an agent's answer as markdown. An answer can also hold **parts**: tags written like JSX, such as a chart or a figure on a card. No tool is needed. Write the tag in the answer, between the other text.
@@ -118,5 +118,4 @@ function App() {
 
 ## Related
 - [Artifacts](human-in-the-loop/artifacts)
-- [The canvas](human-in-the-loop/canvas)
 - [Messaging other sessions](sessions/messaging-other-sessions)

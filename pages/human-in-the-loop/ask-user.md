@@ -53,7 +53,7 @@ Reference: [`system__ask_user`](reference/tools/system/ask_user)
 - While parked the turn holds no result, and the run releases its lease; the answer, the timeout or a cancel wakes it again.
 - A run whose principal is not an admin may not use `pattern` or `patternProperties` in the `response_schema`; the server runs those as regular expressions on the answer and refuses the call with a `forbidden` error naming the paths.
 - `choices` and `response_schema` are mutually exclusive: the server refuses the call before it parks. When a channel gets a `choices` question, the operator replies with the option's number (or comma-separated numbers when `multiple`), or with their own text when `allow_other`; a reply that is neither is not an answer - the question stays open and the operator is told to answer with a number.
-- A rich or custom interface (a slider, a form, a live preview) belongs on the canvas (`canvas__canvas_apply` + `canvas__canvas_wait`), not in `choices`, which is a short list of labelled options.
+- A rich or custom interface (a slider, a form, a live preview) belongs in a [live block](sessions/rich-answers) or an [artifact page](human-in-the-loop/artifact-pages), not in `choices`, which is a short list of labelled options. A live block sends nothing back, so ask for the result in words.
 
 ## Related
 [inform the user](human-in-the-loop/inform-user), [reply binding](channels/reply-binding), [control a session](sessions/control-a-session).

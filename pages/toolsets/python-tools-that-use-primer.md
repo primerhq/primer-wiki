@@ -55,11 +55,13 @@ def weekly_report(team: str, ctx) -> str:
 ## Gotchas
 - Nothing in the code can wait for a person. A tool that waits (`system__ask_user`, `system__wait_for_event`) is refused with `cannot-wait`, and one that needs an approval with `approval-required`, before it does anything. To have a person agree, put the approval policy on the Python tool itself.
 - An agent that asks a question or needs an approval ends there, and `invoke` raises `needs-a-person` with the question in the message. What the agent did before stays done. Return the question, so that the model can ask it.
+- Only an admin can run a Python tool, through an agent or from a page. Anybody else is refused, also where the toolset is shared with them. It cannot be called over MCP.
 - The second function of a tool that waits (`@resumes`) cannot call primer.
 - When primer stops in the middle of a turn, the turn runs again, and the tool with it. Code that writes should be safe to run twice.
 - Calls from inside calls end at five with `too-deep`: a tool that runs an agent that uses the same tool, and so on.
-- `ctx.files` raises `no-workspace` when the tool was called without a workspace, for example over MCP.
-- In a workspace that runs in a container, on Kubernetes or on a remote machine, the calls raise `not-available`. Everything else in the tool works there.
+- `ctx.files` raises `no-workspace` when the tool was called without a workspace, for example from a page.
+- In a page, run an agent with `primer.runAgent`: it gets a session, and its Python tools can use primer. An agent a page runs with `primer.callTool("system__invoke_agent")`, or through `ctx.agents.invoke` in a tool it calls, has no session. Its Python tools run, but their code cannot call primer.
+- The code never runs inside a workspace, so `open("notes.md")` finds no file of it. Use `ctx.files`, which works for every kind of workspace.
 
 ## Related
 [Python toolsets](toolsets/python-toolsets), [run an agent from a turn](agents/invoke-an-agent), [approval policies](approvals/policies), [files and log](workspaces/files-and-log).

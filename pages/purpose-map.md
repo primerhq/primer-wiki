@@ -20,6 +20,7 @@ The platform is configured through Primer (an admin tells Primer to configure; P
 | add a new capability (a free open-source API or MCP server, or built python code) | [runbooks/harvest-knowledge](runbooks/harvest-knowledge#harvest-a-skill) (the missing-capability flow inside "Harvest a skill") |
 | register an MCP server as a toolset and grant its tools | [runbooks/harvest-knowledge](runbooks/harvest-knowledge#harvest-a-skill) + [toolsets/mcp-toolsets](toolsets/mcp-toolsets) |
 | write python code as a toolset and register it | [runbooks/harvest-knowledge](runbooks/harvest-knowledge#harvest-a-skill) + [toolsets/python-toolsets](toolsets/python-toolsets) |
+| let the code of a python tool run agents, use collections and files, and call other tools | [toolsets/python-tools-that-use-primer](toolsets/python-tools-that-use-primer) |
 | work with workspaces, sessions and agents (create, files, start a session, manage) | [workspaces/](workspaces) + [sessions/](sessions) + [agents/](agents) |
 | create or manage a workspace (from a template; its files; starting a session; what deletion destroys) | [runbooks/manage-a-workspace](runbooks/manage-a-workspace) |
 | create or edit an agent (profile, tool grants as scoped ids, prompt, caps; prove it runs) | [runbooks/create-an-agent](runbooks/create-an-agent) |

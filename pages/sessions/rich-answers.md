@@ -10,7 +10,7 @@ The console draws an agent's answer as markdown. An answer can also hold **parts
 Plain text is the normal answer. Use a part when it says more than a sentence would: a figure to remember, a trend, rows to compare, a next step to offer.
 
 ## Concepts
-- **Where parts are drawn:** in the answers of a session, in the console. In a file, a document or a person's message a tag stays text.
+- **Where parts are drawn:** in the answers of a session, in the console. A workspace's `.mdx` file draws them too ([below](sessions/rich-answers#mdx-and-html-files)). In any other file, a document or a person's message a tag stays text.
 - **Outside the console** (Slack, Telegram, Discord, a webhook's reply) a part arrives as plain text with the same content.
 - **Nothing in a tag runs** (a live block, below, is the one thing that does). A value is text, a number, `true`, `false`, or a list or object of those. An expression such as `{total / 2}` or `{rows.map(...)}` is shown as it was written. Work the value out first.
 - **Text goes in quotes, everything else in braces:** `label="Passed"`, `value={12}`, `data={[...]}`.
@@ -105,7 +105,22 @@ function App() {
 - **It is sealed:** it cannot fetch or act in primer, has no cookies or storage, and loads no picture or font by address. Put the data in the code. It is not a place for secrets.
 - **Style** with `style={{...}}` and the theme's colours, such as `var(--text)` and `var(--accent)`; do not count on class names. Plain buttons and inputs already look right.
 - **Limits:** it starts once the answer is complete, in answers only. Scrolled far away it starts over. Over 50,000 characters it stays code. One that never finishes, or freezes the tab, waits for a Run next time.
-- **Elsewhere** (a file, Slack, a webhook) it is a code block.
+- **Elsewhere** (Slack, a webhook, a file that is not `.mdx`) it is a code block.
+
+### MDX and HTML files
+A workspace file whose name ends in `.mdx` opens drawn in the console: markdown with the parts on this page and components of its own. Write one for a report the person keeps.
+
+```jsx
+export const passed = 412;
+
+# Test run
+
+<Stat label="Passed" value={passed} tone="good" />
+```
+
+- **The whole file is one program**, sealed like a live block. So here expressions run, a plain `{` or `<` in the text is written `\{` or `\<`, and the limits of a live block hold: `import` works for `react` only, and nothing is loaded by address. Front matter is left out.
+- **A mistake** stops the whole drawing. One in how the file is written, a wrong import or a broken live block is shown with its line; one found while it runs without. Put long data in `export const`, not inside a tag: a file that takes over 15 seconds to read is not drawn.
+- **An `.html` or `.htm` file** opens as code with a Preview button. The preview is sealed too: its own styles and scripts work, and nothing it names by address or in another file is loaded.
 
 ## Gotchas
 - **State the result in text too.** The person may read the answer in a channel, or copy it.

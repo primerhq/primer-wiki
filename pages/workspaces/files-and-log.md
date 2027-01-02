@@ -15,6 +15,7 @@ Six `workspaces__*` tools reach a workspace's files from outside its sessions: y
 - `workspaces__get_workspace_file_info` answers one path's file entry.
 - `workspaces__read_workspace_file` answers `{path, encoding, content, size_bytes}`. `encoding` is `text` (UTF-8, the default) or `base64` (for binary files). A file that is not valid UTF-8 read as `text` is a `bad-request` that tells you to ask for `base64`.
 - `workspaces__write_workspace_file` replaces the file, or creates it with its parent folders. `encoding` works as for a read. There is no read-before-write check here: the write lands whatever the file held.
+- In the console a person sees `.md`, `.html` and `.mdx` files drawn, an `.mdx` one with [charts, cards and components of its own](sessions/rich-answers#mdx-and-html-files).
 - `workspaces__delete_workspace_file` deletes one file or one empty folder. The workspace root cannot be deleted.
 - The runtime's own trees, `.state/` and `.tmp/`, are judged by where a path resolves, so `./.state/x` and `a/../.state/x` count too:
   - Listing, inspecting or reading inside them needs an admin; anyone else gets `forbidden`, and a recursive listing simply leaves those entries out. A run is judged by who started it; a call over MCP, by its caller.

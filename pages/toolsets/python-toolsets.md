@@ -17,7 +17,7 @@ A Python toolset is a stored `Toolset` row with `provider: "python"`: one module
 - The signature is the schema. An argument with a default is optional, and an argument the signature does not name fails the call. An optional `Examples:` section holds one JSON object of arguments per line, and each must match the schema.
 - A parameter named `ctx` is not an argument: it receives the call's context as plain data (`tool_call_id`, `session_id`, `workspace_id`, `parked_at`), and the code can [use primer through it](toolsets/python-tools-that-use-primer). There is no `inform`.
 - The return value must be JSON-serialisable. A string comes back as it is, anything else as JSON text. An exception comes back as an error result with its type and message.
-- A yielding tool pauses the turn. It calls `ask_user(question)`, `sleep_for(seconds)` or `watch_files(paths)`, each with an optional `meta`, and has a `@resumes(<tool>)` companion that receives `payload` and `meta` when the answer arrives:
+- A yielding tool pauses the turn. It calls `ask_user(question)`, `sleep_for(seconds)` or `watch_files(paths)`, each with an optional `meta`, and has a `@resumes(<tool>)` companion that receives `payload` and `meta` when the answer arrives. A question reaches the person like that of [`ask_user`](human-in-the-loop/ask-user), and `payload.get("response")` is the answer, `None` when it was skipped:
 
 ```python
 @primer_tool(timeout_seconds=60)
@@ -42,7 +42,7 @@ def _answer(payload: dict, meta: dict) -> str:
         payload: The response payload.
         meta: The resume metadata.
     """
-    return payload["response"]
+    return payload.get("response", "no answer")
 ```
 
 - Timeouts: `@primer_tool(timeout_seconds=...)` per tool, a literal number above 0 and at most 300. A tool that sets none gets the toolset's `default_timeout_seconds` (30 unless you set it). At the limit the process is killed and the call fails.
@@ -89,9 +89,9 @@ Reference: [`crud__list_python_tools`](reference/tools/crud/list_python_tools)
 
 ## Gotchas
 - A source that fails registration is not an error result. The call succeeds with `{"ok": false, ...}` and nothing is stored, and an unknown id answers `{"ok": false, "error": "not-found"}`. Read `ok`.
-- A `forbidden` write says what it needs: access to the toolset, or an admin. Approving the call does not change that.
+- A `forbidden` write says what it needs: access to the toolset, or an admin.
 - `crud__list_python_tools` ships ungated. To see the tools, call `system__list_toolset_tools` with the toolset id.
-- An update that changes the source bumps `source_version`. The same source keeps the version, so a parked call still resumes. A call parked in one of the toolset's yielding tools does not resume on new code: it ends with an error naming both versions, and the answer is not applied. It also ends with an error, and the answer is not applied, when the person it runs for may not use the tool any more.
+- An update that changes the source bumps `source_version`. The same source keeps the version. A call parked in one of the toolset's yielding tools does not resume on new code: it ends with an error naming both versions, and the answer is not applied. The same happens when the person it runs for may not use the tool any more.
 - Nothing survives in memory across a park: the two halves of a yielding tool are separate processes. Put what the companion needs in `meta`. A yield helper called outside a session, or at module level, is an error.
 - A taken id fails the create: update the source instead. A built-in or scope id (`web`, `workspace`) answers `conflict`.
 - Give these tools a Python toolset's id only. Given an MCP toolset's id, they fail with a validation error.

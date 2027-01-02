@@ -91,7 +91,7 @@ Reference: [`crud__list_python_tools`](reference/tools/crud/list_python_tools)
 - A source that fails registration is not an error result. The call succeeds with `{"ok": false, ...}` and nothing is stored, and an unknown id answers `{"ok": false, "error": "not-found"}`. Read `ok`.
 - A `forbidden` write says what it needs: access to the toolset, or an admin. Approving the call does not change that.
 - `crud__list_python_tools` ships ungated. To see the tools, call `system__list_toolset_tools` with the toolset id.
-- An update that changes the source bumps `source_version`. The same source keeps the version, so a parked call still resumes. A call parked in one of the toolset's yielding tools does not resume on new code: it ends with an error naming both versions, and the answer is not applied. It ends the same way when the person it runs for may not use the toolset any more.
+- An update that changes the source bumps `source_version`. The same source keeps the version, so a parked call still resumes. A call parked in one of the toolset's yielding tools does not resume on new code: it ends with an error naming both versions, and the answer is not applied. It also ends with an error, and the answer is not applied, when the person it runs for may not use the tool any more.
 - Nothing survives in memory across a park: the two halves of a yielding tool are separate processes. Put what the companion needs in `meta`. A yield helper called outside a session, or at module level, is an error.
 - A taken id fails the create: update the source instead. A built-in or scope id (`web`, `workspace`) answers `conflict`.
 - Give these tools a Python toolset's id only. Given an MCP toolset's id, they fail with a validation error.

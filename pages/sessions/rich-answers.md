@@ -86,6 +86,12 @@ A badge stands in a line of text: `The build is <Badge tone="good">green</Badge>
 ```
 Each one is a button (a child's is plain text in Multiplexed Chat). A press puts its text in the person's message box, below what is already there, and never sends it: they can change it first. Write it as the person would say it. The text on the button is exactly what goes in the box.
 
+### A Connect button
+```jsx
+<Connect toolset="internal-kb" />
+```
+For an MCP toolset the person must sign in to. It shows whether they are connected, and a button that opens the sign-in in their own browser. Nothing starts until they press it. It works in an answer only, not in a live block or an `.mdx` file. See [Sign in to an upstream MCP toolset](toolsets/sign-in).
+
 ### Live blocks
 A code fence marked `jsx live` holds one React component. The console runs it in a sealed frame and shows the result where the fence stands, with a button to read the code. Use it for what the person wants to try: a calculator, a converter, a what-if.
 

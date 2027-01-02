@@ -19,9 +19,15 @@ OAuth browser grant or client credentials.
 Anyone who may use the toolset may read its status: their own sign-in for a
 browser grant, the shared one for client credentials.
 
-The browser flow needs a stable externally reachable callback origin. Set
-`PRIMER_PUBLIC_URL` to the deployment's public HTTP or HTTPS URL when Primer
-cannot safely derive it from the incoming request.
+The provider sends the browser back to the address the person has the console
+open at, for example `http://localhost:8800`. The browser says which one, so no
+setting is needed, behind a proxy either. `PRIMER_PUBLIC_URL` pins one address
+for everyone, for an install that people open at several. Without it, and without
+a `static_client`, someone with full access on the toolset connects first. Register
+a `static_client` at the provider with
+`<console address>/v1/toolsets/<toolset id>/oauth/callback`. Some providers accept
+only addresses on their own list: a refused one (`invalid_redirect_uri`) is added
+there, or the console is opened at one that is on it.
 
 ## Concepts
 
@@ -50,8 +56,8 @@ secret.
 
 ## Lifecycle
 
-A person connects their own browser sign-in from the console (Toolsets, the
-toolset, Connect; the panel says "Your sign-in"). Primer discovers
+A person connects their own browser sign-in from the console: with the Connect
+button an agent put in its answer, or in Toolsets, the toolset, Connect. Primer discovers
 the upstream endpoints, creates a PKCE authorization request, and opens the
 provider. The callback is public so the upstream redirect does not need a
 Primer session cookie, but it must return to the browser that started the
@@ -61,12 +67,12 @@ as `invalid_state` and connects nothing. The callback writes the sign-in of the
 person who started it, and only when that person still exists, is enabled, may
 still use the toolset, and is not someone else signed in to Primer in that
 browser; otherwise it is `invalid_state` too. Browser callbacks receive a 303 back to
-the console; API clients receive JSON and must carry the cookie from the start
+the toolset's page in the console, which says why when it did not work; API clients receive JSON and must carry the cookie from the start
 answer to the callback themselves. Replayed, expired, denied, or edited
 callbacks write no token.
 
-A client-credentials toolset connects without a browser (the panel says "Shared
-sign-in"; only people with full access on the toolset can connect it). Primer
+A client-credentials toolset connects without a browser (only people with full
+access on the toolset can connect it). Primer
 sends the configured client credentials to the discovered or configured token
 endpoint. The call's token (its person's, or the shared one) is attached to every
 MCP request. A 401 causes one refresh and one retry. If the server rejects the
@@ -92,7 +98,13 @@ keeps every sign-in.
 `system__get_toolset_auth_status` reads one toolset's sign-in status for the
 person the run acts for. It is read-only and requires the user role; a run whose
 person may not use the toolset gets the same `not-found` answer as for a missing
-toolset. Connecting and disconnecting happen in the console.
+toolset.
+
+No tool can start a browser sign-in, because only the browser that starts one can
+finish it: `toolset_oauth__start_toolset_sign_in` answers `bad-request` for one.
+Write `<Connect toolset="<id>" />` on a line of the answer instead, and the person
+gets a button ([rich answers](sessions/rich-answers#a-connect-button)). For a
+client-credentials toolset the tool connects at once.
 
 If an MCP call cannot use a sign-in, the tool result says, for a browser sign-in,
 `the MCP server <id> needs the person this run acts for to sign in (Toolsets > <id> > Connect in the console)`,
@@ -129,9 +141,14 @@ Response when the person this run acts for has not signed in:
 }
 ```
 
-Tell the user to open the toolset in the console and choose Connect: the
-sign-in is theirs to make (for `per_user: false`, someone with full access on
-the toolset connects it). Do not retry the failing MCP call until the status
+The sign-in is theirs to make. Put the button in the answer and end the turn:
+
+```jsx
+<Connect toolset="internal-kb" />
+```
+
+Outside the console it arrives as the way there in words. For `per_user: false`
+someone with full access on the toolset connects it. Do not retry the failing MCP call until the status
 changes.
 
 ### Confirm a successful sign-in
